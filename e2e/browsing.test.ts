@@ -226,7 +226,7 @@ test('releases have pages and sort', async ({ page }) => {
 
 test('a release opens from a direct link and leads to its artist and tag', async ({ page }) => {
 	await page.goto('/releases/release-1');
-	await expect(page).toHaveTitle('Release 1');
+	await expect(page).toHaveTitle('Release 1 · SSingh.Net Music');
 	await expect(page.getByText('Album, Live')).toBeVisible();
 	await expect(page.getByText('4:15')).toBeVisible();
 	const newMusic = page.getByRole('list', { name: 'New music' });
@@ -454,10 +454,10 @@ test('a page has a title while it loads and when it fails', async ({ page }) => 
 		await route.fulfill({ status: 404, json: {} });
 	});
 	await page.getByRole('link', { name: 'Björk', exact: true }).click();
-	await expect(page).toHaveTitle('Artist');
-	await expect(page.locator('#svelte-announcer')).toHaveText('Artist');
+	await expect(page).toHaveTitle('Artist · SSingh.Net Music');
+	await expect(page.locator('#svelte-announcer')).toHaveText('Artist · SSingh.Net Music');
 	fail();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Artist');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Artist · SSingh.Net Music');
 	await expect(page.getByRole('alert')).toHaveText('Not found.');
 });
 

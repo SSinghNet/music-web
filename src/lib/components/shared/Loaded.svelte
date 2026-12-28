@@ -3,6 +3,7 @@
 	import { Button, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import type { Resource } from '#lib/state/resource.svelte.ts';
 	import PageTitle from './PageTitle.svelte';
+	import { tabTitle } from '#lib/site.ts';
 
 	type Props = { resource: Resource<T>; title?: string; children: Snippet<[T]> };
 
@@ -10,7 +11,7 @@
 </script>
 
 <svelte:head>
-	{#if title && resource.value === undefined}<title>{title}</title>{/if}
+	{#if title && resource.value === undefined}<title>{tabTitle(title)}</title>{/if}
 </svelte:head>
 
 {#if resource.value !== undefined}

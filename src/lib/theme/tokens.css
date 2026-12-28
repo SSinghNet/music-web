@@ -12,7 +12,7 @@
 	--color-error: var(--color-link);
 	--color-focus: var(--color-link);
 
-	--font-family-body: system-ui, sans-serif;
+	--font-family-body: 'Instrument Sans Variable', system-ui, sans-serif;
 	--font-family-heading: inherit;
 
 	--font-size-small: 0.875rem;
@@ -230,6 +230,8 @@
 	--separator: var(--card-border);
 	--narrow-page-width: 24rem;
 	--settings-picture-size: 6rem;
+	--spotify-logo-width: max(70px, 5.25rem);
+	--spotify-logo-clear-space: calc(var(--spotify-logo-width) * 0.137);
 	--spotify-artwork-size: 4rem;
 	--spotify-artwork-radius: 4px;
 	--spotify-about-min-width: 8rem;

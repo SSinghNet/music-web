@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { formatNumber } from '#lib/format.ts';
 
-	let { yours, theirs, average }: { yours?: number; theirs?: number; average?: number } = $props();
+	type Props = { yours?: number; theirs?: number; average?: number; plain?: boolean };
+
+	let { yours, theirs, average, plain = false }: Props = $props();
 
 	const shown = $derived(
 		[
@@ -13,7 +15,7 @@
 </script>
 
 {#if shown.length > 0}
-	<dl class="scores">
+	<dl class={['scores', { plain }]}>
 		{#each shown as { name, score } (name)}
 			<div class="score">
 				<dt>{name}</dt>
@@ -33,6 +35,12 @@
 		padding: var(--score-strip-padding) var(--card-padding);
 		background: var(--score-strip-background);
 		font-size: var(--score-strip-font-size);
+	}
+
+	.plain {
+		padding: 0;
+		background: none;
+		font-size: var(--font-size-small);
 	}
 
 	.score {

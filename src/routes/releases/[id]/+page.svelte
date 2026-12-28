@@ -6,6 +6,7 @@
 		LinkList,
 		ReleaseCard,
 		ReleaseHeader,
+		Scores,
 		SourcedText
 	} from '#lib/components/catalog/index.ts';
 	import { MyRelease, ReleaseLists, ReviewEntry } from '#lib/components/library/index.ts';
@@ -69,6 +70,7 @@
 					{/if}
 				{/snippet}
 				<Section title="Reviews">
+					{#snippet aside()}<Scores average={release.stats?.average_score} plain />{/snippet}
 					<PagedCollection pager={data.reviews} label="Reviews" counted={false} rows>
 						{#snippet item(review)}
 							<ReviewEntry {review}>

@@ -28,7 +28,7 @@ To try Spotify locally, open `http://127.0.0.1:8000` instead of `localhost`, bec
 
 ## Theming
 
-Every colour, size, border, font and mark is a CSS variable in `src/lib/theme/tokens.css`, set on `:root`, so popups and dialogs at the end of the page get them too. Colours are pairs for light and dark mode, chosen by the device. The font is a placeholder.
+Every colour, size, border, font and mark is a CSS variable in `src/lib/theme/tokens.css`, set on `:root`, so popups and dialogs at the end of the page get them too. Colours are pairs for light and dark mode, chosen by the device. The font is Instrument Sans, served from the app's own files through the `@fontsource-variable/instrument-sans` package (OFL-1.1). Its license is served with the app as `static/instrument-sans-license.txt`. The Spotify logos in `src/lib/components/spotify/logo` are Spotify's own files; do not change them.
 
 - `tokens.css`: the values
 - `base.css`: page and links

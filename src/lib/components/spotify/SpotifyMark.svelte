@@ -1,8 +1,21 @@
-<span class="spotify-mark">Spotify</span>
+<script lang="ts">
+	import black from './logo/spotify-black.svg';
+	import white from './logo/spotify-white.svg';
+</script>
+
+<picture class="spotify-mark">
+	<source media="(prefers-color-scheme: dark)" srcset={white} />
+	<img src={black} alt="Spotify" />
+</picture>
 
 <style>
 	.spotify-mark {
-		font-size: var(--font-size-small);
-		font-weight: var(--font-weight-strong);
+		display: flex;
+		padding: var(--spotify-logo-clear-space);
+	}
+
+	img {
+		inline-size: var(--spotify-logo-width);
+		block-size: auto;
 	}
 </style>
