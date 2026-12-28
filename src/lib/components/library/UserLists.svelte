@@ -6,7 +6,7 @@
 	import ListCard from './ListCard.svelte';
 	import { ReloadablePager } from './reloadable-pager.svelte.ts';
 
-	let { userId }: { userId: string } = $props();
+	let { userId, oncreate }: { userId: string; oncreate?: () => Promise<void> } = $props();
 
 	const lists = new ReloadablePager((token, size) => listUserLists(userId, token, size));
 
@@ -17,7 +17,7 @@
 		await createList(name, description);
 		name = '';
 		description = '';
-		await lists.reload();
+		await Promise.all([lists.reload(), oncreate?.()]);
 	}
 </script>
 

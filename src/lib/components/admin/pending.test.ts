@@ -6,9 +6,10 @@ const read = (query: string) => pendingChoices(new URLSearchParams(query));
 
 it('reads every filter from the address', () => {
 	const choices = read(
-		'kind=unmatched&kind=cover&status=escalated&source=nme&source=stereogum&from=2026-12-01&to=2026-12-27'
+		'q=+winter+&kind=unmatched&kind=cover&status=escalated&source=nme&source=stereogum&from=2026-12-01&to=2026-12-27'
 	);
 	expect(pendingFilters(choices)).toEqual({
+		q: 'winter',
 		kinds: ['PENDING_KIND_UNMATCHED_RELEASE', 'PENDING_KIND_MISSING_COVER'],
 		statuses: ['PENDING_STATUS_ESCALATED'],
 		sources: ['nme', 'stereogum'],
@@ -19,6 +20,7 @@ it('reads every filter from the address', () => {
 
 it('leaves out what the API would refuse', () => {
 	expect(read('kind=toString&status=open&source=&from=2026-02-30&to=yesterday')).toEqual({
+		query: '',
 		kinds: [],
 		statuses: [],
 		sources: [],

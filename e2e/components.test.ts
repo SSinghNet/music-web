@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const refusal = 'This is a sample. Nothing was sent.';
 const isOurs = (url: string) => /^(data|blob):/.test(url) || /\/(_app\/|components$)/.test(url);
 
 function recordRequests(page: Page): string[] {
@@ -110,7 +111,31 @@ test('shows the page without a request', async ({ page }) => {
 
 	expect(requests).toEqual([]);
 	expect(errors).toEqual([]);
+	await expect(page.getByText(refusal)).toHaveCount(0);
+	await expect(page.getByText('Sample Track 20', { exact: true }).first()).toBeVisible();
 	await expect(page).toHaveTitle('Components');
+});
+
+for (const width of [390, 1280]) {
+	test(`the page is not wider than a screen of ${width} px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await open(page);
+		await page.waitForTimeout(500);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+		const table = page.locator('table').first();
+		const nameHeight = await table
+			.locator('th')
+			.first()
+			.evaluate((name) => name.clientHeight);
+		expect(nameHeight).toBeLessThan(40);
+	});
+}
+
+test('an address with a component opens at it, also when signed in', async ({ page }) => {
+	await signInAsAdmin(page);
+	await page.goto('/components#library-ReviewCard');
+	await expect(page.locator('#library-ReviewCard')).toBeInViewport();
 });
 
 test('every link in the contents leads to a sample', async ({ page }) => {
@@ -138,7 +163,7 @@ test('sends nothing when every control is used', async ({ page }) => {
 
 	expect(requests).toEqual([]);
 	await expect(page).toHaveURL(/\/components$/);
-	await expect(page.getByText('This is a sample. Nothing was sent.').first()).toBeAttached();
+	await expect(page.getByText(refusal).first()).toBeAttached();
 });
 
 test('sends nothing but the start of the session when the admin uses it', async ({ page }) => {

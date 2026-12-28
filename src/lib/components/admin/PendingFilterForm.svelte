@@ -6,6 +6,7 @@
 
 	let { choices, sources }: { choices: PendingChoices; sources: string[] } = $props();
 
+	let query = $derived(choices.query);
 	let kinds = $derived(choices.kinds);
 	let statuses = $derived(choices.statuses);
 	let chosenSources = $derived(choices.sources);
@@ -14,6 +15,13 @@
 </script>
 
 <FilterForm label="Filter pending items">
+	<TextField
+		label="Search titles and artists"
+		name="q"
+		type="search"
+		maxlength={200}
+		bind:value={query}
+	/>
 	<CheckboxGroup legend="Kind" name="kind" options={kindOptions} bind:values={kinds} />
 	<CheckboxGroup legend="Status" name="status" options={statusOptions} bind:values={statuses} />
 	<CheckboxGroup

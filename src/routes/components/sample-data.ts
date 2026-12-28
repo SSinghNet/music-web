@@ -9,6 +9,7 @@ import type {
 	User
 } from '#lib/api/admin.ts';
 import type {
+	Artist,
 	ArtistCredit,
 	ArtistSummary,
 	Medium,
@@ -18,7 +19,11 @@ import type {
 	Tag
 } from '#lib/api/catalog.ts';
 import type { List, ListItem, Profile, Review, UserSummary } from '#lib/api/library.ts';
+import type { Schemas } from '#lib/api/client.ts';
 import type { SpotifyTrack } from '#lib/api/spotify.ts';
+
+type Session = Schemas['Session'];
+type ListenedRelease = Schemas['ListenedRelease'];
 
 const drawing = (width: number, height: number, text: string) =>
 	`data:image/svg+xml,${encodeURIComponent(
@@ -236,8 +241,20 @@ export const user: UserSummary = {
 	picture_url: squareImage
 };
 export const longUser: UserSummary = { ...user, id: 'sample-long-user', display_name: longText };
-export const profile: Profile = { ...user, bio: 'I am a sample.\nI have two lines.' };
-export const bareProfile: Profile = { ...profile, display_name: '', bio: '', picture_url: '' };
+export const profile: Profile = {
+	...user,
+	bio: 'I am a sample.\nI have two lines.',
+	review_count: 1234,
+	list_count: 5
+};
+export const bareProfile: Profile = {
+	...profile,
+	display_name: '',
+	bio: '',
+	picture_url: '',
+	review_count: 0,
+	list_count: 0
+};
 
 export const markdown = [
 	'# A heading',
@@ -276,16 +293,24 @@ export const list: List = {
 	user,
 	name: 'Sample list',
 	description: 'Two lines\nof text.',
+	cover_urls: [squareImage, wideImage, tallImage, squareImage],
 	item_count: 1200,
 	created_at: day,
 	updated_at: day
 };
 export const lists: Record<string, List> = {
 	Normal: list,
-	'One release, no text': { ...list, id: 'sample-list-1', description: '', item_count: 1 },
+	'One release, no text': {
+		...list,
+		id: 'sample-list-1',
+		description: '',
+		cover_urls: [squareImage],
+		item_count: 1
+	},
 	'Empty list, long text': {
 		...list,
 		id: 'sample-list-0',
+		cover_urls: [],
 		name: longText,
 		description: longText,
 		item_count: 0
@@ -349,6 +374,11 @@ export const candidates: Record<string, MetadataCandidate> = {
 	},
 	'Edition that was not found, long text': {
 		...candidate,
+		musicbrainz: {
+			release_group_id: '33333333-3333-4333-8333-333333333333',
+			edition_id: '',
+			recording_id: ''
+		},
 		title: longText,
 		artist_credits: manyArtists,
 		edition_note: 'deluxe',
@@ -514,5 +544,57 @@ export const users: Record<string, User> = {
 		admin: true,
 		disabled: true,
 		created_at: day
+	},
+	'Sign-in blocked, no picture': {
+		id: 'sample-blocked-user',
+		profile: {
+			...bareProfile,
+			id: 'sample-blocked-user',
+			username: 'blocked',
+			display_name: 'Blocked'
+		},
+		admin: false,
+		disabled: false,
+		created_at: day,
+		login_blocked_until: laterDay
 	}
+};
+
+export const sessions: Session[] = [
+	{ id: 'sample-session-1', created_at: day, last_used_at: laterDay, current: true },
+	{ id: 'sample-session-2', created_at: day, last_used_at: day, current: false }
+];
+
+export const manySpotifyPlays = Array.from({ length: 24 }, (_, index) => ({
+	track: { ...spotifyTrack, title: `Sample Track ${index + 1}` },
+	played_at: new Date(Date.parse(day) - index * 240_000).toISOString()
+}));
+
+export const listenedReleases: ListenedRelease[] = manyReleases.map((entry, index) => ({
+	release: { ...entry, id: `sample-listened-${index + 1}` },
+	marked_at: day,
+	reviewed: index % 3 === 1,
+	marked: index % 3 !== 1
+}));
+
+export const sources = ingestStatus.sources.map(({ source }) => source);
+
+export const fullArtist: Artist = {
+	...artist,
+	sort_name: 'Artist, Sample',
+	country: 'GB',
+	begin_date: { year: 1999, month: 0, day: 0 },
+	ended: false,
+	bio: description,
+	links: links.slice(0, 2),
+	musicbrainz_id: '44444444-4444-4444-8444-444444444444',
+	image_credit: imageCredit
+};
+export const bareArtist: Artist = {
+	...fullArtist,
+	id: 'sample-bare-artist',
+	image_url: '',
+	image_credit: undefined,
+	bio: undefined,
+	links: []
 };

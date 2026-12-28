@@ -27,7 +27,8 @@ async function mock(page: Page, answers: Record<string, (route: Route) => Promis
 	const all: typeof answers = {
 		'POST /v1/auth/refresh': json({ tokens }),
 		'POST /v1/auth/login': json({ tokens }),
-		'GET /v1/me': json({ profile, admin: false }),
+		'GET /v1/me': json({ profile, admin: false, listened_count: 0 }),
+		'GET /v1/me/sessions': json({ sessions: [], next_page_token: '', total_size: 0 }),
 		...answers
 	};
 	await page.route('**/v1/**', async (route) => {
@@ -202,6 +203,95 @@ test('a picture is uploaded without credentials, then removed', async ({ page })
 	await expect(page.getByRole('img', { name: 'Your profile picture' })).toBeHidden();
 	await expect(page.getByText('Your picture is saved.')).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Remove picture' })).toBeHidden();
+});
+
+function sessionAnswers(others: number) {
+	let sessions = Array.from({ length: others + 1 }, (_, index) => ({
+		id: `session-${index}`,
+		created_at: `2026-12-0${index + 1}T10:00:00Z`,
+		last_used_at: `2026-12-1${index + 1}T10:00:00Z`,
+		current: index === 1
+	}));
+	const calls: string[] = [];
+	const end = (route: Route) => {
+		const id = route.request().url().split('/').at(-1);
+		calls.push(`end ${id}`);
+		sessions = sessions.filter((session) => session.id !== id);
+		return route.fulfill({ json: {} });
+	};
+	return {
+		calls,
+		answers: {
+			'GET /v1/me/sessions': (route: Route) =>
+				route.fulfill({
+					json: { sessions, next_page_token: '', total_size: sessions.length }
+				}),
+			'DELETE /v1/me/sessions/session-0': end,
+			'DELETE /v1/me/sessions/session-1': end,
+			'DELETE /v1/me/sessions/session-2': end,
+			'POST /v1/me/sessions/end-others': (route: Route) => {
+				const ended = sessions.length - 1;
+				calls.push('end others');
+				sessions = sessions.filter((session) => session.current);
+				return route.fulfill({ json: { ended_count: ended } });
+			},
+			'POST /v1/auth/logout': (route: Route) => {
+				calls.push('logout');
+				return route.fulfill({ json: {} });
+			}
+		}
+	};
+}
+
+test('sessions are listed and ended with the keyboard', async ({ page }) => {
+	const { answers, calls } = sessionAnswers(3);
+	await startSignedIn(page);
+	await mock(page, answers);
+	await page.goto('/settings');
+	const rows = page.getByRole('list', { name: 'Sessions' }).getByRole('article');
+	const others = page.getByRole('button', { name: /^End the session started/ });
+	await expect(rows).toHaveCount(4);
+	await expect(rows.nth(1).getByText('This session')).toBeVisible();
+	await expect(page.getByText('This session', { exact: true })).toHaveCount(1);
+	await expect(rows.nth(0)).toContainText('Started: Dec 1, 2026');
+	await expect(rows.nth(0)).toContainText('Last used: Dec 11, 2026');
+
+	const dialog = page.getByRole('alertdialog');
+	await others.nth(1).press('Enter');
+	await expect(dialog).toContainText('End the session started Dec 3, 2026');
+	await page.keyboard.press('Escape');
+	await expect(others.nth(1)).toBeFocused();
+	expect(calls).toEqual([]);
+
+	await page.keyboard.press('Enter');
+	await dialog.getByRole('button', { name: 'End session' }).press('Enter');
+	await expect(rows).toHaveCount(3);
+	await expect(page.getByText('The session is ended.')).toBeVisible();
+	await expect(others.nth(1)).toBeFocused();
+	expect(calls).toEqual(['end session-2']);
+
+	await page.getByRole('button', { name: 'End all other sessions' }).press('Enter');
+	await dialog.getByRole('button', { name: 'End all other sessions' }).press('Enter');
+	await expect(page.getByText('2 other sessions are ended.')).toBeVisible();
+	await expect(rows).toHaveCount(1);
+	await expect(page.getByRole('button', { name: 'End all other sessions' })).toBeHidden();
+	await expect(page.getByRole('region', { name: 'Your sessions' })).toBeFocused();
+});
+
+test('ending this session signs out', async ({ page }) => {
+	const { answers, calls } = sessionAnswers(1);
+	await startSignedIn(page);
+	await mock(page, answers);
+	await page.goto('/settings');
+	await page.getByRole('button', { name: 'End this session' }).click();
+	const dialog = page.getByRole('alertdialog');
+	await expect(dialog).toContainText('You will be signed out here.');
+	await dialog.getByRole('button', { name: 'End session' }).click();
+	await expect(page.getByRole('navigation', { name: 'Account' })).toHaveText('Sign in');
+	await expect(page.getByText('to see this.')).toBeVisible();
+	await expect(dialog).toBeHidden();
+	expect(calls).toEqual(['logout']);
+	expect(await page.evaluate(() => localStorage.getItem('signed-in-user'))).toBeNull();
 });
 
 test('a file that is not a picture is refused before uploading', async ({ page }) => {

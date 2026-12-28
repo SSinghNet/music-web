@@ -1,16 +1,17 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { PageTitle } from '#lib/components/shared/index.ts';
 	import { Cluster, Heading, Stack } from '#lib/components/ui/index.ts';
+	import { session } from '#lib/state/session.svelte.ts';
 	import AccountSamples from './AccountSamples.svelte';
 	import AdminSamples from './AdminSamples.svelte';
 	import BasicSamples from './BasicSamples.svelte';
 	import CatalogSamples from './CatalogSamples.svelte';
 	import { entryId, folderId, provideContents, type Entry } from './contents.ts';
 	import LibrarySamples from './LibrarySamples.svelte';
-	import { refuseRequests } from './refuse-requests.ts';
+	import { answerRequests } from './answer-requests.ts';
 	import SharedSamples from './SharedSamples.svelte';
 	import SpotifySamples from './SpotifySamples.svelte';
 	import Tokens from './Tokens.svelte';
@@ -30,25 +31,39 @@
 
 	let contents = $state.raw<Entry[]>([]);
 	let leaving = $state(false);
+	let ready = $state(!session.starting);
 	let samples = $state<HTMLElement>();
 
 	provideContents((entry) => (contents = [...contents, entry]));
-	onDestroy(refuseRequests(() => leaving));
+
+	const requests = answerRequests();
+	onDestroy(requests.end);
 
 	beforeNavigate(({ to }) => {
 		leaving = to?.url.pathname !== resolve('/components');
+		if (leaving) requests.pause();
+		else requests.resume();
 	});
 
 	onMount(() => {
 		document.title = title;
 		const preload = document.body.dataset.sveltekitPreloadData;
-		document.body.dataset.sveltekitPreloadData = 'off';
+		document.body.dataset.sveltekitPreloadData = 'false';
 		return () => (document.body.dataset.sveltekitPreloadData = preload);
+	});
+
+	$effect(() => {
+		if (ready || session.starting) return;
+		ready = true;
+		void tick().then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
 	});
 
 	function keepHere(event: Event) {
 		const { target } = event;
-		if (!(target instanceof Element) || !isSample(target)) return;
+		if (!(target instanceof Element)) return;
+		const inSample = isSample(target);
+		requests.used(inSample);
+		if (!inSample) return;
 		const link = target.closest('a');
 		if (event.type === 'submit' || (link && !link.getAttribute('href')?.startsWith('#'))) {
 			event.preventDefault();
@@ -82,9 +97,9 @@
 			{#each folders as { name } (name)}
 				<li>
 					<a href="#{folderId(name)}">{name}</a>
-					<Cluster as="ul">
+					<Cluster>
 						{#each contents.filter(({ folder }) => folder === name) as entry (entry.name)}
-							<li><a href="#{entryId(entry)}">{entry.name}</a></li>
+							<a href="#{entryId(entry)}">{entry.name}</a>
 						{/each}
 					</Cluster>
 				</li>
@@ -97,7 +112,7 @@
 	</section>
 	<div data-samples bind:this={samples} inert={leaving}>
 		<Stack>
-			{#each folders as { name, Samples } (name)}
+			{#each ready ? folders : [] as { name, Samples } (name)}
 				<section>
 					<Stack>
 						<div id={folderId(name)}><Heading level={2}>{name}</Heading></div>

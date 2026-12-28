@@ -1,36 +1,70 @@
 <script lang="ts">
-	import { listListened, unmarkListened } from '#lib/api/library.ts';
+	import { getListenedCount } from '#lib/api/account.ts';
+	import { listListened, unmarkListened, type ListenedRelease } from '#lib/api/library.ts';
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
-	import { ActionButton, PagedCollection } from '#lib/components/shared/index.ts';
-	import { formatLocalDay } from '#lib/format.ts';
+	import { ActionButton, Loaded, PagedCollection } from '#lib/components/shared/index.ts';
+	import { Message, Stack } from '#lib/components/ui/index.ts';
+	import { formatLocalDay, formatNumber } from '#lib/format.ts';
+	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
 	import { ReloadablePager } from './reloadable-pager.svelte.ts';
 
 	const releases = new ReloadablePager(listListened);
+	const total = new Resource(getListenedCount);
 
 	let region = $state<HTMLElement>();
+	let message = $state('');
 
-	async function unmark(id: string) {
-		const next = neighbours(releases.items, id);
+	async function unmark({ id, release, reviewed }: ListenedRelease) {
+		message = '';
+		const next = neighbours(
+			releases.items.filter(({ marked }) => marked),
+			id
+		);
 		await unmarkListened(id);
-		await releases.reload();
+		message = reviewed
+			? `The mark on ${release.title} is removed. It is still listened, because you reviewed it.`
+			: `${release.title} is no longer marked as listened.`;
+		await Promise.all([releases.reload(), total.load()]);
 		await restoreFocus(next, region);
 	}
 </script>
 
 <section bind:this={region} tabindex="-1" aria-label="Listened releases">
-	<PagedCollection pager={releases} label="Listened releases">
-		{#snippet item({ id, release, markedAt, reviewed })}
-			<ReleaseCard {release}>
-				<div>{reviewed ? 'Reviewed, listened since' : 'Marked'} {formatLocalDay(markedAt)}</div>
-				{#if !reviewed}
-					<div {id}>
-						<ActionButton label="Unmark {release.title} as listened" action={() => unmark(id)}>
-							Unmark
-						</ActionButton>
+	<Stack>
+		<Loaded resource={total}>
+			{#snippet children(count)}
+				<p>
+					You have listened to {formatNumber(count)}
+					{count === 1 ? 'release' : 'releases'}, counting those you reviewed.
+				</p>
+			{/snippet}
+		</Loaded>
+		{#if message}<Message>{message}</Message>{/if}
+		<PagedCollection pager={releases} label="Listened releases">
+			{#snippet item(entry)}
+				<ReleaseCard release={entry.release}>
+					<div>
+						{entry.marked ? 'Marked' : 'Reviewed, listened since'}
+						{formatLocalDay(entry.markedAt)}
 					</div>
-				{/if}
-			</ReleaseCard>
-		{/snippet}
-	</PagedCollection>
+					{#if entry.marked}
+						{#if entry.reviewed}
+							<div>Also reviewed, so it stays listened without the mark.</div>
+						{/if}
+						<div id={entry.id}>
+							<ActionButton
+								label={entry.reviewed
+									? `Remove the mark on ${entry.release.title}`
+									: `Unmark ${entry.release.title} as listened`}
+								action={() => unmark(entry)}
+							>
+								{entry.reviewed ? 'Remove mark' : 'Unmark'}
+							</ActionButton>
+						</div>
+					{/if}
+				</ReleaseCard>
+			{/snippet}
+		</PagedCollection>
+	</Stack>
 </section>

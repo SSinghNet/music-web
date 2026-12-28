@@ -11,7 +11,7 @@
 	{#snippet children(profile)}
 		<section>
 			<Heading level={2}>Lists</Heading>
-			{#key profile.id}<UserLists userId={profile.id} />{/key}
+			{#key profile.id}<UserLists userId={profile.id} oncreate={data.profile.load} />{/key}
 		</section>
 	{/snippet}
 </Loaded>

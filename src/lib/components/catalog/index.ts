@@ -9,3 +9,4 @@ export { default as SourcedText } from './SourcedText.svelte';
 export { default as TagItem } from './TagItem.svelte';
 export { default as TagLink } from './TagLink.svelte';
 export { default as TrackList } from './TrackList.svelte';
+export { tagSort, tagSortChoice, tagSortOptions } from './tag-sort.ts';

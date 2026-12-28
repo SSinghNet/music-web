@@ -1,11 +1,23 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { dismissPending, retryPending, type PendingItem } from '#lib/api/admin-pending.ts';
+	import {
+		dismissPending,
+		restorePending,
+		retryPending,
+		type PendingItem
+	} from '#lib/api/admin-pending.ts';
 	import { ActionButton } from '#lib/components/shared/index.ts';
 	import { Cluster, Stack } from '#lib/components/ui/index.ts';
-	import { formatMoment } from './moment.ts';
 	import { nextRowFocus, rowId } from './next-row.ts';
-	import { isOpen, kindLabel, pendingArtists, pendingTitle, statusLabel } from './pending.ts';
+	import { formatMoment } from '#lib/format.ts';
+	import {
+		isDismissed,
+		isOpen,
+		kindLabel,
+		pendingArtists,
+		pendingTitle,
+		statusLabel
+	} from './pending.ts';
 
 	type Props = { item: PendingItem; onchange: () => Promise<void> };
 
@@ -13,6 +25,13 @@
 
 	const title = $derived(pendingTitle(item));
 	const artists = $derived(pendingArtists(item));
+
+	async function change(work: (id: string) => Promise<unknown>) {
+		const focusNext = nextRowFocus(item.id);
+		await work(item.id);
+		await onchange();
+		await focusNext();
+	}
 </script>
 
 <Stack as="article">
@@ -28,28 +47,21 @@
 	{#if isOpen(item)}
 		<div id={rowId(item.id)}>
 			<Cluster>
-				<ActionButton
-					label="Retry {title}"
-					action={async () => {
-						await retryPending(item.id);
-						await onchange();
-					}}
-				>
-					Retry
-				</ActionButton>
+				<ActionButton label="Retry {title}" action={() => change(retryPending)}>Retry</ActionButton>
 				<ActionButton
 					label="Dismiss {title}"
-					question="Dismiss {title}? This cannot be undone."
-					action={async () => {
-						const focusNext = nextRowFocus(item.id);
-						await dismissPending(item.id);
-						await onchange();
-						await focusNext();
-					}}
+					question="Dismiss {title}? You can restore it later."
+					action={() => change(dismissPending)}
 				>
 					Dismiss
 				</ActionButton>
 			</Cluster>
+		</div>
+	{:else if isDismissed(item)}
+		<div id={rowId(item.id)}>
+			<ActionButton label="Restore {title}" action={() => change(restorePending)}>
+				Restore
+			</ActionButton>
 		</div>
 	{/if}
 </Stack>

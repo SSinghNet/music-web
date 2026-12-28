@@ -5,6 +5,7 @@ import { client, read, type Schemas } from './client.ts';
 export type Cover = Schemas['Cover'];
 export type ReleaseTag = Schemas['ReleaseTag'];
 export type ReleaseChange = Schemas['UpdateReleaseBody'];
+export type MediumEdit = Schemas['MediumEdit'];
 export type FieldDifference = Schemas['FieldDifference'];
 export type CoverImage = { upload_id: string } | { url: string };
 
@@ -13,6 +14,10 @@ export async function updateRelease(id: string, change: ReleaseChange): Promise<
 		client.PATCH('/v1/admin/releases/{id}', { params: { path: { id } }, body: change })
 	);
 	return present(saved.release);
+}
+
+export async function deleteRelease(id: string): Promise<void> {
+	await read(client.DELETE('/v1/admin/releases/{id}', { params: { path: { id } } }));
 }
 
 export async function rematchRelease(

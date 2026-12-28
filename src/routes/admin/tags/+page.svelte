@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { TagList } from '#lib/components/admin/index.ts';
+	import { tagSortOptions } from '#lib/components/catalog/index.ts';
 	import { PageTitle } from '#lib/components/shared/index.ts';
-	import { Button, Cluster, Stack, TextField } from '#lib/components/ui/index.ts';
+	import { Button, Cluster, Select, Stack, TextField } from '#lib/components/ui/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	let query = $derived(data.query);
+	let sort = $derived(data.sort);
 </script>
 
 <Stack>
@@ -17,5 +19,13 @@
 			<Button type="submit">Find</Button>
 		</Cluster>
 	</form>
-	{#key data.query}<TagList query={data.query} />{/key}
+	{#if !data.query}
+		<form aria-label="Sort tags">
+			<Cluster>
+				<Select label="Sort by" name="sort" options={tagSortOptions} bind:value={sort} />
+				<Button type="submit">Sort</Button>
+			</Cluster>
+		</form>
+	{/if}
+	{#key data}<TagList query={data.query} sort={data.sort} />{/key}
 </Stack>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { albumPick } from '#lib/api/spotify.ts';
 	import AddRelease from '#lib/components/spotify/AddRelease.svelte';
-	import { SpotifyMark } from '#lib/components/spotify/index.ts';
+	import { SpotifyAccount, SpotifyMark, SpotifyPlays } from '#lib/components/spotify/index.ts';
 	import LinkSpotify from '#lib/components/spotify/LinkSpotify.svelte';
 	import SpotifyNames from '#lib/components/spotify/SpotifyNames.svelte';
 	import SpotifyTrackCard from '#lib/components/spotify/SpotifyTrackCard.svelte';
@@ -21,11 +21,9 @@
 	<LinkSpotify />
 </Sample>
 
-<Sample
-	{folder}
-	name="SpotifyAccount"
-	partsOnly="Loads its own data. Its parts are LinkSpotify, ActionButton and SpotifyPlays."
-/>
+<Sample {folder} name="SpotifyAccount">
+	<SpotifyAccount />
+</Sample>
 
 <Sample {folder} name="SpotifyMark">
 	<SpotifyMark />
@@ -35,11 +33,9 @@
 	<p><SpotifyNames names={data.spotifyTrack.artists} /></p>
 </Sample>
 
-<Sample
-	{folder}
-	name="SpotifyPlays"
-	partsOnly="Loads its own data. Its parts are SpotifyMark, SpotifyTrackCard, Collection, Button and Message."
-/>
+<Sample {folder} name="SpotifyPlays">
+	<SpotifyPlays />
+</Sample>
 
 <Sample {folder} name="SpotifyTrackCard">
 	<States of={data.spotifyTracks}>

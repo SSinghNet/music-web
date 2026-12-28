@@ -1,7 +1,16 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-const admin = { id: 'user-1', username: 'root', display_name: 'Root', bio: '', picture_url: '' };
-const ann = { id: 'user-2', username: 'ann', display_name: 'Ann', bio: '', picture_url: '' };
+const profile = (id: string, username: string, display_name: string) => ({
+	id,
+	username,
+	display_name,
+	bio: '',
+	picture_url: '',
+	review_count: 0,
+	list_count: 0
+});
+const admin = profile('user-1', 'root', 'Root');
+const ann = profile('user-2', 'ann', 'Ann');
 const at = '2026-12-01T10:00:00Z';
 const group = '11111111-1111-4111-8111-111111111111';
 const edition = '22222222-2222-4222-8222-222222222222';
@@ -110,7 +119,9 @@ for (const path of [
 	'/admin/releases/release-1',
 	'/admin/tags',
 	'/admin/tags/tag-1',
-	'/admin/users'
+	'/admin/artists/artist-1',
+	'/admin/users',
+	'/admin/users/user-2'
 ]) {
 	test(`${path} asks for nothing when the user is not the admin`, async ({ page }) => {
 		const { calls } = await open(page, path, {}, false);
@@ -160,17 +171,19 @@ test('pending filters stay in the address and go to the API', async ({ page }) =
 		'GET /v1/admin/pending': { items: [pending], next_page_token: '', total_size: 1 }
 	});
 	const form = page.getByRole('form', { name: 'Filter pending items' });
+	await form.getByLabel('Search titles and artists').fill('winter');
 	await form.getByLabel('Unmatched release').check();
 	await form.getByLabel('Escalated').check();
 	await form.getByLabel('nme').check();
 	await form.getByLabel('Created from').fill('2026-12-01');
 	await form.getByRole('button', { name: 'Apply' }).click();
 	await expect(page).toHaveURL(
-		'/admin/pending?kind=unmatched&status=escalated&source=nme&from=2026-12-01&to='
+		'/admin/pending?q=winter&kind=unmatched&status=escalated&source=nme&from=2026-12-01&to='
 	);
 	await expect(form.getByLabel('Escalated')).toBeChecked();
 	const last = calls.filter(({ call }) => call === 'GET /v1/admin/pending').at(-1);
 	const sent = new URLSearchParams(last?.query);
+	expect(sent.get('q')).toBe('winter');
 	expect(sent.getAll('kinds')).toEqual(['PENDING_KIND_UNMATCHED_RELEASE']);
 	expect(sent.getAll('statuses')).toEqual(['PENDING_STATUS_ESCALATED']);
 	expect(sent.getAll('sources')).toEqual(['nme']);
@@ -203,7 +216,7 @@ test('items are dismissed after a question, and retried by source', async ({ pag
 	expect(bodies('POST /v1/admin/pending/retry')).toEqual([{ sources: ['nme'] }]);
 	await dismiss.click();
 	await expect(page.getByRole('alertdialog')).toHaveAccessibleName(
-		'Dismiss Winter LP? This cannot be undone.'
+		'Dismiss Winter LP? You can restore it later.'
 	);
 	await answerQuestion(page, 'Dismiss');
 	await expect(dismiss).toBeHidden();
@@ -663,31 +676,383 @@ test('an artist is searched for, more are loaded at the end, and one is added', 
 	]);
 });
 
-test('users are created, reset, disabled and enabled', async ({ page }) => {
-	const row = (profile: typeof ann, isAdmin = false) => ({
-		profile,
-		admin: isAdmin,
-		disabled: false,
-		created_at: at
+const account = (of: typeof ann, more: object = {}) => ({
+	user: { profile: of, admin: false, disabled: false, created_at: at, ...more }
+});
+
+test('chosen items are dismissed together, and a dismissed one is restored', async ({ page }) => {
+	const item = (n: number, status = 'PENDING_STATUS_ESCALATED') => ({
+		...pending,
+		id: `pending-${n}`,
+		status,
+		original: { ...pending.original, title: `Item ${n}` }
 	});
-	let users = [row(admin, true)];
-	const { bodies } = await open(page, '/admin/users', {
-		'GET /v1/admin/users': () => ({ users, next_page_token: '', total_size: users.length }),
-		'POST /v1/admin/users': () => {
-			users = [...users, row(ann)];
-			return { user: row(ann) };
+	let items = [item(1), item(2), item(3)];
+	const { bodies } = await open(page, '/admin/pending?status=retrying&status=escalated', {
+		'GET /v1/admin/pending/filters': { sources: ['nme'] },
+		'GET /v1/admin/pending': (route) => {
+			const wanted = new URL(route.request().url()).searchParams.getAll('statuses');
+			const found = items.filter(({ status }) => wanted.includes(status));
+			return { items: found, next_page_token: '', total_size: found.length };
 		},
-		'PATCH /v1/admin/users/user-2': (route) => {
-			const { disabled = false } = route.request().postDataJSON();
-			return { user: { ...row(ann), disabled } };
+		'POST /v1/admin/pending/dismiss': (route) => {
+			const { ids } = route.request().postDataJSON() as { ids: string[] };
+			items = items.map((one, index) =>
+				ids.includes(one.id) ? item(index + 1, 'PENDING_STATUS_DISMISSED') : one
+			);
+			return { dismissed_count: ids.length };
+		},
+		'POST /v1/admin/pending/pending-1/restore': () => {
+			items = [item(1), ...items.slice(1)];
+			return { item: items[0] };
 		}
 	});
-	await expect(page.getByText('This is your account.')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Disable root' })).toBeHidden();
+	const views = page.getByRole('navigation', { name: 'Pending items' });
+	await expect(views.getByRole('link', { name: 'Open items' })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	await expect(page.getByRole('button', { name: 'Dismiss chosen (0)' })).toBeDisabled();
+	await page.getByRole('button', { name: 'Choose all shown' }).click();
+	await page.getByRole('checkbox', { name: 'Choose Item 3' }).uncheck();
+	await page.getByRole('button', { name: 'Dismiss chosen (2)' }).click();
+	await expect(page.getByRole('alertdialog')).toHaveAccessibleName(
+		'Dismiss the chosen items (2)? You can restore them later.'
+	);
+	await answerQuestion(page, 'Dismiss chosen (2)');
+	await expect(page.getByText('Items dismissed: 2')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Item 1' })).toBeHidden();
+	await expect(page.getByRole('link', { name: 'Item 3' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Items' })).toBeFocused();
+	expect(bodies('POST /v1/admin/pending/dismiss')).toEqual([{ ids: ['pending-1', 'pending-2'] }]);
+	await views.getByRole('link', { name: 'Dismissed items' }).click();
+	await expect(page).toHaveURL('/admin/pending?status=dismissed');
+	await expect(page.getByRole('checkbox', { name: /^Choose/ })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Restore Item 1' }).click();
+	await expect(page.getByRole('link', { name: 'Item 1' })).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Restore Item 2' })).toBeFocused();
+});
+
+test('a refused restore says why, and a restored item can be worked on', async ({ page }) => {
+	const dismissed = { ...pending, status: 'PENDING_STATUS_DISMISSED' };
+	let covered = true;
+	await open(page, '/admin/pending/pending-1', {
+		'GET /v1/admin/pending/pending-1': detail(dismissed),
+		'GET /v1/admin/pending/pending-1/candidates': { candidates: [] },
+		'POST /v1/admin/pending/pending-1/restore': () => {
+			if (!covered) return { item: pending };
+			covered = false;
+			return refuse(400, 9, 'the release has a cover now, so nothing is missing');
+		}
+	});
+	const restore = page.getByRole('button', { name: 'Restore' });
+	await restore.click();
+	await expect(alert(page)).toHaveText('The release has a cover now, so nothing is missing.');
+	await restore.click();
+	await expect(page.getByText('Escalated', { exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Dismiss' })).toBeVisible();
+});
+
+test('tags are sorted by name or by most releases', async ({ page }) => {
+	const { calls } = await open(page, '/admin/tags', {
+		'GET /v1/tags': {
+			tags: [{ id: 'tag-1', name: 'rock', release_count: 3 }],
+			next_page_token: '',
+			total_size: 1
+		}
+	});
+	await expect(page.getByRole('link', { name: 'rock' })).toBeVisible();
+	await page.getByLabel('Sort by').click();
+	await page.getByRole('option', { name: 'Most releases' }).click();
+	await page.getByRole('button', { name: 'Sort' }).click();
+	await expect(page).toHaveURL('/admin/tags?sort=releases');
+	await expect(page.getByLabel('Sort by')).toHaveText('Most releases');
+	const sorts = () =>
+		calls
+			.filter(({ call }) => call === 'GET /v1/tags')
+			.map(({ query }) => new URLSearchParams(query).get('sort'));
+	await expect.poll(sorts).toEqual(['TAG_SORT_NAME', 'TAG_SORT_MOST_RELEASES']);
+});
+
+test('a used release is not deleted, and a deleted one leaves for the releases', async ({
+	page
+}) => {
+	let used = true;
+	await open(page, '/admin/releases/release-1', {
+		'GET /v1/releases/release-1': { release },
+		'GET /v1/admin/releases/release-1/covers': { covers: [] },
+		'GET /v1/releases': { releases: [], next_page_token: '', total_size: 0 },
+		'DELETE /v1/admin/releases/release-1': () => {
+			if (!used) return {};
+			used = false;
+			return refuse(
+				400,
+				9,
+				'the release was not deleted, because it is still used (reviews: 2, list entries: 1)'
+			);
+		}
+	});
+	const remove = page.getByRole('button', { name: 'Delete release' });
+	await remove.click();
+	await answerQuestion(page, 'Delete release');
+	await expect(alert(page)).toContainText('still used (reviews: 2, list entries: 1)');
+	await expect(page).toHaveURL('/admin/releases/release-1');
+	await remove.click();
+	await answerQuestion(page, 'Delete release');
+	await expect(page).toHaveURL('/releases');
+});
+
+test('leaving while a release is deleted does not jump later', async ({ page }) => {
+	let finish = () => {};
+	const held = new Promise<void>((resolve) => (finish = resolve));
+	await open(page, '/admin/releases/release-1', {
+		'GET /v1/releases/release-1': { release },
+		'GET /v1/admin/releases/release-1/covers': { covers: [] },
+		'GET /v1/tags': { tags: [], next_page_token: '', total_size: 0 },
+		'DELETE /v1/admin/releases/release-1': async () => {
+			await held;
+			return {};
+		}
+	});
+	await page.getByRole('button', { name: 'Delete release' }).click();
+	await answerQuestion(page, 'Delete release');
+	await page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Tags' }).click();
+	await expect(page).toHaveURL('/admin/tags');
+	const answered = page.waitForResponse((response) => response.request().method() === 'DELETE');
+	finish();
+	await (await answered).finished();
+	await page.waitForTimeout(300);
+	await expect(page).toHaveURL('/admin/tags');
+});
+
+test('tracks are renamed, moved and timed, with the release length', async ({ page }) => {
+	const track = (position: number, title: string, duration: string) => ({
+		position,
+		number: `A${position}`,
+		title,
+		duration,
+		artist_credits: [],
+		recording_id: ''
+	});
+	const full = {
+		...release,
+		duration: '245.400s',
+		media: [
+			{
+				position: 1,
+				format: 'Vinyl',
+				title: '',
+				tracks: [track(1, 'Snow', '185.4s'), track(2, 'Ice', '60s')]
+			},
+			{ position: 2, format: 'Vinyl', title: '', tracks: [track(1, 'Frost', '30s')] }
+		]
+	};
+	let bad = true;
+	const { bodies } = await open(page, '/admin/releases/release-1', {
+		'GET /v1/releases/release-1': { release: full },
+		'GET /v1/admin/releases/release-1/covers': { covers: [] },
+		'PATCH /v1/admin/releases/release-1': () => {
+			if (!bad) {
+				const tracks = [track(1, 'Black ice', '60s'), track(2, 'Snow', '190s')];
+				return { release: { ...full, media: [{ ...full.media[0], tracks }, full.media[1]] } };
+			}
+			bad = false;
+			const field = 'media.values[0].tracks[0].title';
+			return refuse(400, 3, 'invalid', [
+				{ field_violations: [{ field, description: 'is too long' }] }
+			]);
+		}
+	});
+	await unfold(page, 'Tracks and length');
+	const form = page.getByRole('form', { name: 'Tracks and length' });
+	await expect(form.getByLabel('Length of the release')).toHaveValue('4:05');
+	const length = form.getByLabel('Length of track A1, Vinyl 1');
+	await length.fill('3 minutes');
+	const save = form.getByRole('button', { name: 'Save tracks and length' });
+	await save.click();
+	await expect(length).toBeFocused();
+	expect(bodies('PATCH /v1/admin/releases/release-1')).toEqual([]);
+	await length.fill('3:10');
+	await form.getByRole('button', { name: 'Move Ice up' }).click();
+	await expect(form.getByRole('button', { name: 'Move Ice down' })).toBeFocused();
+	await form.getByLabel('Title of track A1, Vinyl 1').fill('Black ice');
+	await save.click();
+	await expect(alert(page)).toHaveText('Title of track A1, Vinyl 1 is too long.');
+	await save.click();
+	await expect(page.getByText('Tracks and length saved.')).toBeVisible();
+	await expect(form.getByLabel('Length of track A2, Vinyl 1')).toHaveValue('3:10');
+	expect(bodies('PATCH /v1/admin/releases/release-1').at(-1)).toEqual({
+		media: {
+			values: [
+				{
+					position: 1,
+					tracks: [
+						{ position: 2, title: 'Black ice' },
+						{ position: 1, duration: '190s' }
+					]
+				}
+			]
+		}
+	});
+});
+
+test('an artist is edited, and the photo is set and removed', async ({ page }) => {
+	const artist = {
+		id: 'artist-1',
+		name: 'Ann',
+		sort_name: 'Ann',
+		disambiguation: '',
+		country: '',
+		image_url: '',
+		links: []
+	};
+	const credit = {
+		author: 'Bo',
+		license: 'CC BY 4.0',
+		license_url: 'https://example.com/license',
+		source_url: ''
+	};
+	const photo = 'https://images.example/ann.webp';
+	const { bodies, calls } = await open(page, '/artists/artist-1', {
+		'GET /v1/artists/artist-1': { artist },
+		'GET /v1/artists/artist-1/releases': { releases: [], next_page_token: '', total_size: 0 },
+		'PATCH /v1/admin/artists/artist-1': (route) => ({
+			artist: { ...artist, ...route.request().postDataJSON() }
+		}),
+		'PUT /v1/admin/artists/artist-1/image': (route) => ({
+			artist: {
+				...artist,
+				image_url: photo,
+				image_credit: route.request().postDataJSON().credit
+			}
+		}),
+		'POST /v1/uploads': {
+			upload_id: 'upload-1',
+			upload_url: 'https://storage.example/upload-1',
+			headers: {}
+		},
+		'DELETE /v1/admin/artists/artist-1/image': {}
+	});
+	await page.route('https://storage.example/**', (route) =>
+		route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' } })
+	);
+	await page.route(photo, (route) => route.fulfill({ status: 404 }));
+	await page.getByRole('link', { name: 'Edit this artist' }).click();
+	const details = page.getByRole('form', { name: 'Details' });
+	await details.getByLabel('Bio').fill('A singer.');
+	await details.getByRole('button', { name: 'Save details' }).click();
+	await expect(page.getByText('Details saved.')).toBeVisible();
+	expect(bodies('PATCH /v1/admin/artists/artist-1')).toEqual([
+		{ bio: { text: 'A singer.', source_url: '', license: '' } }
+	]);
+	const form = page.getByRole('form', { name: 'Set the photo' });
+	await form
+		.getByLabel('Photo file')
+		.setInputFiles({ name: 'ann.png', mimeType: 'image/png', buffer: Buffer.from('png') });
+	await form.getByRole('button', { name: 'Set photo' }).click();
+	await expect(page.getByText('Photo saved.')).toBeVisible();
+	await form.getByLabel('Photo from').click();
+	await page.getByRole('option', { name: 'An address' }).click();
+	await form.getByLabel('Image address').fill('https://example.com/ann.png');
+	await form.getByLabel('Author').fill(credit.author);
+	await form.getByLabel('License', { exact: true }).fill(credit.license);
+	await form.getByLabel('License address').fill(credit.license_url);
+	await form.getByRole('button', { name: 'Set photo' }).click();
+	await expect(main(page).getByRole('link', { name: 'CC BY 4.0' })).toBeVisible();
+	expect(bodies('PUT /v1/admin/artists/artist-1/image')).toEqual([
+		{
+			upload_id: 'upload-1',
+			credit: { author: '', license: '', license_url: '', source_url: '' }
+		},
+		{ url: 'https://example.com/ann.png', credit }
+	]);
+	await page.getByRole('button', { name: 'Remove photo' }).click();
+	await answerQuestion(page, 'Remove photo');
+	await expect(page.getByText('No photo.')).toBeVisible();
+	expect(calls.at(-1)?.call).toBe('DELETE /v1/admin/artists/artist-1/image');
+});
+
+test('only the admin sees the link to edit an artist', async ({ page }) => {
+	await open(
+		page,
+		'/artists/artist-1',
+		{
+			'GET /v1/artists/artist-1': { artist: { id: 'artist-1', name: 'Ann', links: [] } },
+			'GET /v1/artists/artist-1/releases': { releases: [], next_page_token: '', total_size: 0 }
+		},
+		false
+	);
+	await expect(page.getByRole('heading', { name: 'Ann' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Root' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Edit this artist' })).toBeHidden();
+});
+
+test('users are created and searched for in the address', async ({ page }) => {
+	let users = [account(admin, { admin: true }).user];
+	const { calls } = await open(page, '/admin/users', {
+		'GET /v1/admin/users': () => ({ users, next_page_token: '', total_size: users.length }),
+		'POST /v1/admin/users': () => {
+			users = [...users, account(ann).user];
+			return account(ann);
+		}
+	});
 	const form = page.getByRole('form', { name: 'New user' });
 	await form.getByLabel('Username').fill('ann');
 	await form.getByLabel('Password').fill('a long password');
 	await form.getByRole('button', { name: 'Create user' }).click();
+	await expect(page.getByRole('link', { name: 'Ann' })).toHaveAttribute(
+		'href',
+		'/admin/users/user-2'
+	);
+	await page.getByRole('searchbox', { name: 'Find users' }).fill('an');
+	await page.getByRole('button', { name: 'Find' }).click();
+	await expect(page).toHaveURL('/admin/users?q=an');
+	await expect(page.getByRole('heading', { name: 'Users found' })).toBeVisible();
+	const last = calls.filter(({ call }) => call === 'GET /v1/admin/users').at(-1);
+	expect(new URLSearchParams(last?.query).get('q')).toBe('an');
+});
+
+test('one account is edited, reset, unblocked, disabled and enabled', async ({ page }) => {
+	const picture_url = 'https://images.example/ann.webp';
+	const before = { ...ann, picture_url, review_count: 1200, list_count: 3 };
+	let stored = account(before, { login_blocked_until: '2026-12-27T10:15:00Z' });
+	const { bodies, calls } = await open(page, '/admin/users/user-2', {
+		'GET /v1/admin/users/user-2': () => stored,
+		'PATCH /v1/admin/users/user-2': (route) => {
+			const { disabled, password, ...change } = route.request().postDataJSON();
+			const { user } = stored;
+			stored = {
+				user: {
+					...user,
+					profile: { ...user.profile, ...change },
+					disabled: disabled ?? user.disabled
+				}
+			};
+			return stored;
+		},
+		'DELETE /v1/admin/users/user-2/picture': {},
+		'DELETE /v1/admin/users/user-2/login-block': {}
+	});
+	await page.route(picture_url, (route) => route.fulfill({ status: 404 }));
+	await expect(page.getByText('1,200')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'See the public profile' })).toHaveAttribute(
+		'href',
+		'/users/ann'
+	);
+	const group = page.getByRole('group', { name: 'Account of ann' });
+	const blocked = page.getByText('Sign-in blocked until');
+	await expect(blocked).toBeVisible();
+	await page.getByRole('button', { name: 'Lift the block of ann' }).click();
+	await expect(blocked).toBeHidden();
+	await expect(group).toBeFocused();
+	const removal = page.getByRole('button', { name: 'Remove the picture of ann' });
+	await removal.click();
+	await answerQuestion(page, 'Remove picture');
+	await expect(removal).toBeHidden();
+	const edit = page.getByRole('form', { name: 'Edit ann' });
+	await edit.getByLabel('Bio').fill('Hello');
+	await edit.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByText('User saved.')).toBeVisible();
 	const reset = page.getByRole('form', { name: 'Reset password of ann' });
 	await reset.getByLabel('New password').fill('another password');
 	await reset.getByRole('button').click();
@@ -700,10 +1065,24 @@ test('users are created, reset, disabled and enabled', async ({ page }) => {
 	await page.getByRole('button', { name: 'Enable ann' }).click();
 	await expect(page.getByText('Disabled', { exact: true })).toBeHidden();
 	expect(bodies('PATCH /v1/admin/users/user-2')).toEqual([
+		{ username: 'ann', display_name: 'Ann', bio: 'Hello' },
 		{ password: 'another password' },
 		{ disabled: true },
 		{ disabled: false }
 	]);
+	expect(calls.filter(({ call }) => call.startsWith('DELETE')).map(({ call }) => call)).toEqual([
+		'DELETE /v1/admin/users/user-2/login-block',
+		'DELETE /v1/admin/users/user-2/picture'
+	]);
+});
+
+test('the admin cannot disable their own account', async ({ page }) => {
+	await open(page, '/admin/users/user-1', {
+		'GET /v1/admin/users/user-1': account(admin, { admin: true })
+	});
+	await expect(page.getByText('This is your account.')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Disable root' })).toBeHidden();
+	await expect(page.getByRole('form', { name: 'Reset password of root' })).toBeHidden();
 });
 
 test('the admin removes a review from the release page', async ({ page }) => {

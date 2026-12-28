@@ -1,15 +1,20 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { listTags, searchTags } from '#lib/api/catalog.ts';
+	import { searchTags } from '#lib/api/catalog.ts';
+	import { listSortedTags } from '#lib/api/library.ts';
+	import { tagSort } from '#lib/components/catalog/index.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 
-	let { query }: { query: string } = $props();
+	let { query, sort = 'name' }: { query: string; sort?: string } = $props();
 
 	const searched = untrack(() => query);
-	const tags = new Pager((token) => (searched ? searchTags(searched, token) : listTags(token)));
+	const order = untrack(() => tagSort(sort));
+	const tags = new Pager((token) =>
+		searched ? searchTags(searched, token) : listSortedTags(order, token)
+	);
 </script>
 
 <PagedCollection pager={tags} label="Tags">

@@ -39,3 +39,9 @@ export function formatDuration(duration: string | undefined): string {
 export function formatNumber(value: number | string): string {
 	return new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(Number(value));
 }
+
+const momentFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
+
+export function formatMoment(timestamp: string | undefined): string {
+	return timestamp ? momentFormat.format(new Date(timestamp)) : '';
+}

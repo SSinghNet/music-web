@@ -1,8 +1,7 @@
 <script lang="ts">
 	import type { ScrapeJob } from '#lib/api/admin.ts';
 	import { Stack } from '#lib/components/ui/index.ts';
-	import { formatNumber } from '#lib/format.ts';
-	import { formatMoment } from './moment.ts';
+	import { formatMoment, formatNumber } from '#lib/format.ts';
 
 	let { job }: { job: ScrapeJob } = $props();
 

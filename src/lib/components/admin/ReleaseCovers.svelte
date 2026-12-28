@@ -22,7 +22,7 @@
 	} from '#lib/components/ui/index.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
-	import { formatMoment } from './moment.ts';
+	import { formatMoment } from '#lib/format.ts';
 	import { nextRowFocus, rowId } from './next-row.ts';
 
 	type Props = { releaseId: string; onchange: () => Promise<void> };
