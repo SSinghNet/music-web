@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"config": {
-		"contractsRef": "9b37ddb65f7b8ca1f029ae356dab4b8dfcee08a0"
+		"contractsRef": "6d2bf27ddc690e1d9ed8d1fc56e099a50cafc604"
 	},
 	"scripts": {
 		"generate": "node generate.js"

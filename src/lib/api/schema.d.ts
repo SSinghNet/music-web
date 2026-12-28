@@ -15,6 +15,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/metadata/release-groups/{id}/editions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminService_ListReleaseGroupEditions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/metadata/search": {
         parameters: {
             query?: never;
@@ -47,6 +63,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/pending/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminService_GetPendingFilters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/pending/retry": {
         parameters: {
             query?: never;
@@ -71,6 +103,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AdminService_GetPendingItem"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pending/{id}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminService_ListPendingItemCandidates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1230,6 +1278,9 @@ export interface components {
             sources: string[];
             special_labels: string[];
         };
+        GetPendingFiltersResponse: {
+            sources: string[];
+        };
         GetPendingItemResponse: {
             item?: components["schemas"]["PendingItem"];
             attempts: components["schemas"]["RetryAttempt"][];
@@ -1327,11 +1378,17 @@ export interface components {
             /** Format: int32 */
             total_size: number;
         };
+        ListPendingItemCandidatesResponse: {
+            candidates: components["schemas"]["MetadataCandidate"][];
+        };
         ListPendingItemsResponse: {
             items: components["schemas"]["PendingItem"][];
             next_page_token: string;
             /** Format: int32 */
             total_size: number;
+        };
+        ListReleaseGroupEditionsResponse: {
+            editions: components["schemas"]["MetadataEdition"][];
         };
         ListReleaseReviewsResponse: {
             reviews: components["schemas"]["Review"][];
@@ -1440,6 +1497,17 @@ export interface components {
             /** Format: double */
             confidence: number;
             edition_note: string;
+        };
+        MetadataEdition: {
+            id: string;
+            title: string;
+            disambiguation: string;
+            date?: components["schemas"]["Date"];
+            country: string;
+            status: string;
+            format: string;
+            /** Format: int32 */
+            track_count: number;
         };
         MoveListItemBody: {
             /** Format: int32 */
@@ -1894,6 +1962,37 @@ export interface operations {
             };
         };
     };
+    AdminService_ListReleaseGroupEditions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReleaseGroupEditionsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     AdminService_SearchMetadata: {
         parameters: {
             query?: {
@@ -1994,6 +2093,35 @@ export interface operations {
             };
         };
     };
+    AdminService_GetPendingFilters: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetPendingFiltersResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     AdminService_RetryPendingItems: {
         parameters: {
             query?: never;
@@ -2029,7 +2157,9 @@ export interface operations {
     };
     AdminService_GetPendingItem: {
         parameters: {
-            query?: never;
+            query?: {
+                without_candidates?: boolean;
+            };
             header?: never;
             path: {
                 id: string;
@@ -2045,6 +2175,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GetPendingItemResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_ListPendingItemCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListPendingItemCandidatesResponse"];
                 };
             };
             /** @description An unexpected error response. */
