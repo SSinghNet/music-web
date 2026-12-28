@@ -4,18 +4,17 @@
 
 	type Props = {
 		title: string;
-		panel?: boolean;
 		aside?: Snippet;
 		element?: HTMLElement;
 		children: Snippet;
 	};
 
-	let { title, panel = false, aside, element = $bindable(), children }: Props = $props();
+	let { title, aside, element = $bindable(), children }: Props = $props();
 
 	const id = $props.id();
 </script>
 
-<section class={['section', { panel }]} aria-labelledby={id} bind:this={element} tabindex="-1">
+<section class="section" aria-labelledby={id} bind:this={element} tabindex="-1">
 	<div class="top">
 		<Heading level={2}><span {id}>{title}</span></Heading>
 		{@render aside?.()}
@@ -54,16 +53,9 @@
 		line-height: 1.15;
 	}
 
-	.section:not(.panel) > .top {
+	.section > .top {
 		border-block-end: var(--row-border);
 		padding-block-end: var(--space-small);
-	}
-
-	.panel {
-		border: var(--card-border);
-		border-radius: var(--card-radius);
-		padding: var(--panel-padding);
-		background: var(--card-background);
 	}
 
 	.content :global(h3) {

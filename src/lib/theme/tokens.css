@@ -110,7 +110,14 @@
 	--tooltip-padding: 0.25rem 0.5rem;
 	--tooltip-max-width: 18rem;
 	--link-padding: 0.25rem 0.625rem;
+	--page-title-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
 	--section-title-size: 1.25rem;
+	--tab-gap: 1.25rem;
+	--message-edge: 3px solid var(--color-error);
+	--message-padding: 0.5rem 0.75rem;
+	--message-error-background: light-dark(rgb(168 31 39 / 0.08), rgb(242 84 91 / 0.12));
+	--disclosure-size: 2.75rem;
+	--avatar-background: light-dark(#cfd2cd, #393c3f);
 	--panel-padding: 1.25rem;
 	--entry-padding: 0.875rem;
 	--section-gap: 2rem;
@@ -163,12 +170,6 @@
 	--field-background: light-dark(#fbfbfa, #181a1c);
 	--field-border: 1px solid #7d8285;
 
-	--control-font-family: initial;
-	--control-text: initial;
-	--control-background: initial;
-	--control-border: initial;
-	--control-radius: initial;
-
 	--content-max-width: 120rem;
 	--site-gutter: clamp(0.75rem, 2vw, 1.5rem);
 	--site-main-padding: clamp(0.75rem, 2vw, 1.5rem);
@@ -205,8 +206,6 @@
 	--select-mark-size: 0.5em;
 	--select-mark-weight: 1.5px;
 	--select-mark-line: solid currentColor;
-	--disclosure-mark-closed: '\25b8';
-	--disclosure-mark-open: '\25be';
 
 	--popup-background: light-dark(#fbfbfa, #2f3235);
 	--popup-text: var(--color-text);

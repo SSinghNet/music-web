@@ -376,7 +376,6 @@
 	<State label="Normal">
 		<Section title="Sample section"><p>Text <a href="/">Link</a></p></Section>
 	</State>
-	<State label="In a panel"><Section title="Sample panel" panel><p>Text</p></Section></State>
 </Sample>
 
 <Sample {folder} name="Stack">

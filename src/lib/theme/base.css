@@ -25,17 +25,6 @@ a:active {
 	color: var(--color-link-active);
 }
 
-button,
-input,
-select,
-textarea {
-	border: var(--control-border, revert);
-	border-radius: var(--control-radius, revert);
-	background-color: var(--control-background, revert);
-	color: var(--control-text, revert);
-	font-family: var(--control-font-family, revert);
-}
-
 fieldset {
 	min-inline-size: 0;
 	margin: 0;
