@@ -15,6 +15,7 @@ export const emptyId = 'sample-empty';
 export const failingId = 'sample-failing';
 export const waitingId = 'sample-waiting';
 export const markedId = 'sample-marked';
+export const savedId = 'sample-saved';
 
 const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 	'/v1/me': () => ({
@@ -23,6 +24,7 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 		listened_count: data.listenedReleases.length
 	}),
 	'/v1/me/listened': (asked) => paged('releases', data.listenedReleases, asked, 6),
+	'/v1/me/to-listen': (asked) => paged('releases', data.toListenReleases, asked, 6),
 	'/v1/me/lists': (asked) =>
 		paged(
 			'lists',
@@ -37,7 +39,10 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 		const release_id = query.get('release_ids') ?? '';
 		const marked = release_id === markedId;
 		const review = marked || release_id === data.release.id ? data.review : undefined;
-		return { states: [{ release_id, listened_at: review?.created_at, review, marked }] };
+		const to_listen_at = release_id === savedId ? data.review.created_at : undefined;
+		return {
+			states: [{ release_id, listened_at: review?.created_at, review, marked, to_listen_at }]
+		};
 	},
 	'/v1/me/feed': (asked) => paged('activities', Object.values(data.activities), asked, 2),
 	'/v1/me/following/{user_id}': ({ id }) => ({

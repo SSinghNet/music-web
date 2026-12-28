@@ -316,6 +316,7 @@ test('the account menu works with a keyboard on a small screen', async ({ page }
 	await expect(page.getByRole('menuitem')).toHaveText([
 		'Profile',
 		'Feed',
+		'To listen',
 		'Listened',
 		'Spotify',
 		'Settings',

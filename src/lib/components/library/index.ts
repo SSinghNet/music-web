@@ -9,6 +9,7 @@ export { default as ReleaseDetails } from './ReleaseDetails.svelte';
 export { default as ReviewCard } from './ReviewCard.svelte';
 export { default as ReviewEntry } from './ReviewEntry.svelte';
 export { default as ReviewText } from './ReviewText.svelte';
+export { default as ToListen } from './ToListen.svelte';
 export { default as UserCharts } from './UserCharts.svelte';
 export { default as UserLink } from './UserLink.svelte';
 export { default as UserLists } from './UserLists.svelte';

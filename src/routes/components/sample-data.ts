@@ -26,6 +26,7 @@ import type { SpotifyTrack } from '#lib/api/spotify.ts';
 
 type Session = Schemas['Session'];
 type ListenedRelease = Schemas['ListenedRelease'];
+type ToListenRelease = Schemas['ToListenRelease'];
 
 const drawing = (width: number, height: number, text: string) =>
 	`data:image/svg+xml,${encodeURIComponent(
@@ -610,6 +611,11 @@ export const sessions: Session[] = [
 export const manySpotifyPlays = Array.from({ length: 24 }, (_, index) => ({
 	track: { ...spotifyTrack, title: `Sample Track ${index + 1}` },
 	played_at: new Date(Date.parse(day) - index * 240_000).toISOString()
+}));
+
+export const toListenReleases: ToListenRelease[] = manyReleases.slice(0, 8).map((entry, index) => ({
+	release: { ...entry, id: `sample-to-listen-${index + 1}` },
+	saved_at: day
 }));
 
 export const listenedReleases: ListenedRelease[] = manyReleases.map((entry, index) => ({

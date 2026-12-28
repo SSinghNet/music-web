@@ -39,6 +39,7 @@ class Api {
 	calls: string[] = [];
 	reviews: Review[] = [review(bob, 60, '**Loud**<img src=x onerror=alert(1)>')];
 	listened: string[] = [];
+	toListen: string[] = [];
 	reviewed: string[] = [];
 	lists = [
 		{
@@ -141,11 +142,13 @@ class Api {
 							release_id: id,
 							review: written,
 							listened_at: this.listened.includes(id) || written ? at : undefined,
-							marked: this.listened.includes(id)
+							marked: this.listened.includes(id),
+							to_listen_at: this.toListen.includes(id) ? at : undefined
 						};
 					})
 				};
 			case 'PUT /v1/releases/release-1/review': {
+				this.toListen = this.toListen.filter((id) => id !== 'release-1');
 				const saved = review(ann, body.score ?? 0, body.text_markdown ?? '');
 				if (mine < 0) this.reviews.unshift(saved);
 				else this.reviews[mine] = saved;
@@ -155,8 +158,21 @@ class Api {
 				this.reviews.splice(mine, 1);
 				return {};
 			case 'PUT /v1/releases/release-1/listened':
+				this.toListen = this.toListen.filter((id) => id !== 'release-1');
 				this.listened.push('release-1');
 				return {};
+			case 'PUT /v1/releases/release-1/to-listen':
+				this.toListen.unshift('release-1');
+				return {};
+			case 'GET /v1/me/to-listen':
+				return this.#page(
+					'releases',
+					this.toListen.map((id) => ({
+						release: summary(Number(id.split('-')[1])),
+						saved_at: at
+					})),
+					query
+				);
 			case 'GET /v1/me/listened':
 				return this.#page(
 					'releases',
@@ -214,6 +230,10 @@ class Api {
 		}
 		if (method === 'DELETE' && path.endsWith('/listened')) {
 			this.listened = this.listened.filter((id) => !path.includes(`/${id}/`));
+			return {};
+		}
+		if (method === 'DELETE' && path.endsWith('/to-listen')) {
+			this.toListen = this.toListen.filter((id) => !path.includes(`/${id}/`));
 			return {};
 		}
 		if (!list) return 404;
@@ -629,6 +649,60 @@ test('listened releases can be unmarked with the keyboard', async ({ page }) => 
 
 test('listened asks visitors to sign in', async ({ page }) => {
 	const api = await open(page, '/listened', { signedIn: false });
+	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
+	expect(api.calls).toEqual([]);
+});
+
+test('a release is saved to listen to, and leaves the list when it is heard', async ({ page }) => {
+	await open(page, '/releases/release-1');
+	const add = page.getByRole('button', { name: 'Add to listen list' });
+	const remove = page.getByRole('button', { name: 'Remove from listen list' });
+	const mark = page.getByRole('button', { name: 'Mark as listened', exact: true });
+	await add.press('Enter');
+	await expect(page.getByText('On your listen list')).toBeVisible();
+	await expect(remove).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page.getByText('On your listen list')).toBeHidden();
+	await expect(add).toBeFocused();
+
+	await add.click();
+	await expect(remove).toBeVisible();
+	await mark.click();
+	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
+	await expect(remove).toBeHidden();
+	await expect(add).toBeHidden();
+
+	await page.getByRole('button', { name: 'Unmark as listened' }).click();
+	await add.click();
+	await expect(remove).toBeVisible();
+	const form = page.getByRole('form', { name: 'Your review' });
+	await form.getByLabel('Score, 0 to 100').fill('70');
+	await form.getByRole('button', { name: 'Save review' }).click();
+	await expect(page.getByText('Listened, because you reviewed it')).toBeVisible();
+	await expect(remove).toBeHidden();
+	await expect(add).toBeHidden();
+});
+
+test('releases to listen to are listed and removed with the keyboard', async ({ page }) => {
+	const api = new Api();
+	api.toListen = ['release-3', 'release-1'];
+	await open(page, '/to-listen', { api });
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('To listen');
+	const listed = page.getByRole('list', { name: 'Releases to listen to' }).getByRole('link');
+	await expect(listed).toHaveText(['Release 3', 'Release 1']);
+	await page.getByRole('button', { name: 'Remove Release 3 from your listen list' }).press('Enter');
+	await expect(listed).toHaveText(['Release 1']);
+	await expect(page.getByText('Release 3 is no longer on your listen list.')).toBeVisible();
+	await expect(
+		page.getByRole('button', { name: 'Remove Release 1 from your listen list' })
+	).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page.getByText('Nothing to listen to yet.')).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Releases to listen to' })).toBeFocused();
+});
+
+test('to listen asks visitors to sign in', async ({ page }) => {
+	const api = await open(page, '/to-listen', { signedIn: false });
 	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
 	expect(api.calls).toEqual([]);
 });

@@ -19,6 +19,8 @@ export type ListenedRelease = {
 	marked: boolean;
 };
 
+export type ToListenRelease = { id: string; release: ReleaseSummary; savedAt?: string };
+
 export type TagSort = Exclude<Schemas['TagSort'], 'TAG_SORT_UNSPECIFIED'>;
 
 const largestPage = 100;
@@ -106,6 +108,37 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 						}
 					]
 				: []
+		),
+		next: found.next_page_token,
+		total: found.total_size
+	};
+}
+
+export async function saveToListen(releaseId: string): Promise<void> {
+	await read(
+		client.PUT('/v1/releases/{release_id}/to-listen', {
+			params: { path: { release_id: releaseId } }
+		})
+	);
+}
+
+export function removeToListen(releaseId: string): Promise<void> {
+	return removed(
+		read(
+			client.DELETE('/v1/releases/{release_id}/to-listen', {
+				params: { path: { release_id: releaseId } }
+			})
+		)
+	);
+}
+
+export async function listToListen(token: string, size?: number): Promise<Page<ToListenRelease>> {
+	const found = await read(
+		client.GET('/v1/me/to-listen', { params: { query: { page_token: token, page_size: size } } })
+	);
+	return {
+		items: found.releases.flatMap(({ release, saved_at }) =>
+			release ? [{ id: release.id, release, savedAt: saved_at }] : []
 		),
 		next: found.next_page_token,
 		total: found.total_size
