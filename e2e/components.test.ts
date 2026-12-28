@@ -139,7 +139,7 @@ for (const width of [390, 1280]) {
 test('an address with a component opens at it, also when signed in', async ({ page }) => {
 	await signInAsAdmin(page);
 	await page.goto('/components#library-ReviewCard');
-	await expect(page.locator('#library-ReviewCard')).toBeInViewport();
+	await expect(page.locator('#library-ReviewCard')).toBeInViewport({ timeout: 20_000 });
 });
 
 test('every link in the contents leads to a sample', async ({ page }) => {

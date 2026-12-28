@@ -24,6 +24,21 @@ const list = {
 	cover_urls: []
 };
 
+const yearEnd = (query: URLSearchParams) => ({
+	releases: [
+		{
+			...releases[0],
+			release_date: {
+				year: query.get('sort') === 'RELEASE_SORT_OLDEST' ? 1964 : 2026,
+				month: 1,
+				day: 1
+			}
+		}
+	],
+	next_page_token: '',
+	total_size: 3
+});
+
 const answers: Record<string, (query: URLSearchParams) => object> = {
 	'/v1/new-music': (query) => ({
 		items: [
@@ -44,9 +59,11 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 		special_labels: ['Best New Album']
 	}),
 	'/v1/releases': (query) =>
-		query.get('page_token')
-			? { releases: releases.slice(2), next_page_token: '', total_size: 3 }
-			: { releases: releases.slice(0, 2), next_page_token: 'more', total_size: 3 },
+		query.get('page_size') === '1'
+			? yearEnd(query)
+			: query.get('page_token')
+				? { releases: releases.slice(2), next_page_token: '', total_size: 3 }
+				: { releases: releases.slice(0, 2), next_page_token: 'more', total_size: 3 },
 	'/v1/releases/release-1': () => ({
 		release: {
 			...releases[0],
@@ -307,6 +324,7 @@ async function serveMany(page: Page) {
 	const calls: string[] = [];
 	await page.route('**/v1/**', async (route) => {
 		const url = new URL(route.request().url());
+		if (url.searchParams.get('page_size') === '1') return route.fallback();
 		calls.push(url.pathname);
 		if (!/^\/v1\/(artists\/artist-1\/)?releases$/.test(url.pathname)) return route.fallback();
 		const from = Number(url.searchParams.get('page_token') ?? 0);
@@ -442,24 +460,41 @@ test('a narrow screen shows the first tracks until all are asked for', async ({ 
 	await expect(toggle).toBeFocused();
 });
 
-test('filters apply by themselves, wait for a whole year and can be cleared', async ({ page }) => {
+test('filters apply by themselves and can be cleared', async ({ page }) => {
 	await page.goto('/releases');
 	const album = page.getByRole('checkbox', { name: 'Album' });
 	await album.press('Space');
-	await expect(page).toHaveURL('/releases?type=album&sort=newest&from=&to=');
+	await expect(page).toHaveURL('/releases?type=album');
 	await expect(album).toBeFocused();
-	const from = page.getByLabel('From year');
-	await from.pressSequentially('199');
-	await page.waitForTimeout(700);
-	await expect(page).toHaveURL(/from=&/);
-	await from.pressSequentially('0');
-	await expect(page).toHaveURL(/from=1990&/);
+	const from = page.getByRole('slider', { name: 'From year' });
+	const first = Number(await from.getAttribute('aria-valuemin'));
+	await from.press('ArrowRight');
+	await from.press('ArrowRight');
+	await expect(page).toHaveURL(`/releases?type=album&from=${first + 2}`);
 	await expect(from).toBeFocused();
+	await page.getByRole('combobox', { name: 'Sort by' }).press('t');
+	await expect(page).toHaveURL(`/releases?type=album&from=${first + 2}&sort=title`);
 	await page.getByRole('link', { name: 'Clear filters' }).click();
-	await expect(page).toHaveURL('/releases');
+	await expect(page).toHaveURL('/releases?sort=title');
 	await expect(album).not.toBeChecked();
-	await expect(from).toHaveValue('');
+	await expect(from).toHaveAttribute('aria-valuenow', String(first));
 	await page.goBack();
 	await expect(album).toBeChecked();
-	await expect(from).toHaveValue('1990');
+	await expect(from).toHaveAttribute('aria-valuenow', String(first + 2));
+});
+
+test('on a phone the filters open from a button and stay open', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/releases');
+	const album = page.getByRole('checkbox', { name: 'Album' });
+	const toggle = page.getByRole('button', { name: /^Filters/ });
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	await expect(album).toBeHidden();
+	await toggle.press('Enter');
+	await album.press('Space');
+	await expect(page).toHaveURL(/type=album/);
+	await expect(toggle).toHaveText('Filters (1)');
+	await expect(album).toBeFocused();
+	await toggle.click();
+	await expect(album).toBeHidden();
 });

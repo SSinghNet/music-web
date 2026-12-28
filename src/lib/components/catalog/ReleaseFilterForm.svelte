@@ -1,49 +1,40 @@
 <script lang="ts">
-	import { FilterForm } from '#lib/components/shared/index.ts';
-	import { CheckboxGroup, Select, TextField } from '#lib/components/ui/index.ts';
-	import { sortOptions, typeOptions, type ReleaseChoices } from '#lib/filters.ts';
+	import type { ReleaseYears } from '#lib/api/catalog.ts';
+	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
+	import { CheckboxGroup } from '#lib/components/ui/index.ts';
+	import { countChosen, defaultSort, typeOptions, type ReleaseChoices } from '#lib/filters.ts';
+	import type { Resource } from '#lib/state/resource.svelte.ts';
+	import YearRange from './YearRange.svelte';
 
-	let { choices, years = false }: { choices: ReleaseChoices; years?: boolean } = $props();
+	let { choices, years }: { choices: ReleaseChoices; years?: Resource<ReleaseYears> } = $props();
 
 	let types = $derived(choices.types);
-	let sort = $derived(choices.sort);
 	let from = $derived(choices.from);
 	let to = $derived(choices.to);
 </script>
 
 <FilterForm
 	label="Filter releases"
-	clearable={choices.types.length > 0 || choices.from !== '' || choices.to !== ''}
+	clearable={countChosen(choices.types, choices.from, choices.to) > 0}
+	kept={{ sort: choices.sort === defaultSort ? '' : choices.sort }}
 >
-	{#snippet children(apply)}
+	{#snippet children(apply, applySoon)}
 		<CheckboxGroup
 			legend="Type"
 			name="type"
 			options={typeOptions}
 			bind:values={types}
-			chips
+			rows
 			onchange={apply}
 		/>
-		<Select label="Sort by" name="sort" options={sortOptions} bind:value={sort} onchange={apply} />
+		{#if from}<input type="hidden" name="from" value={from} />{/if}
+		{#if to}<input type="hidden" name="to" value={to} />{/if}
 		{#if years}
-			<TextField
-				label="From year"
-				name="from"
-				inputmode="numeric"
-				maxlength={4}
-				size={4}
-				pattern={'[0-9]{4}'}
-				bind:value={from}
-			/>
-			<TextField
-				label="To year"
-				name="to"
-				inputmode="numeric"
-				maxlength={4}
-				size={4}
-				pattern={'[0-9]{4}'}
-				bind:value={to}
-			/>
+			<Loaded resource={years}>
+				{#snippet children(offered)}
+					<YearRange years={offered} bind:from bind:to onchange={applySoon} />
+				{/snippet}
+			</Loaded>
 		{/if}
 	{/snippet}
 </FilterForm>

@@ -113,11 +113,23 @@
 	--button-focus-outline: 2px solid var(--color-text);
 	--button-disabled-opacity: 0.5;
 
+	--sidebar-width: 12.5rem;
+	--sidebar-gap: 2rem;
 	--filter-gap: 0.75rem 1.5rem;
-	--filter-padding: 0.75rem;
-	--chip-size: 2rem;
-	--chip-padding: 0 0.75rem;
-	--chip-radius: 1rem;
+	--filter-group-gap: 1.25rem;
+	--choice-size: 2rem;
+	--choice-min-width: 9rem;
+	--choice-gap: 0.125rem 0.5rem;
+	--choice-indent: 0.625rem;
+	--choice-font-size: 0.9375rem;
+	--choice-bar-width: 0.25rem;
+	--choice-bar-color: light-dark(#cfd2cd, #393c3f);
+	--choice-tint: 40%;
+	--choice-chosen-background: light-dark(#f5cfd0, #5a2a2e);
+	--slider-track-size: 0.25rem;
+	--slider-track-background: light-dark(#b9bdb8, #4a4e52);
+	--slider-thumb-size: 1.5rem;
+	--slider-thumb-border: 2px solid light-dark(#a81f27, #f2545b);
 	--field-gap: 0.25rem;
 	--field-max-width: 24rem;
 	--field-number-width: 6rem;

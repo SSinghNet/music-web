@@ -175,6 +175,8 @@ test('pending filters stay in the address and go to the API', async ({ page }) =
 	await form.getByLabel('Search titles and artists').fill('winter');
 	await form.getByLabel('Unmatched release').check();
 	await form.getByLabel('Escalated').check();
+	await expect(page).toHaveURL(/status=escalated/);
+	await expect(form.getByLabel('Escalated')).toBeFocused();
 	await form.getByLabel('nme').check();
 	await form.getByLabel('Created from').fill('2026-12-01');
 	await form.getByLabel('Created from').press('Enter');

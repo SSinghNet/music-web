@@ -4,6 +4,7 @@
 		ArtistCard,
 		ArtistCredits,
 		CardTags,
+		FilteredReleases,
 		ImageCredit,
 		LinkList,
 		NewMusicCard,
@@ -13,20 +14,28 @@
 		ReleaseCover,
 		ReleaseFilterForm,
 		ReleaseHeader,
+		ReleaseSortForm,
 		ReleaseTracks,
 		Scores,
 		SourcedText,
 		TagItem,
-		TagLink
+		TagLink,
+		YearRange
 	} from '#lib/components/catalog/index.ts';
-	import { Collection } from '#lib/components/ui/index.ts';
+	import { Collection, Heading } from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
+	import { Resource } from '#lib/state/resource.svelte.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
 	import States from './States.svelte';
 
 	const folder = 'catalog';
+	const years = new Resource(async () => ({ first: 1964, last: 2026 }));
+	const sampleChoices = { types: [], sort: 'newest', from: '', to: '' };
+
+	let yearFrom = $state('1980');
+	let yearTo = $state('');
 	const newMusicGroups = ['Albums', 'EPs'].map((name) => ({
 		name,
 		pager: new Pager(async () => ({
@@ -63,6 +72,16 @@
 <Sample {folder} name="CardTags">
 	<State label="Few"><CardTags tags={cardTags.slice(0, 2)} /></State>
 	<State label="Many"><CardTags tags={cardTags} /></State>
+</Sample>
+
+<Sample {folder} name="FilteredReleases">
+	<FilteredReleases
+		choices={{ types: ['album'], sort: 'newest', from: '', to: '' }}
+		pager={new Pager(async () => ({ items: data.manyReleases.slice(0, 6), next: '', total: 6 }))}
+		{years}
+	>
+		{#snippet heading()}<Heading level={3}>Releases</Heading>{/snippet}
+	</FilteredReleases>
 </Sample>
 
 <Sample {folder} name="ImageCredit">
@@ -126,7 +145,7 @@
 	</State>
 	<State label="With years and choices">
 		<ReleaseFilterForm
-			years
+			{years}
 			choices={{ types: ['album', 'ep'], sort: 'score', from: '1999', to: '2026' }}
 		/>
 	</State>
@@ -163,6 +182,10 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="ReleaseSortForm">
+	<ReleaseSortForm choices={sampleChoices} />
+</Sample>
+
 <Sample {folder} name="ReleaseTracks">
 	<State label="Discs with names, one without tracks">
 		<ReleaseTracks media={[data.medium, data.vinyl, data.emptyMedium]} />
@@ -197,4 +220,13 @@
 
 <Sample {folder} name="TagLink">
 	<TagLink tag={data.tag} />
+</Sample>
+
+<Sample {folder} name="YearRange">
+	<YearRange
+		years={{ first: 1964, last: 2026 }}
+		bind:from={yearFrom}
+		bind:to={yearTo}
+		onchange={() => {}}
+	/>
 </Sample>

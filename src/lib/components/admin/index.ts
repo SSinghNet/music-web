@@ -7,6 +7,7 @@ export { default as ArtistEditor } from './ArtistEditor.svelte';
 export { default as IngestStatus } from './IngestStatus.svelte';
 export { default as MetadataResults } from './MetadataResults.svelte';
 export { default as PendingEditor } from './PendingEditor.svelte';
+export { default as PendingItems } from './PendingItems.svelte';
 export { default as PendingQueue } from './PendingQueue.svelte';
 export { default as ReleaseEditor } from './ReleaseEditor.svelte';
 export { default as RemoveReview } from './RemoveReview.svelte';

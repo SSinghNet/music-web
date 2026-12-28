@@ -71,6 +71,20 @@ export async function listReleases(
 	return { items: found.releases, next: found.next_page_token, total: found.total_size };
 }
 
+export type ReleaseYears = { first: number; last: number };
+
+export async function getReleaseYears(): Promise<ReleaseYears> {
+	const [first, last] = await Promise.all(
+		(['RELEASE_SORT_OLDEST', 'RELEASE_SORT_NEWEST'] as const).map(async (sort) => {
+			const found = await read(
+				client.GET('/v1/releases', { params: { query: { sort, page_size: 1 } } })
+			);
+			return found.releases[0]?.release_date?.year ?? 0;
+		})
+	);
+	return { first, last };
+}
+
 export async function getRelease(id: string): Promise<Release> {
 	return present(
 		(await read(client.GET('/v1/releases/{id}', { params: { path: { id } } }))).release

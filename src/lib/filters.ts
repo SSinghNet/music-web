@@ -22,6 +22,8 @@ const sorts: Record<string, { api: ReleaseSort; label: string }> = {
 	added: { api: 'RELEASE_SORT_RECENTLY_ADDED', label: 'Recently added' }
 };
 
+export const defaultSort = 'newest';
+
 const options = (choices: Record<string, { label: string }>) =>
 	Object.entries(choices).map(([value, { label }]) => ({ value, label }));
 
@@ -39,7 +41,7 @@ export function releaseChoices(params: URLSearchParams): ReleaseChoices {
 	const sort = params.get('sort') ?? '';
 	return {
 		types: knownTypes(params),
-		sort: Object.hasOwn(sorts, sort) ? sort : 'newest',
+		sort: Object.hasOwn(sorts, sort) ? sort : defaultSort,
 		from: year(params.get('from')),
 		to: year(params.get('to'))
 	};
@@ -73,6 +75,13 @@ export function newMusicGroups(choices: NewMusicChoices) {
 			name: plural,
 			filters: newMusicFilters({ ...choices, types: [type] })
 		}));
+}
+
+export function countChosen(...choices: (string | string[])[]): number {
+	return choices.reduce<number>(
+		(sum, choice) => sum + (Array.isArray(choice) ? choice.length : Number(choice !== '')),
+		0
+	);
 }
 
 export function withChosen(offered: string[], chosen: string[]) {

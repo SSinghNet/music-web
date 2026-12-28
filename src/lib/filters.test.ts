@@ -4,7 +4,8 @@ import {
 	newMusicFilters,
 	releaseChoices,
 	releaseFilters,
-	withChosen
+	withChosen,
+	countChosen
 } from './filters';
 
 it('reads release filters from the address', () => {
@@ -48,4 +49,9 @@ it('keeps a chosen value that is no longer offered', () => {
 		{ value: 'NPR', label: 'NPR' },
 		{ value: 'XXL', label: 'XXL' }
 	]);
+});
+
+it('counts the chosen filters', () => {
+	expect(countChosen(['album', 'ep'], '', '1990')).toBe(3);
+	expect(countChosen([], '')).toBe(0);
 });

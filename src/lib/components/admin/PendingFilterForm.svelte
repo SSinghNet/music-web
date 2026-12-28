@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { sourceOptions } from '#lib/components/catalog/index.ts';
 	import { FilterForm } from '#lib/components/shared/index.ts';
 	import { CheckboxGroup, TextField } from '#lib/components/ui/index.ts';
-	import { withChosen } from '#lib/filters.ts';
+	import { countChosen } from '#lib/filters.ts';
 	import { kindOptions, statusOptions, type PendingChoices } from './pending.ts';
 
 	let { choices, sources }: { choices: PendingChoices; sources: string[] } = $props();
@@ -13,7 +14,7 @@
 	let from = $derived(choices.from);
 	let to = $derived(choices.to);
 
-	const clearable = $derived(Object.values(choices).some((choice) => choice.length > 0));
+	const clearable = $derived(countChosen(...Object.values(choices)) > 0);
 </script>
 
 <FilterForm label="Filter pending items" {clearable}>
@@ -30,7 +31,7 @@
 			name="kind"
 			options={kindOptions}
 			bind:values={kinds}
-			chips
+			rows
 			onchange={apply}
 		/>
 		<CheckboxGroup
@@ -38,15 +39,15 @@
 			name="status"
 			options={statusOptions}
 			bind:values={statuses}
-			chips
+			rows
 			onchange={apply}
 		/>
 		<CheckboxGroup
 			legend="Source"
 			name="source"
-			options={withChosen(sources, choices.sources)}
+			options={sourceOptions(sources, choices.sources)}
 			bind:values={chosenSources}
-			chips
+			rows
 			onchange={apply}
 		/>
 		<TextField

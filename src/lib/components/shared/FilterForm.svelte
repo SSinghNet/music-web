@@ -5,16 +5,29 @@
 	type Props = {
 		label: string;
 		clearable?: boolean;
-		children: Snippet<[() => Promise<void>]>;
+		kept?: Record<string, string | string[]>;
+		children: Snippet<[() => Promise<void>, () => void]>;
 	};
 
-	let { label, clearable = false, children }: Props = $props();
+	let { label, clearable = false, kept = {}, children }: Props = $props();
 
 	const typingPause = 500;
 
 	let form = $state<HTMLFormElement>();
 	let applied: string | undefined;
 	let timer: ReturnType<typeof setTimeout>;
+
+	const keptPairs = $derived(
+		Object.entries(kept).flatMap(([name, value]) =>
+			[value]
+				.flat()
+				.filter(Boolean)
+				.map((one) => [name, one])
+		)
+	);
+	const cleared = $derived(
+		page.url.pathname + (keptPairs.length > 0 ? `?${new URLSearchParams(keptPairs)}` : '')
+	);
 
 	const chosen = () => JSON.stringify([...new FormData(form)]);
 
@@ -56,10 +69,13 @@
 	onchange={apply}
 	onsubmit={markApplied}
 >
-	{@render children(apply)}
+	{#each keptPairs as [name, value] (`${name} ${value}`)}
+		<input type="hidden" {name} {value} />
+	{/each}
+	{@render children(apply, applySoon)}
 	<button type="submit" hidden>Apply</button>
 	{#if clearable}
-		<a class="button" href={page.url.pathname} onclick={() => form?.focus()}>Clear filters</a>
+		<a class="button" href={cleared} onclick={() => form?.focus()}>Clear filters</a>
 	{/if}
 </form>
 
@@ -69,10 +85,6 @@
 		flex-wrap: wrap;
 		align-items: end;
 		gap: var(--filter-gap);
-		border: var(--card-border);
-		border-radius: var(--card-radius);
-		padding: var(--filter-padding);
-		background: var(--card-background);
 	}
 
 	.filters:focus {

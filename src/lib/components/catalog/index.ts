@@ -1,6 +1,9 @@
+export { default as YearRange } from './YearRange.svelte';
+export { default as ReleaseSortForm } from './ReleaseSortForm.svelte';
 export { default as ArtistCard } from './ArtistCard.svelte';
 export { default as ArtistCredits } from './ArtistCredits.svelte';
 export { default as CardTags } from './CardTags.svelte';
+export { default as FilteredReleases } from './FilteredReleases.svelte';
 export { default as ImageCredit } from './ImageCredit.svelte';
 export { default as LinkList } from './LinkList.svelte';
 export { default as NewMusicCard } from './NewMusicCard.svelte';
@@ -16,3 +19,4 @@ export { default as SourcedText } from './SourcedText.svelte';
 export { default as TagItem } from './TagItem.svelte';
 export { default as TagLink } from './TagLink.svelte';
 export { tagSort, tagSortChoice, tagSortOptions } from './tag-sort.ts';
+export { sourceOptions } from './source-color.ts';

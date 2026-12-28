@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { ReleaseCard, ReleaseFilterForm } from '#lib/components/catalog/index.ts';
-	import { Loaded, PagedCollection, PageTitle } from '#lib/components/shared/index.ts';
-	import { Stack } from '#lib/components/ui/index.ts';
+	import { FilteredReleases } from '#lib/components/catalog/index.ts';
+	import { Loaded, PageTitle } from '#lib/components/shared/index.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -9,12 +8,8 @@
 
 <Loaded resource={data.tag} title="Tag">
 	{#snippet children(tag)}
-		<Stack>
-			<PageTitle title={tag.name} />
-			<ReleaseFilterForm choices={data.choices} />
-			<PagedCollection pager={data.releases} label="Releases">
-				{#snippet item(release)}<ReleaseCard {release} />{/snippet}
-			</PagedCollection>
-		</Stack>
+		<FilteredReleases choices={data.choices} pager={data.releases}>
+			{#snippet heading()}<PageTitle title={tag.name} />{/snippet}
+		</FilteredReleases>
 	{/snippet}
 </Loaded>

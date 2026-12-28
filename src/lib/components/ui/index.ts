@@ -21,6 +21,7 @@ export { default as MenuItem } from './MenuItem.svelte';
 export { default as MenuSeparator } from './MenuSeparator.svelte';
 export { default as Message } from './Message.svelte';
 export { default as NavLinks } from './NavLinks.svelte';
+export { default as RangeSlider } from './RangeSlider.svelte';
 export { default as Section } from './Section.svelte';
 export { default as Select } from './Select.svelte';
 export { default as Stack } from './Stack.svelte';

@@ -23,6 +23,7 @@
 		MenuSeparator,
 		Message,
 		NavLinks,
+		RangeSlider,
 		Section,
 		Select,
 		Stack,
@@ -31,6 +32,7 @@
 		Waiting
 	} from '#lib/components/ui/index.ts';
 	import { resolve } from '$app/paths';
+	import { sourceOptions } from '#lib/components/catalog/index.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
@@ -66,6 +68,9 @@
 	let dialog = $state(false);
 	let longDialog = $state(false);
 	let area = $state('Sample text\nwith two lines.');
+
+	let rangeFrom = $state(1980);
+	let rangeTo = $state(2010);
 </script>
 
 <Sample {folder} name="Avatar">
@@ -109,8 +114,20 @@
 	<State label="Normal">
 		<CheckboxGroup legend="Choices" name="checkboxes" {options} bind:values={checked} />
 	</State>
-	<State label="Chips">
-		<CheckboxGroup legend="Chips" name="chips" {options} chips bind:values={checked} />
+	<State label="Rows">
+		<CheckboxGroup legend="Rows" name="rows" {options} rows bind:values={checked} />
+	</State>
+	<State label="Colored rows">
+		<CheckboxGroup
+			legend="Colored rows"
+			name="colored_rows"
+			options={sourceOptions(
+				['Bandcamp', 'NPR', 'Pitchfork', 'Stereogum', 'The Needle Drop', 'Other'],
+				[]
+			)}
+			rows
+			values={['NPR']}
+		/>
 	</State>
 	<State label="Many items">
 		<CheckboxGroup legend="Many choices" name="many" options={manyOptions} values={['3']} />
@@ -300,6 +317,18 @@
 	<State label="Disabled">
 		<Select label="Choice" name="disabled_select" {options} value="two" disabled />
 	</State>
+</Sample>
+
+<Sample {folder} name="RangeSlider">
+	<RangeSlider
+		label="Years"
+		fromLabel="From year"
+		toLabel="To year"
+		min={1964}
+		max={2026}
+		bind:from={rangeFrom}
+		bind:to={rangeTo}
+	/>
 </Sample>
 
 <Sample {folder} name="Section">

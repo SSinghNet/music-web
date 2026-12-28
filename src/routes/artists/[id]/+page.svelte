@@ -1,13 +1,12 @@
 <script lang="ts">
 	import AdminArtistLink from '#lib/components/admin/AdminArtistLink.svelte';
 	import {
+		FilteredReleases,
 		ImageCredit,
 		LinkList,
-		ReleaseCard,
-		ReleaseFilterForm,
 		SourcedText
 	} from '#lib/components/catalog/index.ts';
-	import { Loaded, PagedCollection, PageTitle } from '#lib/components/shared/index.ts';
+	import { Loaded, PageTitle } from '#lib/components/shared/index.ts';
 	import { Fact, FactList, Heading, Image, Stack } from '#lib/components/ui/index.ts';
 	import { formatDate } from '#lib/format.ts';
 	import type { PageProps } from './$types';
@@ -41,13 +40,9 @@
 				</section>
 			{/if}
 			<section>
-				<Heading level={2}>Releases</Heading>
-				<Stack>
-					<ReleaseFilterForm choices={data.choices} />
-					<PagedCollection pager={data.releases} label="Releases">
-						{#snippet item(release)}<ReleaseCard {release} />{/snippet}
-					</PagedCollection>
-				</Stack>
+				<FilteredReleases choices={data.choices} pager={data.releases}>
+					{#snippet heading()}<Heading level={2}>Releases</Heading>{/snippet}
+				</FilteredReleases>
 			</section>
 			{#if artist.links.length > 0}
 				<section>

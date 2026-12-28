@@ -8,11 +8,11 @@
 		name: string;
 		values: string[];
 		options: Option[];
-		chips?: boolean;
+		rows?: boolean;
 		onchange?: () => void;
 	};
 
-	let { legend, name, values = $bindable(), options, chips = false, onchange }: Props = $props();
+	let { legend, name, values = $bindable(), options, rows = false, onchange }: Props = $props();
 
 	function toggle(value: string, checked: boolean) {
 		const others = values.filter((selected) => selected !== value);
@@ -21,17 +21,19 @@
 	}
 </script>
 
-<fieldset class={['group', { chips }]}>
+<fieldset class={['group', { rows }]}>
 	<legend class="group-label">{legend}</legend>
 	<Cluster>
-		{#each options as { value, label, disabled } (value)}
-			<Checkbox
-				{label}
-				{name}
-				{value}
-				{disabled}
-				bind:checked={() => values.includes(value), (checked) => toggle(value, checked)}
-			/>
+		{#each options as { value, label, disabled, color } (value)}
+			<span class={['choice', { colored: color }]} style:--choice-color={color}>
+				<Checkbox
+					{label}
+					{name}
+					{value}
+					{disabled}
+					bind:checked={() => values.includes(value), (checked) => toggle(value, checked)}
+				/>
+			</span>
 		{/each}
 	</Cluster>
 </fieldset>

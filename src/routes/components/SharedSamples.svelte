@@ -4,15 +4,18 @@
 		ActionButton,
 		ActionError,
 		ActionForm,
+		Filtered,
 		FilterForm,
 		Loaded,
 		PagedCollection,
 		PageTitle,
 		SearchPicker,
-		SignedIn
+		SignedIn,
+		TitleBar
 	} from '#lib/components/shared/index.ts';
 	import {
 		Button,
+		Heading,
 		Message,
 		Stack,
 		TextArea,
@@ -124,6 +127,17 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="Filtered">
+	<Filtered chosen={2}>
+		{#snippet filters()}
+			<FilterForm label="Sample sidebar">
+				<TextField label="Name" name="name" value="" />
+			</FilterForm>
+		{/snippet}
+		<p>Results</p>
+	</Filtered>
+</Sample>
+
 <Sample {folder} name="FilterForm">
 	<FilterForm label="Sample filter" clearable>
 		<TextField label="Name" name="name" value="" />
@@ -201,4 +215,11 @@
 			<div><Button>Try again</Button></div>
 		</Stack>
 	</State>
+</Sample>
+
+<Sample {folder} name="TitleBar">
+	<TitleBar>
+		{#snippet aside()}<Button>Action</Button>{/snippet}
+		<Heading level={3}>Title</Heading>
+	</TitleBar>
 </Sample>

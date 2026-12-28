@@ -18,6 +18,7 @@
 		MetadataResults,
 		pendingChoices,
 		PendingEditor,
+		PendingItems,
 		PendingQueue,
 		ReleaseEditor,
 		RemoveReview,
@@ -50,7 +51,7 @@
 	import UserCard from '#lib/components/admin/UserCard.svelte';
 	import { ActionButton } from '#lib/components/shared/index.ts';
 	import { Button, Message } from '#lib/components/ui/index.ts';
-	import { fail, latestOf, nothing, succeed, wait } from './fakes.ts';
+	import { fail, latestOf, nothing, pagerOf, succeed, wait } from './fakes.ts';
 	import { pressed } from './pressed.ts';
 	import { emptyId, failingId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
@@ -221,6 +222,10 @@
 	<State label="With choices">
 		<PendingFilterForm choices={someChoices} {sources} />
 	</State>
+</Sample>
+
+<Sample {folder} name="PendingItems">
+	<PendingItems items={pagerOf(Object.values(data.pendingItems))} />
 </Sample>
 
 <Sample {folder} name="PendingQueue">
