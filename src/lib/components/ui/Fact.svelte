@@ -15,6 +15,7 @@
 <style>
 	.fact-term {
 		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
 		overflow-wrap: anywhere;
 	}
 
