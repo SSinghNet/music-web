@@ -160,6 +160,7 @@ test.describe('signed in', () => {
 		await expect(page.getByText('Showing 41 to 50 of 50')).toBeVisible();
 		await expect(recent.getByRole('article')).toHaveCount(10);
 		await expect(page.getByRole('button', { name: 'Older plays' })).toBeDisabled();
+		await expect(page.getByRole('button', { name: 'Newer plays' })).toBeFocused();
 
 		await page.getByRole('button', { name: 'Refresh plays' }).click();
 		await expect(page.getByText('Showing 1 to 20 of 50')).toBeVisible();

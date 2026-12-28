@@ -283,3 +283,109 @@ test('popups use the theme and stay inside the window', async ({ page }) => {
 	expect(box?.x).toBeGreaterThanOrEqual(0);
 	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
 });
+
+const many = Array.from({ length: 60 }, (_, index) => release(index + 1));
+
+async function serveMany(page: Page) {
+	const calls: string[] = [];
+	await page.route('**/v1/**', async (route) => {
+		const url = new URL(route.request().url());
+		calls.push(url.pathname);
+		if (!/^\/v1\/(artists\/artist-1\/)?releases$/.test(url.pathname)) return route.fallback();
+		const from = Number(url.searchParams.get('page_token') ?? 0);
+		await route.fulfill({
+			json: {
+				releases: many.slice(from, from + 25),
+				next_page_token: from + 25 < many.length ? String(from + 25) : '',
+				total_size: many.length
+			}
+		});
+	});
+	return calls;
+}
+
+test('going back returns to the same place in a long list', async ({ page }) => {
+	const calls = await serveMany(page);
+	await page.goto('/releases');
+	await page.getByRole('button', { name: 'Load more' }).click();
+	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
+	const link = page.getByRole('link', { name: 'Release 1', exact: true });
+	await page.evaluate(() => scrollTo(0, 400));
+	const place = await page.evaluate(() => scrollY);
+	expect(place).toBeGreaterThan(0);
+	await link.evaluate((element: HTMLElement) => element.click());
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Release 1');
+	await page.goBack();
+	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
+	expect(await page.evaluate(() => scrollY)).toBe(place);
+	expect(calls.filter((path) => path === '/v1/releases')).toHaveLength(2);
+
+	await page.getByRole('link', { name: 'Releases', exact: true }).click();
+	await page.getByRole('link', { name: 'Artists', exact: true }).click();
+	await page.getByRole('link', { name: 'Releases', exact: true }).click();
+	await expect(page.getByText('Showing 25 of 60')).toBeVisible();
+});
+
+test('loading more with the keyboard keeps the focus', async ({ page }) => {
+	await serveMany(page);
+	await page.goto('/releases');
+	const more = page.getByRole('button', { name: 'Load more' });
+	await more.press('Enter');
+	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
+	await expect(more).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page.getByText('Showing 60 of 60')).toBeVisible();
+	await expect(more).toBeHidden();
+	await expect(page.getByRole('list', { name: 'Releases' }).locator('> li').nth(50)).toBeFocused();
+});
+
+test('filtering the releases of an artist does not load the artist again', async ({ page }) => {
+	const calls = await serveMany(page);
+	await page.goto('/artists/artist-1');
+	await page.getByLabel('Album').check();
+	await page.getByRole('button', { name: 'Apply' }).click();
+	await expect(page).toHaveURL(/type=album/);
+	await expect(page.getByText('Showing 25 of 60')).toBeVisible();
+	expect(calls.filter((path) => path === '/v1/artists/artist-1')).toHaveLength(1);
+	expect(calls.filter((path) => path === '/v1/artists/artist-1/releases')).toHaveLength(2);
+});
+
+test('pointing at a link asks for nothing', async ({ page }) => {
+	const calls = await serveMany(page);
+	await page.goto('/releases');
+	await page.getByRole('link', { name: 'Release 1', exact: true }).hover();
+	await page.waitForTimeout(500);
+	expect(calls).toEqual(['/v1/releases']);
+});
+
+test('a page has a title while it loads and when it fails', async ({ page }) => {
+	await page.goto('/artists');
+	let fail = () => {};
+	const failed = new Promise<void>((resolve) => (fail = resolve));
+	await page.route('**/v1/artists/artist-1', async (route) => {
+		await failed;
+		await route.fulfill({ status: 404, json: {} });
+	});
+	await page.getByRole('link', { name: 'Björk', exact: true }).click();
+	await expect(page).toHaveTitle('Artist');
+	await expect(page.locator('#svelte-announcer')).toHaveText('Artist');
+	fail();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Artist');
+	await expect(page.getByRole('alert')).toHaveText('Not found.');
+});
+
+test('a script that was put into the page does not run', async ({ page }) => {
+	await page.goto('/releases');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	const ran = await page.evaluate(() => {
+		const script = document.createElement('script');
+		script.textContent = 'document.title = "ran"';
+		document.body.append(script);
+		const image = document.createElement('div');
+		image.setAttribute('onclick', 'document.title = "ran"');
+		document.body.append(image);
+		image.click();
+		return document.title === 'ran';
+	});
+	expect(ran).toBe(false);
+});

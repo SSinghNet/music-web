@@ -599,3 +599,67 @@ test('listened asks visitors to sign in', async ({ page }) => {
 	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
 	expect(api.calls).toEqual([]);
 });
+
+test('an unsaved review survives a session that ends', async ({ page }) => {
+	const api = new Api();
+	let ended = false;
+	await page.route('**/v1/**', async (route) => {
+		const { pathname } = new URL(route.request().url());
+		if (pathname === '/v1/auth/login') {
+			ended = false;
+			return route.fulfill({
+				json: {
+					tokens: {
+						access_token: 'token',
+						access_token_expires_at: '2099-01-01T00:00:00Z',
+						refresh_token: ''
+					}
+				}
+			});
+		}
+		const refused = ended && (pathname.startsWith('/v1/auth') || pathname.endsWith('/review'));
+		await (refused ? route.fulfill({ status: 401, json: {} }) : api.answer(route));
+	});
+	await page.addInitScript(() => localStorage.setItem('signed-in-user', 'user-1'));
+	await page.goto('/releases/release-1');
+	const form = page.getByRole('form', { name: 'Your review' });
+	const text = form.getByLabel('Review, in Markdown (optional)');
+	await form.getByLabel('Score, 0 to 100').fill('70');
+	await text.fill('A long text');
+	ended = true;
+	await form.getByRole('button', { name: 'Save review' }).click();
+	await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
+	await page.getByLabel('Username').fill('ann');
+	await page.getByLabel('Password').fill('secret');
+	await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
+	await expect(text).toHaveValue('A long text');
+	await expect(form.getByLabel('Score, 0 to 100')).toHaveValue('70');
+	await form.getByRole('button', { name: 'Save review' }).click();
+	await expect(page.getByText('Review saved.')).toBeVisible();
+	await page.getByRole('link', { name: 'Tags' }).click();
+	await page.goBack();
+	await expect(text).toHaveValue('A long text');
+});
+
+test('text typed while a review is being saved stays', async ({ page }) => {
+	const api = await open(page, '/releases/release-1');
+	let save = () => {};
+	const saved = new Promise<void>((resolve) => (save = resolve));
+	await page.route('**/v1/releases/release-1/review', async (route) => {
+		await saved;
+		await api.answer(route);
+	});
+	const form = page.getByRole('form', { name: 'Your review' });
+	const text = form.getByLabel('Review, in Markdown (optional)');
+	const button = form.getByRole('button', { name: 'Save review' });
+	await form.getByLabel('Score, 0 to 100').fill('70');
+	await text.fill('First');
+	await button.press('Enter');
+	await expect(button).toBeDisabled();
+	await expect(button).toBeFocused();
+	await text.fill('First and second');
+	save();
+	await expect(page.getByText('Review saved.')).toBeVisible();
+	await expect(text).toHaveValue('First and second');
+	expect(api.reviews[0].text_markdown).toBe('First');
+});
