@@ -1,10 +1,13 @@
 <script lang="ts">
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import { updateRelease } from '#lib/api/admin-releases.ts';
 	import type { Release } from '#lib/api/catalog.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
 	import { ActionForm } from '#lib/components/shared/index.ts';
-	import { Button, Cluster, TextField } from '#lib/components/ui/index.ts';
+	import { IconButton, TextField } from '#lib/components/ui/index.ts';
 	import { formatDuration } from '#lib/format.ts';
+	import FormRow from './FormRow.svelte';
 	import {
 		lengthChange,
 		lengthPattern,
@@ -89,12 +92,12 @@
 	{#each draft.media as medium (medium.position)}
 		<fieldset>
 			<legend>{mediumName(medium.position)}</legend>
-			<ol>
+			<ol class="tracks">
 				{#each medium.tracks as track, place (track.position)}
 					{const name = $derived(placeName(medium.position, place))}
 					{const id = $derived(`${uid}-${medium.position}-${track.position}`)}
 					<li>
-						<Cluster>
+						<FormRow>
 							<TextField
 								label="Title"
 								aria-label="Title of {name}"
@@ -110,23 +113,27 @@
 								title="Minutes and seconds, such as 3:05"
 								bind:value={track.length}
 							/>
-							<Button
-								id="{id}-up"
-								aria-label="Move {track.title} up"
-								disabled={place === 0}
-								onclick={() => move(medium, place, place - 1, [`${id}-up`, `${id}-down`])}
-							>
-								Up
-							</Button>
-							<Button
-								id="{id}-down"
-								aria-label="Move {track.title} down"
-								disabled={place === medium.tracks.length - 1}
-								onclick={() => move(medium, place, place + 1, [`${id}-down`, `${id}-up`])}
-							>
-								Down
-							</Button>
-						</Cluster>
+							{#snippet actions()}
+								<IconButton
+									id="{id}-up"
+									icon={ArrowUp}
+									label="Move {track.title} up"
+									hint="Up"
+									kind="quiet"
+									disabled={place === 0}
+									onclick={() => move(medium, place, place - 1, [`${id}-up`, `${id}-down`])}
+								/>
+								<IconButton
+									id="{id}-down"
+									icon={ArrowDown}
+									label="Move {track.title} down"
+									hint="Down"
+									kind="quiet"
+									disabled={place === medium.tracks.length - 1}
+									onclick={() => move(medium, place, place + 1, [`${id}-down`, `${id}-up`])}
+								/>
+							{/snippet}
+						</FormRow>
 					</li>
 				{/each}
 			</ol>
@@ -135,3 +142,19 @@
 		<p>No tracks.</p>
 	{/each}
 </ActionForm>
+
+<style>
+	.tracks {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-small);
+		margin: 0;
+		padding-inline-start: var(--space-large);
+	}
+
+	.tracks > li::marker {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

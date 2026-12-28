@@ -7,6 +7,6 @@
 	const jobs = new Pager(listScrapeJobs);
 </script>
 
-<PagedCollection pager={jobs} label="Scrape jobs">
+<PagedCollection pager={jobs} label="Scrape jobs" rows>
 	{#snippet item(job)}<ScrapeJobCard {job} />{/snippet}
 </PagedCollection>

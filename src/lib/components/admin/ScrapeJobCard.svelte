@@ -2,6 +2,7 @@
 	import type { ScrapeJob } from '#lib/api/admin.ts';
 	import { Stack } from '#lib/components/ui/index.ts';
 	import { formatMoment, formatNumber } from '#lib/format.ts';
+	import Table from './Table.svelte';
 
 	let { job }: { job: ScrapeJob } = $props();
 
@@ -15,16 +16,20 @@
 
 <Stack as="article">
 	<div>
-		<div>{statuses[job.status]}</div>
-		{#if job.started_at}<div>Started {formatMoment(job.started_at)}</div>{/if}
-		{#if job.finished_at}<div>Finished {formatMoment(job.finished_at)}</div>{/if}
-		<div>Pages asked for: {formatNumber(job.pages)}</div>
-		<div>Releases found: {formatNumber(job.published)}</div>
-		<div>Errors: {formatNumber(job.errors)}</div>
-		{#if job.error}<div>{job.error}</div>{/if}
+		<div class="status">{statuses[job.status]}</div>
+		<div class="muted">
+			{#if job.started_at}<span>Started {formatMoment(job.started_at)}</span>{/if}
+			{#if job.finished_at}<span>Finished {formatMoment(job.finished_at)}</span>{/if}
+		</div>
+		<div class="muted">
+			<span>Pages asked for: {formatNumber(job.pages)}</span>
+			<span>Releases found: {formatNumber(job.published)}</span>
+			<span>Errors: {formatNumber(job.errors)}</span>
+		</div>
+		{#if job.error}<div class="error">{job.error}</div>{/if}
 	</div>
 	{#if job.sources.length > 0}
-		<table>
+		<Table>
 			<thead>
 				<tr>
 					<th scope="col">Site</th>
@@ -43,6 +48,26 @@
 					</tr>
 				{/each}
 			</tbody>
-		</table>
+		</Table>
 	{/if}
 </Stack>
+
+<style>
+	.status {
+		font-size: var(--font-size-title);
+		font-weight: var(--font-weight-strong);
+	}
+
+	.muted {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-medium);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+
+	.error {
+		color: var(--color-error);
+		font-size: var(--font-size-small);
+	}
+</style>

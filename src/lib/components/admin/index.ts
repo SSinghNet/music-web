@@ -12,6 +12,8 @@ export { default as PendingQueue } from './PendingQueue.svelte';
 export { default as ReleaseEditor } from './ReleaseEditor.svelte';
 export { default as RemoveReview } from './RemoveReview.svelte';
 export { default as ScrapeJobs } from './ScrapeJobs.svelte';
+export { default as SearchForm } from './SearchForm.svelte';
+export { default as Sections } from './Sections.svelte';
 export { default as TagEditor } from './TagEditor.svelte';
 export { default as TagList } from './TagList.svelte';
 export { default as UserEditor } from './UserEditor.svelte';

@@ -305,13 +305,13 @@ fieldset.rows > .cluster {
 	gap: var(--choice-gap);
 }
 
-.rows .checkbox-field {
+fieldset.rows .checkbox-field {
 	display: flex;
 	min-block-size: var(--choice-size);
 	padding-inline: var(--choice-indent) var(--choice-size);
 }
 
-.rows .checkbox {
+fieldset.rows .checkbox {
 	position: absolute;
 	inset: 0;
 	display: flex;
@@ -328,30 +328,30 @@ fieldset.rows > .cluster {
 	transition: background-color var(--card-transition);
 }
 
-.rows .colored .checkbox {
+fieldset.rows .colored .checkbox {
 	border-inline-start-width: var(--choice-indent);
 	background: color-mix(in srgb, var(--choice-color) var(--choice-tint), transparent);
 }
 
-.rows .colored .checkbox-label {
+fieldset.rows .colored .checkbox-label {
 	padding-inline-start: var(--choice-indent);
 }
 
-.rows .checkbox:hover:not(:disabled) {
+fieldset.rows .checkbox:hover:not(:disabled) {
 	background: var(--button-hover-background);
 }
 
-.rows .choice .checkbox[data-state='checked'],
-.rows .choice .checkbox[data-state='checked']:hover {
+fieldset.rows .choice .checkbox[data-state='checked'],
+fieldset.rows .choice .checkbox[data-state='checked']:hover {
 	border-color: var(--choice-color, var(--badge-background));
 	background: var(--choice-color, var(--choice-chosen-background));
 }
 
-.rows .checkbox-field:focus-within {
+fieldset.rows .checkbox-field:focus-within {
 	z-index: 1;
 }
 
-.rows .checkbox-label {
+fieldset.rows .checkbox-label {
 	position: relative;
 	font-size: var(--choice-font-size);
 	pointer-events: none;

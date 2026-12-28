@@ -37,7 +37,7 @@
 
 <Stack>
 	{#if releases.length > 0}
-		<Collection items={releases} key={(entry) => entry.id} label="MusicBrainz releases">
+		<Collection items={releases} key={(entry) => entry.id} label="MusicBrainz releases" rows>
 			{#snippet item(entry)}
 				<CandidateCard candidate={entry.release}>{@render actions(entry.release)}</CandidateCard>
 			{/snippet}
@@ -55,16 +55,37 @@
 	{#if artists.length > 0}
 		<section>
 			<Heading level={3}>Artists</Heading>
-			<ul>
+			<ul class="artists">
 				{#each artists as { id, artist } (id)}
 					<li>
 						<ExternalLink href="https://musicbrainz.org/artist/{artist.musicbrainz_id}">
 							{artist.name}
 						</ExternalLink>
-						{artist.disambiguation}
+						<span class="muted">{artist.disambiguation}</span>
 					</li>
 				{/each}
 			</ul>
 		</section>
 	{/if}
 </Stack>
+
+<style>
+	.artists {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.artists > li {
+		padding-block: var(--row-padding);
+	}
+
+	.artists > li + li {
+		border-block-start: var(--row-border);
+	}
+
+	.muted {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

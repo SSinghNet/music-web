@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Eye from '@lucide/svelte/icons/eye';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { untrack } from 'svelte';
 	import {
 		addCover,
@@ -13,7 +15,6 @@
 	import {
 		Badge,
 		Checkbox,
-		Cluster,
 		Collection,
 		FileField,
 		Image,
@@ -62,87 +63,137 @@
 	<LookedUp latest={covers}>
 		{#snippet children(found)}
 			{#if found.length > 0}
-				<Collection items={found} key={(cover) => cover.id} label="Covers">
-					{#snippet item(cover)}
-						{const added = $derived(formatMoment(cover.created_at))}
-						<Stack as="article">
-							<Image src={cover.url} alt="Cover added {added}" size="cover" />
-							<div>
-								{#if cover.shown}<div><Badge>Shown</Badge></div>{/if}
-								<div>{sources[cover.source]}</div>
-								<div>{added}</div>
-							</div>
-							<div id={rowId(cover.id)}>
-								<Cluster>
-									{#if !cover.shown}
+				<div class="covers">
+					<Collection items={found} key={(cover) => cover.id} label="Covers">
+						{#snippet item(cover)}
+							{const added = $derived(formatMoment(cover.created_at))}
+							<article>
+								<div class="image">
+									<Image src={cover.url} alt="Cover added {added}" size="cover" />
+								</div>
+								<div class="about">
+									<div class="facts">
+										<div>{sources[cover.source]}</div>
+										<div>{added}</div>
+									</div>
+									<div class="actions" id={rowId(cover.id)}>
+										{#if cover.shown}
+											<Badge>Shown</Badge>
+										{:else}
+											<ActionButton
+												icon={Eye}
+												label="Show the cover added {added}"
+												hint="Show"
+												kind="quiet"
+												action={async () => {
+													await showCover(releaseId, cover.id);
+													await refresh();
+												}}
+											/>
+										{/if}
 										<ActionButton
-											label="Show the cover added {added}"
+											icon={Trash2}
+											label="Remove the cover added {added}"
+											hint="Remove"
+											kind="quiet"
+											question="Remove this cover? This cannot be undone."
 											action={async () => {
-												await showCover(releaseId, cover.id);
+												const focusNext = nextRowFocus(cover.id);
+												await deleteCover(releaseId, cover.id);
 												await refresh();
+												await focusNext();
 											}}
 										>
-											Show
+											Remove
 										</ActionButton>
-									{/if}
-									<ActionButton
-										label="Remove the cover added {added}"
-										question="Remove this cover? This cannot be undone."
-										action={async () => {
-											const focusNext = nextRowFocus(cover.id);
-											await deleteCover(releaseId, cover.id);
-											await refresh();
-											await focusNext();
-										}}
-									>
-										Remove
-									</ActionButton>
-								</Cluster>
-							</div>
-						</Stack>
-					{/snippet}
-				</Collection>
+									</div>
+								</div>
+							</article>
+						{/snippet}
+					</Collection>
+				</div>
 			{:else}
 				<p>No covers.</p>
 			{/if}
 		{/snippet}
 	</LookedUp>
-	<ActionForm
-		label="Upload a cover"
-		submitLabel="Upload cover"
-		action={upload}
-		waiting="Uploading the cover…"
-		doneMessage="Cover added."
-		fields={{
-			upload_id: 'The cover',
-			content_type: 'The file type',
-			size_bytes: 'The file size'
-		}}
-	>
-		{#key uploads}
-			<FileField
-				label="Cover file"
-				name="cover"
-				accept={imageTypes.join(',')}
-				required
-				bind:files
-			/>
-		{/key}
-		<p>JPEG, PNG, WebP or GIF, at most 20 MB.</p>
-		<Checkbox label="Show this cover" name="show_upload" bind:checked={showUpload} />
-	</ActionForm>
-	<ActionForm
-		label="Add a cover from an address"
-		submitLabel="Add cover"
-		action={async () => {
-			await add({ url }, showUrl);
-			url = '';
-		}}
-		waiting="Fetching the image…"
-		doneMessage="Cover added."
-		fields={{ url: 'The image address' }}
-	>
-		<TextField label="Image address" name="url" type="url" required bind:value={url} />
-		<Checkbox label="Show this cover" name="show_url" bind:checked={showUrl} />
-	</ActionForm>
+	<div class="forms">
+		<ActionForm
+			label="Upload a cover"
+			submitLabel="Upload cover"
+			action={upload}
+			waiting="Uploading the cover…"
+			doneMessage="Cover added."
+			fields={{
+				upload_id: 'The cover',
+				content_type: 'The file type',
+				size_bytes: 'The file size'
+			}}
+		>
+			{#key uploads}
+				<FileField
+					label="Cover file"
+					name="cover"
+					accept={imageTypes.join(',')}
+					required
+					bind:files
+				/>
+			{/key}
+			<p>JPEG, PNG, WebP or GIF, at most 20 MB.</p>
+			<Checkbox label="Show this cover" name="show_upload" bind:checked={showUpload} />
+		</ActionForm>
+		<ActionForm
+			label="Add a cover from an address"
+			submitLabel="Add cover"
+			action={async () => {
+				await add({ url }, showUrl);
+				url = '';
+			}}
+			waiting="Fetching the image…"
+			doneMessage="Cover added."
+			fields={{ url: 'The image address' }}
+		>
+			<TextField label="Image address" name="url" type="url" required bind:value={url} />
+			<Checkbox label="Show this cover" name="show_url" bind:checked={showUrl} />
+		</ActionForm>
+	</div>
 </Stack>
+
+<style>
+	.covers {
+		--collection-item-size: var(--admin-cover-width);
+	}
+
+	.covers :global(ul) {
+		margin: 0;
+	}
+
+	.image {
+		--cover-size: 100%;
+
+		border-radius: var(--card-radius);
+		overflow: hidden;
+	}
+
+	.facts {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.about {
+		padding-block-start: var(--space-small);
+	}
+
+	.forms {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(var(--admin-form-width), 100%), 1fr));
+		gap: var(--space-large);
+	}
+</style>
