@@ -1,10 +1,10 @@
+import { baseUrl } from './base-url.ts';
 import { ApiError, errorFor } from './errors.ts';
 import type { components } from './schema';
 
 type Tokens = components['schemas']['Tokens'];
 type Grant = { tokens?: Tokens };
 
-const baseUrl = import.meta.env.VITE_API_URL ?? '';
 const spareMilliseconds = 30_000;
 const lockName = 'refresh-token';
 
@@ -13,6 +13,7 @@ async function post(path: string, body: object): Promise<Response> {
 		return await fetch(`${baseUrl}${path}`, {
 			method: 'POST',
 			credentials: 'include',
+			keepalive: true,
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(body)
 		});

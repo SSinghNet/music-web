@@ -1,6 +1,7 @@
 import { accessToken } from '#lib/api/access-token.ts';
 import { client, read, type Schemas } from '#lib/api/client.ts';
 import { ApiError } from '#lib/api/errors.ts';
+import { forgetKept } from './kept.ts';
 import { asError } from './resource.svelte.ts';
 
 export type Profile = Schemas['Profile'];
@@ -12,6 +13,7 @@ export class Session {
 	admin = $state(false);
 	starting = $state(false);
 	error = $state.raw<Error>();
+	#version = 0;
 
 	constructor() {
 		accessToken.onlost = () => this.#end();
@@ -19,21 +21,23 @@ export class Session {
 
 	start = async () => {
 		if (localStorage.getItem(signedInKey) === null) return;
+		const version = ++this.#version;
 		this.starting = true;
 		this.error = undefined;
 		try {
-			await this.#loadProfile();
+			await this.#loadProfile(version);
 		} catch (error) {
+			if (version !== this.#version) return;
 			if (error instanceof ApiError && error.status === 401) this.#end();
 			else this.error = asError(error);
 		} finally {
-			this.starting = false;
+			if (version === this.#version) this.starting = false;
 		}
 	};
 
 	async signIn(username: string, password: string) {
 		await accessToken.login(username, password);
-		await this.#loadProfile();
+		await this.#loadProfile(++this.#version);
 	}
 
 	signOut = async () => {
@@ -51,16 +55,24 @@ export class Session {
 	}
 
 	followOtherTabs = (event: StorageEvent) => {
-		if (event.key !== signedInKey && event.key !== null) return;
+		if (event.key === signedInKey || event.key === null) this.#catchUp();
+	};
+
+	followAfterReturn = (event: PageTransitionEvent) => {
+		if (event.persisted) this.#catchUp();
+	};
+
+	#catchUp() {
 		const user = localStorage.getItem(signedInKey);
 		if (user === (this.profile?.id ?? null)) return;
 		accessToken.forget();
 		this.#clear();
 		void this.start();
-	};
+	}
 
-	async #loadProfile() {
+	async #loadProfile(version: number) {
 		const { profile, admin } = await read(client.GET('/v1/me'));
+		if (version !== this.#version) return;
 		if (!profile) throw new Error('The answer is empty.');
 		this.profile = profile;
 		this.admin = admin;
@@ -74,6 +86,9 @@ export class Session {
 	}
 
 	#clear() {
+		this.#version++;
+		this.starting = false;
+		forgetKept();
 		this.profile = undefined;
 		this.admin = false;
 		this.error = undefined;

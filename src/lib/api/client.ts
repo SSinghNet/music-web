@@ -1,11 +1,11 @@
 import createClient from 'openapi-fetch';
 import { accessToken } from './access-token.ts';
+import { apiPath, baseUrl } from './base-url.ts';
 import { ApiError, errorFor } from './errors.ts';
+import { forgetKept } from '#lib/state/kept.ts';
 import type { components, paths } from './schema';
 
 export type Schemas = components['schemas'];
-
-const baseUrl = import.meta.env.VITE_API_URL ?? '';
 
 export function needsSignIn(method: string, path: string): boolean {
 	if (path.startsWith('/v1/auth/')) return false;
@@ -13,7 +13,15 @@ export function needsSignIn(method: string, path: string): boolean {
 }
 
 async function send(request: Request): Promise<Response> {
-	if (!needsSignIn(request.method, new URL(request.url).pathname)) return fetch(request);
+	try {
+		return await answerTo(request);
+	} finally {
+		if (request.method !== 'GET') forgetKept();
+	}
+}
+
+async function answerTo(request: Request): Promise<Response> {
+	if (!needsSignIn(request.method, apiPath(request.url))) return fetch(request);
 	const again = request.clone();
 	const token = await accessToken.get();
 	const response = await fetch(authorized(request, token));
