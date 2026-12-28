@@ -3,7 +3,6 @@
 	import RemoveReview from '#lib/components/admin/RemoveReview.svelte';
 	import {
 		LinkList,
-		NewMusicMentions,
 		ReleaseCard,
 		ReleaseHeader,
 		SourcedText
@@ -46,11 +45,6 @@
 			{/if}
 			<Columns>
 				<Stack>
-					{#if release.new_music.length > 0}
-						<Section title="New music" panel>
-							<NewMusicMentions mentions={release.new_music} />
-						</Section>
-					{/if}
 					<Section title="Reviews" panel>
 						<PagedCollection pager={data.reviews} label="Reviews" counted={false} rows>
 							{#snippet item(review)}

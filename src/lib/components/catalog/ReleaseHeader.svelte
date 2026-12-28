@@ -7,6 +7,7 @@
 	import { myRelease, requestMyRelease } from '#lib/state/my-releases.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
+	import NewMusicMentions from './NewMusicMentions.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 	import ReleaseTracks from './ReleaseTracks.svelte';
 	import TagLink from './TagLink.svelte';
@@ -30,62 +31,65 @@
 	});
 </script>
 
-<header class="release-header">
-	{#if release.cover_url}<img class="tint" src={release.cover_url} alt="" />{/if}
-	<div class="main">
-		<div class="cover">
-			<ReleaseCover src={release.cover_url} type={release.type} alt="Cover of {release.title}" />
-		</div>
-		<div class="about">
-			<div class="summary">
-				<div class="names">
-					<PageTitle title={release.title} />
-					<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
-					{#each editions as edition (edition)}<div class="muted">{edition}</div>{/each}
-				</div>
-				<div class="facts">
-					{#if types}<span class="type">{types}</span>{/if}
-					{#if released}<span>{released}</span>{/if}
-					{#if firstReleased && firstReleased !== released}
-						<span>First released {firstReleased}</span>
-					{/if}
-					{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
-				</div>
-				{#if children}<div class="more">{@render children()}</div>{/if}
+<div>
+	{#if release.new_music.length > 0}<NewMusicMentions mentions={release.new_music} />{/if}
+	<header class={['release-header', { tabbed: release.new_music.length > 0 }]}>
+		{#if release.cover_url}<img class="tint" src={release.cover_url} alt="" />{/if}
+		<div class="main">
+			<div class="cover">
+				<ReleaseCover src={release.cover_url} type={release.type} alt="Cover of {release.title}" />
 			</div>
-			{#if yours !== undefined || average !== undefined}
-				<dl class="scores">
-					{#if yours !== undefined}
-						<div>
-							<dt>You</dt>
-							<dd><span class="score">{formatNumber(yours)}</span></dd>
-						</div>
-					{/if}
-					{#if stats && average !== undefined}
-						<div>
-							<dt>Average</dt>
-							<dd>
-								<span class="score">{formatNumber(average)}</span>
-								from {formatNumber(stats.review_count)}
-								{stats.review_count === 1 ? 'review' : 'reviews'}
-							</dd>
-						</div>
-					{/if}
-				</dl>
-			{/if}
-			{#if release.media.some(({ tracks }) => tracks.length > 0)}
-				<div class="tracks">
-					<ReleaseTracks media={release.media} releaseCredits={release.artist_credits} />
+			<div class="about">
+				<div class="summary">
+					<div class="names">
+						<PageTitle title={release.title} />
+						<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
+						{#each editions as edition (edition)}<div class="muted">{edition}</div>{/each}
+					</div>
+					<div class="facts">
+						{#if types}<span class="type">{types}</span>{/if}
+						{#if released}<span>{released}</span>{/if}
+						{#if firstReleased && firstReleased !== released}
+							<span>First released {firstReleased}</span>
+						{/if}
+						{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
+					</div>
+					{#if children}<div class="more">{@render children()}</div>{/if}
 				</div>
-			{/if}
+				{#if yours !== undefined || average !== undefined}
+					<dl class="scores">
+						{#if yours !== undefined}
+							<div>
+								<dt>You</dt>
+								<dd><span class="score">{formatNumber(yours)}</span></dd>
+							</div>
+						{/if}
+						{#if stats && average !== undefined}
+							<div>
+								<dt>Average</dt>
+								<dd>
+									<span class="score">{formatNumber(average)}</span>
+									from {formatNumber(stats.review_count)}
+									{stats.review_count === 1 ? 'review' : 'reviews'}
+								</dd>
+							</div>
+						{/if}
+					</dl>
+				{/if}
+				{#if release.media.some(({ tracks }) => tracks.length > 0)}
+					<div class="tracks">
+						<ReleaseTracks media={release.media} releaseCredits={release.artist_credits} />
+					</div>
+				{/if}
+			</div>
 		</div>
-	</div>
-	{#if release.tags.length > 0}
-		<ul class="tags" aria-label="Tags">
-			{#each release.tags as tag (tag.id)}<li><TagLink {tag} /></li>{/each}
-		</ul>
-	{/if}
-</header>
+		{#if release.tags.length > 0}
+			<ul class="tags" aria-label="Tags">
+				{#each release.tags as tag (tag.id)}<li><TagLink {tag} /></li>{/each}
+			</ul>
+		{/if}
+	</header>
+</div>
 
 <style>
 	.release-header {
@@ -96,6 +100,10 @@
 		background: var(--card-background);
 		box-shadow: var(--card-shadow);
 		overflow: hidden;
+	}
+
+	.tabbed {
+		border-start-start-radius: 0;
 	}
 
 	.release-header :global(:focus-visible) {

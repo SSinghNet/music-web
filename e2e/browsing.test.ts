@@ -212,13 +212,13 @@ test('a release opens from a direct link and leads to its artist and tag', async
 	await expect(page).toHaveTitle('Release 1');
 	await expect(page.getByText('Album, Live')).toBeVisible();
 	await expect(page.getByText('4:15')).toBeVisible();
-	const newMusic = page.getByRole('region', { name: 'New music' });
+	const newMusic = page.getByRole('list', { name: 'New music' });
 	await expect(newMusic.getByRole('link', { name: 'Pitchfork' })).toHaveAttribute(
 		'href',
 		'https://example.com/review'
 	);
 	await expect(newMusic.getByText('Best New Album')).toBeVisible();
-	await expect(newMusic.getByText('December 1, 2026')).toBeVisible();
+	await expect(newMusic.getByText('Dec 1')).toBeVisible();
 	await expect(page.locator('a[href^="javascript"]')).toHaveCount(0);
 	await page.getByRole('link', { name: 'trip hop' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('trip hop');
