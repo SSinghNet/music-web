@@ -14,6 +14,7 @@ type Asked = { id: string; empty: boolean; query: URLSearchParams };
 export const emptyId = 'sample-empty';
 export const failingId = 'sample-failing';
 export const waitingId = 'sample-waiting';
+export const markedId = 'sample-marked';
 
 const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 	'/v1/me': () => ({
@@ -34,15 +35,15 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 		),
 	'/v1/me/release-states': ({ query }) => {
 		const release_id = query.get('release_ids') ?? '';
-		const known = release_id === data.release.id;
-		return {
-			states: [
-				known
-					? { release_id, listened_at: data.review.created_at, review: data.review }
-					: { release_id }
-			]
-		};
+		const marked = release_id === markedId;
+		const review = marked || release_id === data.release.id ? data.review : undefined;
+		return { states: [{ release_id, listened_at: review?.created_at, review, marked }] };
 	},
+	'/v1/me/feed': (asked) => paged('activities', Object.values(data.activities), asked, 2),
+	'/v1/me/following/{user_id}': ({ id }) => ({
+		following: id === data.user.id,
+		followed_by: id === data.user.id
+	}),
 	'/v1/me/sessions': (asked) => paged('sessions', data.sessions, asked),
 	'/v1/me/spotify': () => ({ available: true, linked: true, linked_at: data.review.created_at }),
 	'/v1/me/spotify/plays': () => ({
@@ -52,6 +53,12 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 
 	'/v1/users/{user_id}/reviews': (asked) => paged('reviews', Object.values(data.reviews), asked),
 	'/v1/users/{user_id}/lists': (asked) => paged('lists', Object.values(data.lists), asked, 2),
+	'/v1/users/{user_id}/followers': (asked) => paged('users', data.follows, asked, 6),
+	'/v1/users/{user_id}/following': (asked) => paged('users', data.follows.slice(0, 2), asked),
+	'/v1/users/{user_id}/statistics': ({ empty, query }) => {
+		if (empty || query.get('year') === '1999') return data.emptyStatistics;
+		return query.has('year') ? { ...data.statistics, review_count: 123 } : data.statistics;
+	},
 	'/v1/users/{user_id}/chart-years': ({ empty }) => ({ years: empty ? [] : [2026, 2025, 1999] }),
 	'/v1/users/{user_id}/charts': (asked) =>
 		paged(

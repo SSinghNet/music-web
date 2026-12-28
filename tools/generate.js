@@ -7,7 +7,7 @@ const ref = manifest.config.contractsRef;
 const contracts = `https://raw.githubusercontent.com/SSinghNet/music-contracts/${ref}`;
 const output = new URL('../src/lib/api/schema.d.ts', import.meta.url);
 
-const protoFiles = ['account', 'admin', 'catalog', 'library', 'spotify', 'types'];
+const protoFiles = ['account', 'admin', 'catalog', 'library', 'social', 'spotify', 'types'];
 const definitionsFromOtherPackages = new Set(['Any', 'Date', 'NullValue', 'Status']);
 
 async function download(path) {

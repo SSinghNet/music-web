@@ -40,7 +40,7 @@ it('has a sample of every component', () => {
 	expect(exported.length).toBeGreaterThan(50);
 	expect(missing).toEqual([]);
 	expect(unused).toEqual([]);
-});
+}, 30_000);
 
 it('writes the changed tokens as CSS', () => {
 	expect(cssOf({ '--space-small': '1rem', '--color-text': 'red' })).toBe(

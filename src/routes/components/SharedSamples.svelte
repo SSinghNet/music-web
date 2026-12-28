@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import {
 		ActionButton,
 		ActionError,
@@ -148,6 +149,21 @@
 			</PagedCollection>
 		</State>
 	{/each}
+	<State label="Without a count">
+		<PagedCollection pager={pagerOf(data.manyReleases, 3)} label="Without a count" counted={false}>
+			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
+		</PagedCollection>
+	</State>
+	<State label="Empty, with its own text">
+		<PagedCollection pager={pagerOf<ReleaseSummary>([])} label="Empty, with its own text">
+			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
+			{#snippet empty()}
+				<Message>
+					There is nothing here yet. Start with <a href={resolve('/releases')}>a release</a>.
+				</Message>
+			{/snippet}
+		</PagedCollection>
+	</State>
 </Sample>
 
 <Sample {folder} name="PageTitle">

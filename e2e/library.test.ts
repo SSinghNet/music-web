@@ -135,7 +135,8 @@ class Api {
 						{
 							release_id: 'release-1',
 							review: this.reviews[mine],
-							listened_at: this.listened.includes('release-1') || mine >= 0 ? at : undefined
+							listened_at: this.listened.includes('release-1') || mine >= 0 ? at : undefined,
+							marked: this.listened.includes('release-1')
 						}
 					]
 				};
@@ -335,6 +336,24 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
 });
 
+test('the mark is removed from a reviewed release, which stays listened', async ({ page }) => {
+	await open(page, '/releases/release-1');
+	const form = page.getByRole('form', { name: 'Your review' });
+	await page.getByRole('button', { name: 'Mark as listened', exact: true }).click();
+	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
+	await form.getByLabel('Score, 0 to 100').fill('70');
+	await form.getByRole('button', { name: 'Save review' }).click();
+	await expect(page.getByText('Also marked as listened')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Remove mark' }).click();
+	await expect(page.getByText('Also marked as listened')).toBeHidden();
+	await expect(page.getByText('Listened, because you reviewed it')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Delete review' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete review' }).click();
+	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
+});
+
 test('a release is added to and removed from your lists', async ({ page }) => {
 	const api = new Api();
 	api.lists.push({
@@ -505,7 +524,12 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await expect(page.getByText('Score in this review: 91')).toBeVisible();
 
 	const sections = page.getByRole('navigation', { name: 'Profile' });
-	await expect(sections.getByRole('link')).toHaveText(['Reviews (1,234)', 'Lists (1)', 'Charts']);
+	await expect(sections.getByRole('link')).toHaveText([
+		'Reviews (1,234)',
+		'Lists (1)',
+		'Charts',
+		'Statistics'
+	]);
 	await sections.getByRole('link', { name: 'Lists' }).click();
 	const form = page.getByRole('form', { name: 'New list' });
 	await form.getByLabel('Name').fill('Spring');

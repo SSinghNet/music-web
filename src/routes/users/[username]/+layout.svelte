@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { PlainText } from '#lib/components/library/index.ts';
 	import { Loaded, PageTitle } from '#lib/components/shared/index.ts';
+	import { ProfileFollows } from '#lib/components/social/index.ts';
 	import { Avatar, NavLinks, Stack } from '#lib/components/ui/index.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import type { LayoutProps } from './$types';
@@ -18,7 +19,8 @@
 			href: resolve('/users/[username]/lists', params),
 			name: `Lists (${formatNumber(data.profile.value?.list_count ?? 0)})`
 		},
-		{ href: resolve('/users/[username]/charts', params), name: 'Charts' }
+		{ href: resolve('/users/[username]/charts', params), name: 'Charts' },
+		{ href: resolve('/users/[username]/statistics', params), name: 'Statistics' }
 	]);
 </script>
 
@@ -29,6 +31,7 @@
 			<PageTitle title={name} />
 			<Avatar src={profile.picture_url} alt="Picture of {name}" {name} />
 			{#if profile.bio}<PlainText text={profile.bio} />{/if}
+			<ProfileFollows {profile} onchange={data.profile.load} />
 			<NavLinks
 				label="Profile"
 				links={sections.map((section) => ({

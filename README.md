@@ -49,6 +49,7 @@ For anything more, use these class names:
 | Folding part      | `disclosure`, `disclosure-trigger`, `disclosure-mark`, `disclosure-content`                                  |
 | Content           | `heading`, `badge`, `image`, `avatar`, `avatar-image`, `avatar-fallback`, `facts`, `fact-term`, `fact-value` |
 | Messages          | `message` with `status` or `error`, `spinner`                                                                |
+| Statistics        | `table`                                                                                                      |
 | Layout            | `stack`, `cluster`, `collection`                                                                             |
 
 States are attributes: `[data-state='open']`, `[data-state='checked']`, `[data-highlighted]`, `[data-selected]`, `[data-disabled]` and `[aria-current='page']`. Popups and dialogs also have `[data-starting-style]` and `[data-ending-style]` for transitions. Animations and transitions are cut short for people who ask for reduced motion.

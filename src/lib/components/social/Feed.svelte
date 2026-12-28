@@ -1,0 +1,21 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { listFeed } from '#lib/api/social.ts';
+	import { PagedCollection } from '#lib/components/shared/index.ts';
+	import { Message } from '#lib/components/ui/index.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
+	import ActivityCard from './ActivityCard.svelte';
+
+	const activities = new Pager(listFeed);
+</script>
+
+<PagedCollection pager={activities} label="Feed" counted={false}>
+	{#snippet item(activity)}<ActivityCard {activity} />{/snippet}
+	{#snippet empty()}
+		<Message>
+			There is nothing here yet. This page shows reviews and lists by the people you follow. To find
+			people, read the reviews of <a href={resolve('/releases')}>a release</a> and follow someone from
+			their profile.
+		</Message>
+	{/snippet}
+</PagedCollection>
