@@ -21,12 +21,12 @@
 
 	async function unmark() {
 		await unmarkListened(releaseId);
-		if (mine.value) mine.value = { ...mine.value, listened_at: undefined };
+		await refreshListened();
 	}
 
 	async function refreshListened() {
-		const { listened_at } = await getReleaseState(releaseId);
-		if (mine.value) mine.value = { ...mine.value, listened_at };
+		const { listened_at, marked } = await getReleaseState(releaseId);
+		if (mine.value) mine.value = { ...mine.value, listened_at, marked };
 	}
 </script>
 
@@ -36,6 +36,10 @@
 			<Cluster>
 				{#if review}
 					<span>Listened, because you reviewed it</span>
+					{#if state.marked}
+						<span>Also marked as listened</span>
+						<ActionButton action={unmark}>Remove mark</ActionButton>
+					{/if}
 				{:else}
 					{#if state.listened_at}
 						<span>Listened, marked {formatLocalDay(state.listened_at)}</span>

@@ -8,12 +8,15 @@ function recordRequests(page: Page): string[] {
 	page.on('request', (request) => {
 		if (!isOurs(request.url())) requests.push(`${request.method()} ${request.url()}`);
 	});
+	page.on('download', (download) => requests.push(`download ${download.suggestedFilename()}`));
 	return requests;
 }
 
 async function open(page: Page) {
 	await page.goto('/components');
-	await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible({
+		timeout: 20_000
+	});
 	await expect(page.locator('#admin-Users')).toBeAttached();
 }
 
@@ -155,7 +158,7 @@ test('every link in the contents leads to a sample', async ({ page }) => {
 });
 
 test('sends nothing when every control is used', async ({ page }) => {
-	test.setTimeout(120_000);
+	test.setTimeout(240_000);
 	const requests = recordRequests(page);
 	await open(page);
 
@@ -167,7 +170,7 @@ test('sends nothing when every control is used', async ({ page }) => {
 });
 
 test('sends nothing but the start of the session when the admin uses it', async ({ page }) => {
-	test.setTimeout(120_000);
+	test.setTimeout(240_000);
 	await signInAsAdmin(page);
 	const requests = recordRequests(page);
 	await open(page);
@@ -198,6 +201,15 @@ test('the account menu at the top works', async ({ page }) => {
 	await page.getByRole('button', { name: 'Root', exact: true }).click();
 	await page.getByRole('menuitem', { name: 'Sign out' }).click();
 	await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
+});
+
+test('the export buttons download nothing', async ({ page }) => {
+	const requests = recordRequests(page);
+	await open(page);
+	const samples = page.getByRole('group', { name: 'Downloads nothing here' });
+	for (const button of await samples.getByRole('button').all()) await button.click();
+	await expect(samples.getByText(refusal)).toHaveCount(3);
+	expect(requests).toEqual([]);
 });
 
 test('a menu in a sample goes nowhere', async ({ page }) => {

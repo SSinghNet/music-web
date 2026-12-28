@@ -20,6 +20,7 @@ import type {
 } from '#lib/api/catalog.ts';
 import type { List, ListItem, Profile, Review, UserSummary } from '#lib/api/library.ts';
 import type { Schemas } from '#lib/api/client.ts';
+import type { Activity, Statistics } from '#lib/api/social.ts';
 import type { SpotifyTrack } from '#lib/api/spotify.ts';
 
 type Session = Schemas['Session'];
@@ -245,7 +246,9 @@ export const profile: Profile = {
 	...user,
 	bio: 'I am a sample.\nI have two lines.',
 	review_count: 1234,
-	list_count: 5
+	list_count: 5,
+	follower_count: 1,
+	following_count: 2345
 };
 export const bareProfile: Profile = {
 	...profile,
@@ -253,7 +256,9 @@ export const bareProfile: Profile = {
 	bio: '',
 	picture_url: '',
 	review_count: 0,
-	list_count: 0
+	list_count: 0,
+	follower_count: 0,
+	following_count: 0
 };
 
 export const markdown = [
@@ -597,4 +602,82 @@ export const bareArtist: Artist = {
 	image_credit: undefined,
 	bio: undefined,
 	links: []
+};
+
+export const follows: UserSummary[] = [
+	user,
+	{ ...longUser, picture_url: '' },
+	...Array.from({ length: 10 }, (_, index) => ({
+		...user,
+		id: `sample-follow-${index + 1}`,
+		username: `sample-${index + 1}`,
+		display_name: `Sample User ${index + 1}`,
+		picture_url: index % 2 === 0 ? '' : squareImage
+	}))
+];
+
+export const activities: Record<string, Activity> = {
+	'A review': { id: 'sample-activity-1', happened_at: day, review },
+	'A review, long text': {
+		id: 'sample-activity-2',
+		happened_at: day,
+		review: {
+			...reviews['All of Markdown, long name'],
+			release: releases['Long text, many artists']
+		}
+	},
+	'A list': { id: 'sample-activity-3', happened_at: laterDay, list }
+};
+
+const rankedReviews = (name: string, score: number): Review[] =>
+	manyReleases.slice(0, 3).map((entry, index) => ({
+		...review,
+		id: `sample-${name}-${index + 1}`,
+		release: entry,
+		score: score - index
+	}));
+
+export const statistics: Statistics = {
+	review_count: 1234,
+	average_score: 71.25,
+	artist_count: 321,
+	scores: Array.from({ length: 10 }, (_, index) => ({
+		lowest_score: index * 10,
+		highest_score: index === 9 ? 100 : index * 10 + 9,
+		review_count: index * 27
+	})),
+	review_months: Array.from({ length: 12 }, (_, index) => ({
+		period: index + 1,
+		review_count: index % 4 === 3 ? 0 : 1000 + index,
+		average_score: index % 4 === 3 ? 0 : 60 + index
+	})),
+	release_decades: [
+		{ period: 1990, review_count: 12, average_score: 100 },
+		{ period: 2020, review_count: 1222, average_score: 70.5 }
+	],
+	tags: [tag, longTag].map((entry, index) => ({
+		tag: entry,
+		review_count: 20 - index,
+		average_score: 80 - index
+	})),
+	artists: [artist, artists['Long text']].map((entry, index) => ({
+		artist: { ...entry, id: `sample-top-${index}` },
+		review_count: 9 - index,
+		average_score: 90 - index
+	})),
+	highest_reviews: rankedReviews('highest', 100),
+	lowest_reviews: rankedReviews('lowest', 2),
+	years: [2026, 2025, 1999]
+};
+export const emptyStatistics: Statistics = {
+	review_count: 0,
+	artist_count: 0,
+	scores: [],
+	review_months: [],
+	release_decades: [],
+	tags: [],
+	artists: [],
+	highest_reviews: [],
+	lowest_reviews: [],
+	years: statistics.years
 };

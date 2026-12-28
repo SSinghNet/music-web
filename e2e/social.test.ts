@@ -135,6 +135,8 @@ class Api {
 				return query.get('page_token')
 					? { users: [cat], next_page_token: '', total_size: 2 }
 					: { users: [ann], next_page_token: 'more', total_size: 2 };
+			case 'GET /v1/me/sessions':
+				return { sessions: [], next_page_token: '', total_size: 0 };
 			case 'GET /v1/me/feed':
 				return query.get('page_token') === 'cursor/+='
 					? { activities: this.activities.slice(1), next_page_token: '' }

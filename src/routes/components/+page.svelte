@@ -13,6 +13,7 @@
 	import LibrarySamples from './LibrarySamples.svelte';
 	import { answerRequests } from './answer-requests.ts';
 	import SharedSamples from './SharedSamples.svelte';
+	import SocialSamples from './SocialSamples.svelte';
 	import SpotifySamples from './SpotifySamples.svelte';
 	import Tokens from './Tokens.svelte';
 	import UiSamples from './UiSamples.svelte';
@@ -24,6 +25,7 @@
 		{ name: 'shared', Samples: SharedSamples },
 		{ name: 'catalog', Samples: CatalogSamples },
 		{ name: 'library', Samples: LibrarySamples },
+		{ name: 'social', Samples: SocialSamples },
 		{ name: 'account', Samples: AccountSamples },
 		{ name: 'spotify', Samples: SpotifySamples },
 		{ name: 'admin', Samples: AdminSamples }
