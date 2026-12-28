@@ -1,23 +1,82 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { ArtistSummary } from '#lib/api/catalog.ts';
-	import { Image, Stack } from '#lib/components/ui/index.ts';
+	import ArtistPicture from './ArtistPicture.svelte';
+	import CoverTint from './CoverTint.svelte';
 
 	let { artist }: { artist: ArtistSummary } = $props();
 
 	const href = $derived(resolve('/artists/[id]', { id: artist.id }));
 </script>
 
-<Stack as="article">
+<article class="artist-card">
+	<CoverTint src={artist.image_url} lazy />
 	{#if artist.image_url}
-		<a {href} aria-label="Photo credit for {artist.name}">
-			<Image src={artist.image_url} alt="" size="artist" />
+		<a class="photo" {href} aria-label="Photo credit for {artist.name}">
+			<ArtistPicture src={artist.image_url} />
 		</a>
 	{:else}
-		<Image src="" alt="" size="artist" />
+		<ArtistPicture src="" />
 	{/if}
-	<div>
-		<div><a {href}>{artist.name}</a></div>
-		{#if artist.disambiguation}<div>{artist.disambiguation}</div>{/if}
+	<div class="about">
+		<a class="name" {href}>{artist.name}</a>
+		{#if artist.disambiguation}<div class="note">{artist.disambiguation}</div>{/if}
 	</div>
-</Stack>
+</article>
+
+<style>
+	.artist-card {
+		position: relative;
+		isolation: isolate;
+		box-sizing: border-box;
+		block-size: 100%;
+		border: var(--card-border);
+		border-radius: var(--card-radius);
+		background: var(--card-background);
+		box-shadow: var(--card-shadow);
+		overflow: hidden;
+		transition:
+			translate var(--card-transition),
+			box-shadow var(--card-transition);
+	}
+
+	.artist-card:hover {
+		translate: 0 var(--card-lift);
+		box-shadow: var(--card-shadow-raised);
+	}
+
+	.artist-card :focus-visible {
+		outline-color: var(--color-text);
+	}
+
+	.photo {
+		display: block;
+	}
+
+	.photo:focus-visible {
+		outline-offset: -2px;
+	}
+
+	.about {
+		padding: var(--card-padding);
+		overflow-wrap: anywhere;
+	}
+
+	.name {
+		color: var(--color-text);
+		font-size: var(--font-size-title);
+		font-weight: var(--font-weight-strong);
+		line-height: 1.25;
+		text-decoration: none;
+	}
+
+	.name:hover {
+		text-decoration: underline;
+	}
+
+	.note {
+		padding-block-start: calc(var(--space-small) / 2);
+		color: var(--card-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

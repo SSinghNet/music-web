@@ -242,7 +242,8 @@ test('a release opens from a direct link and leads to its artist and tag', async
 	await page.getByRole('link', { name: 'Björk' }).first().click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Björk');
 	await expect(page.getByRole('link', { name: 'A Photographer' })).toBeVisible();
-	await expect(page.getByText('No image').first()).toBeVisible();
+	await expect(page.locator('.artist-header .artist-picture svg')).toBeVisible();
+	await expect(page.getByText('Iceland')).toBeVisible();
 });
 
 test('tags are sorted by name or by most releases', async ({ page }) => {
@@ -271,7 +272,54 @@ test('search shows each kind of result', async ({ page }) => {
 	await expect(page.getByRole('list', { name: 'Artists' }).getByRole('article')).toHaveCount(1);
 	await expect(page.getByRole('list', { name: 'Lists' }).getByRole('article')).toHaveCount(1);
 	await expect(page.getByRole('link', { name: 'Winter' })).toHaveAttribute('href', '/lists/list-1');
-	await expect(page.getByText('Nothing found.')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Tags' })).toHaveCount(0);
+	await expect(page.getByText('Nothing found.')).toBeHidden();
+	await page.route('**/v1/search?*', (route) =>
+		route.fulfill({
+			json: {
+				releases: [],
+				artists: [],
+				tags: [],
+				lists: [],
+				next_page_token: '',
+				total_releases: 0,
+				total_artists: 0,
+				total_tags: 0,
+				total_lists: 0
+			}
+		})
+	);
+	await page.goto('/search?q=nobody');
+	await expect(page.getByText('Nothing found.')).toHaveCount(1);
+	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(0);
+});
+
+test('a long list of links opens and closes', async ({ page }) => {
+	await page.route('**/v1/artists/artist-1', (route) =>
+		route.fulfill({
+			json: {
+				artist: {
+					...artist,
+					country: '',
+					ended: false,
+					image_url: '',
+					links: Array.from({ length: 12 }, (_, index) => ({
+						type: 'other',
+						url: `https://site-${index}.example.com`
+					}))
+				}
+			}
+		})
+	);
+	await page.goto('/artists/artist-1');
+	const links = page.getByRole('region', { name: 'Links' }).getByRole('link');
+	await expect(links).toHaveCount(8);
+	const toggle = page.getByRole('button', { name: /^Show (all|fewer)/ });
+	await expect(toggle).toHaveText('Show all 12 links');
+	await toggle.press('Enter');
+	await expect(links).toHaveCount(12);
+	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+	await expect(toggle).toBeFocused();
 });
 
 test('a failed request can be tried again', async ({ page }) => {

@@ -1,11 +1,6 @@
 <script lang="ts">
-	import { TagItem, tagSortOptions } from '#lib/components/catalog/index.ts';
-	import {
-		FilterForm,
-		PagedCollection,
-		PageTitle,
-		TitleBar
-	} from '#lib/components/shared/index.ts';
+	import { TagCollection, tagSortOptions } from '#lib/components/catalog/index.ts';
+	import { FilterForm, PageTitle, TitleBar } from '#lib/components/shared/index.ts';
 	import { Select, Stack } from '#lib/components/ui/index.ts';
 	import type { PageProps } from './$types';
 
@@ -32,7 +27,5 @@
 		{/snippet}
 		<PageTitle title="Tags" />
 	</TitleBar>
-	<PagedCollection pager={data.tags} label="Tags">
-		{#snippet item(tag)}<TagItem {tag} />{/snippet}
-	</PagedCollection>
+	<TagCollection pager={data.tags} />
 </Stack>

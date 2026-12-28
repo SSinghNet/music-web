@@ -1,8 +1,11 @@
 <script lang="ts">
-	import type { ReleaseType } from '#lib/api/catalog.ts';
+	import type { ArtistSummary, ReleaseSummary, ReleaseType, Tag } from '#lib/api/catalog.ts';
+	import type { List } from '#lib/api/library.ts';
 	import {
 		ArtistCard,
+		ArtistCollection,
 		ArtistCredits,
+		ArtistHeader,
 		CardTags,
 		FilteredReleases,
 		ImageCredit,
@@ -17,17 +20,20 @@
 		ReleaseSortForm,
 		ReleaseTracks,
 		Scores,
+		SearchResults,
 		SourcedText,
+		TagCollection,
 		TagItem,
 		TagLink,
 		YearRange
 	} from '#lib/components/catalog/index.ts';
+	import ArtistPicture from '#lib/components/catalog/ArtistPicture.svelte';
 	import CoverTint from '#lib/components/catalog/CoverTint.svelte';
 	import { Collection, Heading } from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { MyRelease } from '#lib/components/library/index.ts';
-	import { succeed } from './fakes.ts';
+	import { pagerOf, succeed } from './fakes.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
@@ -67,9 +73,39 @@
 	</States>
 </Sample>
 
+<Sample {folder} name="ArtistCollection">
+	<ArtistCollection
+		pager={pagerOf(
+			Array.from({ length: 6 }, (_, index) => ({
+				...data.artist,
+				id: `sample-artist-${index}`,
+				image_url: index % 3 === 2 ? '' : data.artist.image_url
+			}))
+		)}
+	/>
+</Sample>
+
 <Sample {folder} name="ArtistCredits">
 	<State label="One"><p><ArtistCredits credits={data.oneArtist} /></p></State>
 	<State label="Many"><p><ArtistCredits credits={data.manyArtists} /></p></State>
+</Sample>
+
+<Sample {folder} name="ArtistHeader">
+	<State label="Normal"><ArtistHeader artist={data.fullArtist} /></State>
+	<State label="No photo"><ArtistHeader artist={data.bareArtist} /></State>
+	<State label="Long text, tall photo">
+		<ArtistHeader
+			artist={{
+				...data.fullArtist,
+				...data.artists['Long text'],
+				image_url: data.artists['Note, tall image'].image_url
+			}}
+		/>
+	</State>
+</Sample>
+
+<Sample {folder} name="ArtistPicture">
+	<div class="tinted"><ArtistPicture src="" /></div>
 </Sample>
 
 <Sample {folder} name="CardTags">
@@ -99,7 +135,8 @@
 </Sample>
 
 <Sample {folder} name="LinkList">
-	<LinkList links={data.links} />
+	<State label="All"><LinkList links={data.links} /></State>
+	<State label="Shortened"><LinkList links={data.links} most={2} /></State>
 </Sample>
 
 <Sample {folder} name="NewMusicCard">
@@ -212,12 +249,37 @@
 	<State label="Only the average"><Scores average={0} /></State>
 </Sample>
 
+<Sample {folder} name="SearchResults">
+	<State label="Something found">
+		<SearchResults
+			results={{
+				releases: pagerOf(data.manyReleases.slice(0, 3)),
+				artists: pagerOf([data.artist]),
+				tags: pagerOf(data.tags.slice(0, 4)),
+				lists: pagerOf([data.list])
+			}}
+		/>
+	</State>
+	<State label="Nothing found">
+		<SearchResults
+			results={{
+				releases: pagerOf<ReleaseSummary>([]),
+				artists: pagerOf<ArtistSummary>([]),
+				tags: pagerOf<Tag>([]),
+				lists: pagerOf<List>([])
+			}}
+		/>
+	</State>
+</Sample>
+
 <Sample {folder} name="SourcedText">
 	<State label="With a source"><SourcedText content={data.description} /></State>
 	<State label="Without a source">
 		<SourcedText content={{ text: 'Only text.', source_url: '', license: '' }} />
 	</State>
 </Sample>
+
+<Sample {folder} name="TagCollection"><TagCollection pager={pagerOf(data.tags)} /></Sample>
 
 <Sample {folder} name="TagItem">
 	<State label="Normal"><TagItem tag={data.tag} /></State>
@@ -246,7 +308,8 @@
 	.tinted {
 		position: relative;
 		isolation: isolate;
-		block-size: var(--review-cover-size);
+		inline-size: var(--review-cover-size);
+		aspect-ratio: 1;
 		overflow: hidden;
 	}
 </style>

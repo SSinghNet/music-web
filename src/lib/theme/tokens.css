@@ -187,6 +187,11 @@
 	--collection-item-size: clamp(10rem, 22vw, 17rem);
 	--cover-size: 10rem;
 	--artist-image-size: 10rem;
+	--artist-card-size: clamp(8.5rem, 15vw, 12.5rem);
+	--artist-picture-position: 50% 20%;
+	--artist-header-picture-size: clamp(7.5rem, 24vw, 16rem);
+	--image-credit-font-size: 0.75rem;
+	--tag-item-size: 14rem;
 	--avatar-size: 10rem;
 
 	--checkbox-size: 1.25rem;
