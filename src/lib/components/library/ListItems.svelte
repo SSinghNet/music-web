@@ -8,9 +8,9 @@
 	import { neighbours, restoreFocus } from './focus.ts';
 	import ListItemControls from './ListItemControls.svelte';
 	import Place from './Place.svelte';
-	import type { ReloadablePager } from './reloadable-pager.svelte.ts';
+	import type { Pager } from '#lib/state/pager.svelte.ts';
 
-	type Props = { listId: string; pager: ReloadablePager<ListItem>; editable: boolean };
+	type Props = { listId: string; pager: Pager<ListItem>; editable: boolean };
 
 	let { listId, pager, editable }: Props = $props();
 

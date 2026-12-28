@@ -219,14 +219,14 @@ test('follows are public and paged', async ({ page }) => {
 	const api = await open(page, '/users/bob');
 	await page.getByRole('link', { name: '2 following' }).click();
 	await expect(page).toHaveURL('/users/bob/following');
-	await expect(page.getByText('Showing 1 of 2')).toBeVisible();
-	await page.getByRole('button', { name: 'Load more' }).click();
+	await expect(page.getByText('Showing 1 to 1 of 2')).toBeVisible();
+	await page.getByRole('button', { name: 'Next page' }).click();
 	await page.getByRole('list', { name: 'Following' }).getByRole('link', { name: 'Cat' }).waitFor();
 	await expect(page.getByRole('button', { name: 'Follow', exact: true })).toHaveCount(0);
 	expect(api.calls.filter((call) => call.includes('/v1/me'))).toEqual([]);
 });
 
-test('the feed shows reviews and lists, and loads more', async ({ page }) => {
+test('the feed shows reviews and lists, one page at a time', async ({ page }) => {
 	const api = await open(page, '/', { signedIn: true });
 	api.activities = [
 		{ id: 'review-1', happened_at: at, review: review(1, 60) },
@@ -244,11 +244,11 @@ test('the feed shows reviews and lists, and loads more', async ({ page }) => {
 	await expect(feed.getByText('reviewed this').first()).toBeVisible();
 	await expect(feed.getByText('Words about 1')).toHaveCount(0);
 	await expect(page.getByText(/^Showing/)).toHaveCount(0);
-	await page.getByRole('button', { name: 'Load more' }).click();
+	await page.getByRole('button', { name: 'Next page' }).click();
 	await expect(feed.getByRole('link', { name: 'Winter' })).toBeVisible();
 	await expect(feed.getByText('made this list')).toBeVisible();
-	await expect(feed.getByText('December 1, 2026')).toHaveCount(2);
-	await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
+	await expect(feed.getByText('December 1, 2026')).toHaveCount(1);
+	await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
 });
 
 test('an empty feed says how to find people', async ({ page }) => {

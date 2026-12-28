@@ -16,6 +16,8 @@ export type SourcedText = Schemas['SourcedText'];
 export type ImageCredit = Schemas['ImageCredit'];
 export type PartialDate = Schemas['Date'];
 
+const fullRows = 24;
+
 export type Page<T> = { items: T[]; next: string; total: number };
 
 export type NewMusicFilters = { sources: string[]; labels: string[]; types: ReleaseType[] };
@@ -63,6 +65,7 @@ export async function listReleases(
 					sort: filters.sort,
 					'released_from.year': filters.fromYear,
 					'released_to.year': filters.toYear,
+					page_size: fullRows,
 					page_token: token
 				}
 			}
@@ -109,7 +112,7 @@ export async function listArtistReleases(
 		client.GET('/v1/artists/{id}/releases', {
 			params: {
 				path: { id },
-				query: { types: filters.types, sort: filters.sort, page_token: token }
+				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page_token: token }
 			}
 		})
 	);
@@ -134,7 +137,7 @@ export async function listTagReleases(
 		client.GET('/v1/tags/{id}/releases', {
 			params: {
 				path: { id },
-				query: { types: filters.types, sort: filters.sort, page_token: token }
+				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page_token: token }
 			}
 		})
 	);

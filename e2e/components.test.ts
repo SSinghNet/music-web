@@ -18,7 +18,7 @@ async function open(page: Page) {
 	await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible({
 		timeout: 20_000
 	});
-	await expect(page.locator('#admin-Users')).toBeAttached();
+	await expect(page.locator('#admin-Users')).toBeAttached({ timeout: 20_000 });
 }
 
 async function signInAsAdmin(page: Page) {

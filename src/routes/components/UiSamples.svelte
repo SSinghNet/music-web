@@ -27,6 +27,7 @@
 		MenuSeparator,
 		Message,
 		NavLinks,
+		Pagination,
 		RangeSlider,
 		ReadingPage,
 		Section,
@@ -39,11 +40,13 @@
 	import { resolve } from '$app/paths';
 	import { sourceOptions } from '#lib/components/catalog/index.ts';
 	import * as data from './sample-data.ts';
+	import { nothing } from './fakes.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
 	import States from './States.svelte';
 
 	const folder = 'ui';
+	let place = $state(14);
 	const options = [
 		{ value: 'one', label: 'One' },
 		{ value: 'two', label: 'Two' },
@@ -352,6 +355,15 @@
 			}))}
 		/>
 	</State>
+</Sample>
+
+<Sample {folder} name="Pagination">
+	<State label="In the middle">
+		<Pagination label="Middle" page={place} pages={31} onshow={(page) => (place = page)} />
+	</State>
+	<State label="First"><Pagination label="First" page={1} pages={3} onshow={nothing} /></State>
+	<State label="Last"><Pagination label="Last" page={3} pages={3} onshow={nothing} /></State>
+	<State label="Without a count"><Pagination label="Uncounted" page={2} onshow={nothing} /></State>
 </Sample>
 
 <Sample {folder} name="Select">

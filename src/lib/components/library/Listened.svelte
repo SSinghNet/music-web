@@ -8,9 +8,9 @@
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
-	import { ReloadablePager } from './reloadable-pager.svelte.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 
-	const releases = keep('listened', () => new ReloadablePager(listListened));
+	const releases = keep('listened', () => new Pager(listListened));
 	const total = keep('listened count', () => new Resource(getListenedCount));
 
 	let region = $state<HTMLElement>();

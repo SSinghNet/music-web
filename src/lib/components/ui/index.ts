@@ -24,6 +24,7 @@ export { default as MenuItem } from './MenuItem.svelte';
 export { default as MenuSeparator } from './MenuSeparator.svelte';
 export { default as Message } from './Message.svelte';
 export { default as NavLinks } from './NavLinks.svelte';
+export { default as Pagination } from './Pagination.svelte';
 export { default as RangeSlider } from './RangeSlider.svelte';
 export { default as ReadingPage } from './ReadingPage.svelte';
 export { default as Section } from './Section.svelte';

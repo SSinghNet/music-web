@@ -19,4 +19,3 @@ export { default as UserLink } from './UserLink.svelte';
 export { default as UserLists } from './UserLists.svelte';
 export { default as UserReviews } from './UserReviews.svelte';
 export { chartChoices } from './charts.ts';
-export { ReloadablePager } from './reloadable-pager.svelte.ts';

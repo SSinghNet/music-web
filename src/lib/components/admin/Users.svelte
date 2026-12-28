@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { listUsers } from '#lib/api/admin.ts';
-	import { ReloadablePager } from '#lib/components/library/index.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { Badge, Columns, Section } from '#lib/components/ui/index.ts';
 	import { formatMoment } from '#lib/format.ts';
@@ -12,10 +12,7 @@
 	let { query = '' }: { query?: string } = $props();
 
 	const searched = untrack(() => query);
-	const users = keep(
-		`users ${searched}`,
-		() => new ReloadablePager((token, size) => listUsers(searched, token, size))
-	);
+	const users = keep(`users ${searched}`, () => new Pager((token) => listUsers(searched, token)));
 </script>
 
 <Columns>

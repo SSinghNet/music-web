@@ -588,7 +588,7 @@ test('list items move and leave, also across loaded pages', async ({ page }) => 
 	await expect(page.getByText('Removed Release 2.')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Remove Release 3', exact: true })).toBeFocused();
 	await expect(titles(page)).toHaveCount(25);
-	await expect(page.getByText('Showing 25 of 29')).toBeVisible();
+	await expect(page.getByText('Showing 1 to 25 of 29')).toBeVisible();
 
 	const choose = page.getByRole('button', { name: 'Move Release 1 to a position' });
 	await choose.press('Enter');
@@ -602,33 +602,31 @@ test('list items move and leave, also across loaded pages', async ({ page }) => 
 	await expect(page.getByText('Moved Release 1 to position 28.')).toBeVisible();
 	await expect(page.getByRole('region', { name: 'Releases in this list' })).toBeFocused();
 
-	await page.getByRole('button', { name: 'Load more' }).click();
-	await expect(titles(page)).toHaveText(
-		[...Array.from({ length: 27 }, (_, index) => index + 3), 1, 30].map((n) => `Release ${n}`)
-	);
+	await page.getByRole('button', { name: 'Next page' }).click();
+	await expect(titles(page)).toHaveText([28, 29, 1, 30].map((n) => `Release ${n}`));
 });
 
 test('a long list keeps its place and the focus far down', async ({ page }) => {
 	const api = new Api(130);
 	await open(page, '/lists/list-1', { api });
-	for (const shown of [50, 75, 100, 125]) {
-		await page.getByRole('button', { name: 'Load more' }).press('Enter');
-		await expect(titles(page)).toHaveCount(shown);
+	for (const number of [2, 3, 4, 5]) {
+		await page.getByRole('button', { name: 'Next page' }).press('Enter');
+		await expect(page.getByText(`Page ${number} of 6`)).toBeVisible();
 	}
 	const up = page.getByRole('button', { name: 'Move Release 110 up' });
 	await up.press('Enter');
 	await expect(position(page, 110)).toHaveText('Position 109');
 	await expect(up).toBeFocused();
 	await expect(up).toBeInViewport();
-	await expect(titles(page)).toHaveCount(125);
+	await expect(titles(page)).toHaveCount(25);
 
 	await page.getByRole('button', { name: 'Remove Release 125', exact: true }).press('Enter');
-	await expect(page.getByText('Showing 125 of 129')).toBeVisible();
+	await expect(page.getByText('Showing 101 to 125 of 129')).toBeVisible();
 	await expect(titles(page).last()).toHaveText('Release 126');
 	await expect(page.getByRole('button', { name: 'Remove Release 124', exact: true })).toBeFocused();
 
-	await page.getByRole('button', { name: 'Load more' }).press('Enter');
-	await expect(titles(page)).toHaveText(api.items.map(({ release }) => release.title));
+	await page.getByRole('button', { name: 'Next page' }).press('Enter');
+	await expect(titles(page)).toHaveText(api.items.slice(125).map(({ release }) => release.title));
 });
 
 test('a question that is cancelled gives the focus back', async ({ page }) => {
@@ -667,7 +665,9 @@ test('the owner edits and deletes a list', async ({ page }) => {
 test('visitors only read a list', async ({ page }) => {
 	const api = await open(page, '/lists/list-1', { signedIn: false });
 	await expect(titles(page)).toHaveCount(25);
-	await expect(page.getByRole('main').getByRole('button')).toHaveText(['Load more']);
+	await expect(
+		page.getByRole('main').getByRole('button', { name: /^(Move|Remove|Edit)/ })
+	).toHaveCount(0);
 	expect(api.calls.filter((call) => call.includes('/v1/me'))).toEqual([]);
 });
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { getPendingFilters, listPending } from '#lib/api/admin-pending.ts';
-	import { ReloadablePager } from '#lib/components/library/index.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 	import { Filtered } from '#lib/components/shared/index.ts';
 	import { NavLinks, Section, Stack } from '#lib/components/ui/index.ts';
 	import { countChosen } from '#lib/filters.ts';
@@ -21,7 +21,7 @@
 		const wanted = pendingFilters(choices);
 		return keep(
 			`pending ${JSON.stringify(choices)}`,
-			() => new ReloadablePager((token, size) => listPending(wanted, token, size))
+			() => new Pager((token) => listPending(wanted, token))
 		);
 	});
 

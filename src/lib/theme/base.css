@@ -1,6 +1,10 @@
 @import './tokens.css';
 @import './components.css';
 
+html {
+	scroll-padding-block-start: var(--space-medium);
+}
+
 body {
 	margin: 0;
 	background-color: var(--color-background);

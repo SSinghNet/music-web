@@ -7,7 +7,7 @@
 		type SignInSession
 	} from '#lib/api/account.ts';
 	import { neighbours, restoreFocus } from '#lib/components/library/focus.ts';
-	import { ReloadablePager } from '#lib/components/library/index.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 	import { ActionButton, PagedCollection } from '#lib/components/shared/index.ts';
 	import { Badge, Message, Stack } from '#lib/components/ui/index.ts';
 	import { formatMoment } from '#lib/format.ts';
@@ -15,7 +15,7 @@
 
 	let { signOut = session.signOut }: { signOut?: () => Promise<void> } = $props();
 
-	const sessions = new ReloadablePager(listSessions);
+	const sessions = new Pager(listSessions);
 
 	let region = $state<HTMLElement>();
 	let message = $state('');

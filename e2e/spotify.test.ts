@@ -155,16 +155,16 @@ test.describe('signed in', () => {
 		await expect(recent.getByText('Björk, Thom Yorke').first()).toBeVisible();
 		await expect(recent.locator('img').first()).toHaveCSS('object-fit', 'contain');
 
-		await page.getByRole('button', { name: 'Older plays' }).click();
+		await page.getByRole('button', { name: 'Next page' }).click();
 		await expect(recent.getByRole('article')).toHaveCount(20);
-		await page.getByRole('button', { name: 'Older plays' }).click();
-		await expect(page.getByText('Showing 41 to 50 of 50')).toBeVisible();
+		await page.getByRole('button', { name: 'Next page' }).click();
+		await expect(page.getByText('Page 3 of 3')).toBeVisible();
 		await expect(recent.getByRole('article')).toHaveCount(10);
-		await expect(page.getByRole('button', { name: 'Older plays' })).toBeDisabled();
-		await expect(page.getByRole('button', { name: 'Newer plays' })).toBeFocused();
+		await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
+		await expect(recent).toBeFocused();
 
 		await page.getByRole('button', { name: 'Refresh plays' }).click();
-		await expect(page.getByText('Showing 1 to 20 of 50')).toBeVisible();
+		await expect(page.getByText('Page 1 of 3')).toBeVisible();
 		expect(calls('GET /v1/me/spotify/plays')).toHaveLength(2);
 		const stored = await page.evaluate(() =>
 			JSON.stringify([{ ...localStorage }, { ...sessionStorage }, history.state])

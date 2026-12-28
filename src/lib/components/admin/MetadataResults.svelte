@@ -6,7 +6,7 @@
 		type MetadataCandidate,
 		type MetadataEntry
 	} from '#lib/api/admin.ts';
-	import { ActionError } from '#lib/components/shared/index.ts';
+	import { ActionError, PagerNav } from '#lib/components/shared/index.ts';
 	import {
 		Button,
 		Collection,
@@ -27,6 +27,7 @@
 
 	const searched = untrack(() => query);
 	const found = new Pager((token) => searchMetadata(searched, token));
+	let list = $state<HTMLElement>();
 	const releases = $derived(
 		found.items.filter((entry): entry is ReleaseEntry => entry.release !== undefined)
 	);
@@ -37,7 +38,13 @@
 
 <Stack>
 	{#if releases.length > 0}
-		<Collection items={releases} key={(entry) => entry.id} label="MusicBrainz releases" rows>
+		<Collection
+			bind:element={list}
+			items={releases}
+			key={(entry) => entry.id}
+			label="MusicBrainz releases"
+			rows
+		>
 			{#snippet item(entry)}
 				<CandidateCard candidate={entry.release}>{@render actions(entry.release)}</CandidateCard>
 			{/snippet}
@@ -48,9 +55,9 @@
 	{#if found.error}
 		<ActionError error={found.error} />
 		<p>MusicBrainz is often busy.</p>
-		<div><Button onclick={found.load}>Try again</Button></div>
-	{:else if found.started && found.hasMore}
-		<div><Button busy={found.loading} onclick={found.load}>Load more</Button></div>
+		<div><Button onclick={found.retry}>Try again</Button></div>
+	{:else}
+		<PagerNav pager={found} label="MusicBrainz results" counted={false} {list} />
 	{/if}
 	{#if artists.length > 0}
 		<section>

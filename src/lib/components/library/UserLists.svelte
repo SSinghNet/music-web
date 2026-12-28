@@ -7,13 +7,13 @@
 	import { session } from '#lib/state/session.svelte.ts';
 	import ListCard from './ListCard.svelte';
 	import ListEditor from './ListEditor.svelte';
-	import { ReloadablePager } from './reloadable-pager.svelte.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 
 	let { userId, oncreate }: { userId: string; oncreate?: () => Promise<void> } = $props();
 
 	const lists = keep(
 		untrack(() => `user lists ${userId}`),
-		() => new ReloadablePager((token, size) => listUserLists(userId, token, size))
+		() => new Pager((token) => listUserLists(userId, token))
 	);
 
 	let message = $state('');

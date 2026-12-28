@@ -2,13 +2,13 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { dismissPendingItems, type PendingItem } from '#lib/api/admin-pending.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
-	import type { ReloadablePager } from '#lib/components/library/index.ts';
+	import type { Pager } from '#lib/state/pager.svelte.ts';
 	import { ActionButton, PagedCollection } from '#lib/components/shared/index.ts';
 	import { Button, Checkbox, Cluster, Message, Section, Stack } from '#lib/components/ui/index.ts';
 	import { isOpen, pendingTitle } from './pending.ts';
 	import PendingCard from './PendingCard.svelte';
 
-	let { items }: { items: ReloadablePager<PendingItem> } = $props();
+	let { items }: { items: Pager<PendingItem> } = $props();
 
 	const marked = new SvelteSet<string>();
 	const open = $derived(items.items.filter(isOpen).map(({ id }) => id));

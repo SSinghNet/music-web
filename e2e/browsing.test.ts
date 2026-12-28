@@ -194,13 +194,13 @@ test('the start page shows new music and filters it', async ({ page }) => {
 	await expect(page.getByLabel('Pitchfork')).toBeChecked();
 });
 
-test('releases load more and sort', async ({ page }) => {
+test('releases have pages and sort', async ({ page }) => {
 	await page.goto('/releases?sort=title&from=1990');
 	await expect(page.getByLabel('Sort by')).toHaveText('Title');
-	await expect(page.getByText('Showing 2 of 3')).toBeVisible();
-	await page.getByRole('button', { name: 'Load more' }).click();
-	await expect(page.getByText('Showing 3 of 3')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden();
+	await expect(page.getByText('Showing 1 to 2 of 3')).toBeVisible();
+	await page.getByRole('button', { name: 'Next page' }).click();
+	await expect(page.getByText('Showing 3 to 3 of 3')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
 	const request = asked(page, '/v1/releases');
 	const sort = page.getByRole('combobox', { name: 'Sort by' });
 	await sort.press('Enter');
@@ -390,36 +390,41 @@ async function serveMany(page: Page) {
 test('going back returns to the same place in a long list', async ({ page }) => {
 	const calls = await serveMany(page);
 	await page.goto('/releases');
-	await page.getByRole('button', { name: 'Load more' }).click();
-	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
-	const link = page.getByRole('link', { name: 'Release 1', exact: true });
+	await page.getByRole('button', { name: 'Next page' }).click();
+	await expect(page.getByText('Showing 26 to 50 of 60')).toBeVisible();
+	const link = page.getByRole('link', { name: 'Release 26', exact: true });
 	await page.evaluate(() => scrollTo(0, 400));
 	const place = await page.evaluate(() => scrollY);
 	expect(place).toBeGreaterThan(0);
 	await link.evaluate((element: HTMLElement) => element.click());
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Release 1');
+	await expect(page).toHaveURL('/releases/release-26');
 	await page.goBack();
-	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
+	await expect(page.getByText('Showing 26 to 50 of 60')).toBeVisible();
 	expect(await page.evaluate(() => scrollY)).toBe(place);
 	expect(calls.filter((path) => path === '/v1/releases')).toHaveLength(2);
 
 	await page.getByRole('link', { name: 'Releases', exact: true }).click();
 	await page.getByRole('link', { name: 'Artists', exact: true }).click();
 	await page.getByRole('link', { name: 'Releases', exact: true }).click();
-	await expect(page.getByText('Showing 25 of 60')).toBeVisible();
+	await expect(page.getByText('Showing 1 to 25 of 60')).toBeVisible();
 });
 
-test('loading more with the keyboard keeps the focus', async ({ page }) => {
+test('turning pages with the keyboard goes to the start of the list', async ({ page }) => {
 	await serveMany(page);
 	await page.goto('/releases');
-	const more = page.getByRole('button', { name: 'Load more' });
-	await more.press('Enter');
-	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
-	await expect(more).toBeFocused();
-	await page.keyboard.press('Enter');
-	await expect(page.getByText('Showing 60 of 60')).toBeVisible();
-	await expect(more).toBeHidden();
-	await expect(page.getByRole('list', { name: 'Releases' }).locator('> li').nth(50)).toBeFocused();
+	const next = page.getByRole('button', { name: 'Next page' });
+	await next.press('Enter');
+	await expect(page.getByText('Showing 26 to 50 of 60')).toBeVisible();
+	const list = page.getByRole('list', { name: 'Releases', exact: true });
+	await expect(list).toBeFocused();
+	await expect(list).toBeInViewport();
+	await next.press('Enter');
+	await expect(page.getByText('Showing 51 to 60 of 60')).toBeVisible();
+	await expect(next).toBeDisabled();
+	await page.getByRole('button', { name: 'Previous page' }).press('Enter');
+	await expect(page.getByText('Page 2 of 3')).toBeVisible();
+	await page.getByRole('button', { name: 'First page' }).press('Enter');
+	await expect(page.getByText('Page 1 of 3')).toBeVisible();
 });
 
 test('filtering the releases of an artist does not load the artist again', async ({ page }) => {
@@ -427,7 +432,7 @@ test('filtering the releases of an artist does not load the artist again', async
 	await page.goto('/artists/artist-1');
 	await page.getByLabel('Album').check();
 	await expect(page).toHaveURL(/type=album/);
-	await expect(page.getByText('Showing 25 of 60')).toBeVisible();
+	await expect(page.getByText('Showing 1 to 25 of 60')).toBeVisible();
 	expect(calls.filter((path) => path === '/v1/artists/artist-1')).toHaveLength(1);
 	expect(calls.filter((path) => path === '/v1/artists/artist-1/releases')).toHaveLength(2);
 });

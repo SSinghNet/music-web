@@ -8,6 +8,7 @@
 		FilterForm,
 		Loaded,
 		PagedCollection,
+		PagerNav,
 		PageTitle,
 		SearchPicker,
 		SignedIn,
@@ -64,7 +65,7 @@
 	];
 	const pagers = [
 		{ label: 'All items', pager: pagerOf(data.manyReleases.slice(0, 3)) },
-		{ label: 'More to load', pager: pagerOf(data.manyReleases, 6) },
+		{ label: 'More pages', pager: pagerOf(data.manyReleases, 6) },
 		{ label: 'Empty', pager: pagerOf<ReleaseSummary>([]) },
 		{ label: 'Loading', pager: new Pager<ReleaseSummary>(wait) },
 		{ label: 'Error', pager: new Pager<ReleaseSummary>(fail) },
@@ -177,6 +178,18 @@
 				</Message>
 			{/snippet}
 		</PagedCollection>
+	</State>
+</Sample>
+
+<Sample {folder} name="PagerNav">
+	<State label="First page">
+		<PagerNav pager={pagerOf(data.manyReleases, 3)} label="Sample releases" />
+	</State>
+	<State label="Without a count">
+		<PagerNav pager={pagerOf(data.manyReleases, 3)} label="Sample activity" counted={false} />
+	</State>
+	<State label="Error">
+		<PagerNav pager={new Pager<ReleaseSummary>(fail)} label="Sample errors" />
 	</State>
 </Sample>
 

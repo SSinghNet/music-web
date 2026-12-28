@@ -2,7 +2,7 @@
 	import { onDestroy } from 'svelte';
 	import type { Page } from '#lib/api/catalog.ts';
 	import { Button, Combobox, Message } from '#lib/components/ui/index.ts';
-	import { Pager } from '#lib/state/pager.svelte.ts';
+	import { GrowingList } from '#lib/state/growing-list.svelte.ts';
 
 	type Props = {
 		label: string;
@@ -16,7 +16,7 @@
 
 	const typingPause = 250;
 
-	let found = $state.raw<Pager<T>>();
+	let found = $state.raw<GrowingList<T>>();
 	let timer: ReturnType<typeof setTimeout>;
 
 	const message = $derived.by(() => {
@@ -30,7 +30,7 @@
 		found = undefined;
 		if (!query) return;
 		timer = setTimeout(() => {
-			found = new Pager((token) => search(query, token));
+			found = new GrowingList((token) => search(query, token));
 		}, typingPause);
 	}
 

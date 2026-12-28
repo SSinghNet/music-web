@@ -1,15 +1,14 @@
 <script lang="ts">
-	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { LinkEnded, listPlays } from '#lib/api/spotify.ts';
-	import { restoreFocus } from '#lib/components/library/focus.ts';
+	import { focusList } from '#lib/components/shared/focus-list.ts';
 	import {
 		Button,
 		Collection,
 		ExternalLink,
 		IconButton,
 		Message,
+		Pagination,
 		Section,
 		Stack,
 		Waiting
@@ -20,20 +19,20 @@
 	import SpotifyMark from './SpotifyMark.svelte';
 	import SpotifyTrackCard from './SpotifyTrackCard.svelte';
 
-	const uid = $props.id();
 	const mostInASet = 20;
 	const moment = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 
 	const plays = new Resource(listPlays);
 	let start = $state(0);
+	let list = $state<HTMLElement>();
 
 	const nowPlaying = $derived(plays.value?.nowPlaying);
 	const recent = $derived(plays.value?.recent ?? []);
 	const shown = $derived(recent.slice(start, start + mostInASet));
 
-	async function show(first: number, control: string) {
-		start = first;
-		await restoreFocus([control, `${uid}-newer`, `${uid}-older`]);
+	async function show(page: number) {
+		start = (page - 1) * mostInASet;
+		await focusList(list);
 	}
 
 	function refresh() {
@@ -86,7 +85,13 @@
 			<Section title="Recent plays">
 				{#snippet aside()}{#if recent.length > 0}<SpotifyMark />{/if}{/snippet}
 				{#if recent.length > 0}
-					<Collection items={shown} key={(play) => play.id} label="Recent plays" rows>
+					<Collection
+						bind:element={list}
+						items={shown}
+						key={(play) => play.id}
+						label="Recent plays"
+						rows
+					>
 						{#snippet item(play)}
 							<SpotifyTrackCard track={play.track}>
 								{#if play.playedAt}
@@ -102,23 +107,12 @@
 				{/if}
 			</Section>
 			{#if recent.length > mostInASet}
-				<div class="pages">
-					<IconButton
-						id="{uid}-newer"
-						icon={ChevronLeft}
-						label="Newer plays"
-						disabled={start === 0}
-						onclick={() => show(start - mostInASet, `${uid}-newer`)}
-					/>
-					<Message>Showing {start + 1} to {start + shown.length} of {recent.length}</Message>
-					<IconButton
-						id="{uid}-older"
-						icon={ChevronRight}
-						label="Older plays"
-						disabled={start + mostInASet >= recent.length}
-						onclick={() => show(start + mostInASet, `${uid}-older`)}
-					/>
-				</div>
+				<Pagination
+					label="Recent plays"
+					page={start / mostInASet + 1}
+					pages={Math.ceil(recent.length / mostInASet)}
+					onshow={show}
+				/>
 			{/if}
 			<div><ExternalLink href="https://open.spotify.com">Open Spotify</ExternalLink></div>
 		{:else}
@@ -134,20 +128,10 @@
 		gap: var(--section-gap);
 	}
 
-	.aside,
-	.pages {
+	.aside {
 		display: flex;
 		align-items: center;
 		gap: var(--space-small);
-	}
-
-	.aside {
 		margin-block: calc(-1 * var(--space-small));
-	}
-
-	.pages {
-		justify-content: center;
-		color: var(--color-text-muted);
-		font-size: var(--font-size-small);
 	}
 </style>

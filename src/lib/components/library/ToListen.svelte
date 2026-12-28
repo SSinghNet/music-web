@@ -7,9 +7,9 @@
 	import { formatLocalDay } from '#lib/format.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
-	import { ReloadablePager } from './reloadable-pager.svelte.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 
-	const releases = keep('to listen', () => new ReloadablePager(listToListen));
+	const releases = keep('to listen', () => new Pager(listToListen));
 
 	let region = $state<HTMLElement>();
 	let message = $state('');
