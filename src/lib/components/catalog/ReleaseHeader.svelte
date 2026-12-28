@@ -36,18 +36,21 @@
 			<ReleaseCover src={release.cover_url} type={release.type} alt="Cover of {release.title}" />
 		</div>
 		<div class="about">
-			<div class="names">
-				<PageTitle title={release.title} />
-				<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
-				{#each editions as edition (edition)}<div class="muted">{edition}</div>{/each}
-			</div>
-			<div class="facts">
-				{#if types}<span class="type">{types}</span>{/if}
-				{#if released}<span>{released}</span>{/if}
-				{#if firstReleased && firstReleased !== released}
-					<span>First released {firstReleased}</span>
-				{/if}
-				{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
+			<div class="summary">
+				<div class="names">
+					<PageTitle title={release.title} />
+					<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
+					{#each editions as edition (edition)}<div class="muted">{edition}</div>{/each}
+				</div>
+				<div class="facts">
+					{#if types}<span class="type">{types}</span>{/if}
+					{#if released}<span>{released}</span>{/if}
+					{#if firstReleased && firstReleased !== released}
+						<span>First released {firstReleased}</span>
+					{/if}
+					{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
+				</div>
+				{#if children}<div class="more">{@render children()}</div>{/if}
 			</div>
 			{#if yours !== undefined || average !== undefined}
 				<dl class="scores">
@@ -69,7 +72,6 @@
 					{/if}
 				</dl>
 			{/if}
-			{#if children}<div class="more">{@render children()}</div>{/if}
 		</div>
 	</div>
 	{#if release.tags.length > 0}
@@ -128,11 +130,21 @@
 	.about {
 		display: flex;
 		flex: 999 1 var(--release-about-min-width);
-		flex-direction: column;
-		gap: var(--space-medium);
+		flex-wrap: wrap;
+		align-content: start;
+		align-items: start;
+		gap: var(--space-medium) var(--space-large);
 		box-sizing: border-box;
 		min-inline-size: 0;
 		padding: var(--release-header-padding);
+	}
+
+	.summary {
+		display: grid;
+		flex: 1 1 var(--release-summary-min-width);
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-medium);
+		min-inline-size: 0;
 	}
 
 	.names :global(h1) {
@@ -171,7 +183,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-small) var(--space-large);
-		margin: auto 0 0;
+		margin: 0;
 		font-size: var(--font-size-small);
 	}
 

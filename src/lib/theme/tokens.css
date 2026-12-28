@@ -77,8 +77,9 @@
 
 	--ribbon-offset: 3rem;
 
-	--release-cover-size: 20rem;
+	--release-cover-size: 26rem;
 	--release-about-min-width: 20rem;
+	--release-summary-min-width: 16rem;
 	--release-header-padding: 1.25rem;
 	--release-title-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
 	--release-artist-size: 1.125rem;
