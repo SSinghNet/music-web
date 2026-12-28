@@ -1,4 +1,4 @@
-import { ApiError } from '#lib/api/client.ts';
+import { ApiError } from '#lib/api/errors.ts';
 
 export class Resource<T> {
 	value = $state.raw<T>();
