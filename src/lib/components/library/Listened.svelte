@@ -37,7 +37,7 @@
 			{/snippet}
 		</Loaded>
 		<Message>{message}</Message>
-		<PagedCollection pager={releases} label="Listened releases" counted={false}>
+		<PagedCollection pager={releases} label="Listened releases" range={false}>
 			{#snippet item(entry)}
 				<ReleaseCard
 					release={entry.release}

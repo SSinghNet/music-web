@@ -46,7 +46,7 @@
 			session you end can still be used for up to 15 minutes.
 		</p>
 		<Message>{message}</Message>
-		<PagedCollection pager={sessions} label="Sessions" counted={false} rows>
+		<PagedCollection pager={sessions} label="Sessions" range={false} rows>
 			{#snippet item(entry)}
 				{const started = $derived(formatMoment(entry.created_at))}
 				<article class="session">

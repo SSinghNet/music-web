@@ -610,6 +610,24 @@ test('list items move and leave, also across loaded pages', async ({ page }) => 
 	await expect(titles(page)).toHaveText([28, 29, 1, 30].map((n) => `Release ${n}`));
 });
 
+test('listened releases go straight to the last page and to a page number', async ({ page }) => {
+	const api = new Api();
+	for (let number = 1; number <= 60; number++) api.listened.push(`release-${number}`);
+	await open(page, '/listened', { api });
+	const releases = page.getByRole('list', { name: 'Listened releases' }).getByRole('article');
+	const number = page.getByLabel('Page, 1 to 3');
+	await expect(releases).toHaveCount(25);
+	await expect(page.getByText(/^Showing/)).toHaveCount(0);
+	await expect(number).toHaveAttribute('enterkeyhint', 'go');
+	await page.getByRole('button', { name: 'Last page' }).click();
+	await expect(number).toHaveValue('3');
+	await expect(releases).toHaveCount(10);
+	await number.fill('2');
+	await number.press('Enter');
+	await expect(releases).toHaveCount(25);
+	await expect(number).toHaveValue('2');
+});
+
 test('a long list keeps its place and the focus far down', async ({ page }) => {
 	const api = new Api(130);
 	await open(page, '/lists/list-1', { api });

@@ -6,6 +6,7 @@ type FetchPage<T> = (page: number) => Promise<Page<T>>;
 export function byToken<T>(fetchPage: (token: string) => Promise<Page<T>>): FetchPage<T> {
 	const tokens = [''];
 	return async (page) => {
+		if (page > tokens.length) return { items: [], next: '', total: 0 };
 		const found = await fetchPage(tokens[page - 1]);
 		tokens.splice(page, Infinity, ...(found.next ? [found.next] : []));
 		return found;

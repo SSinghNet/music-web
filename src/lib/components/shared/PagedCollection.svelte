@@ -9,11 +9,20 @@
 		label: string;
 		item: Snippet<[T]>;
 		counted?: boolean;
+		range?: boolean;
 		rows?: boolean;
 		empty?: Snippet;
 	};
 
-	let { pager, label, item, counted = true, rows = false, empty }: Props = $props();
+	let {
+		pager,
+		label,
+		item,
+		counted = true,
+		range = counted,
+		rows = false,
+		empty
+	}: Props = $props();
 
 	let list = $state<HTMLElement>();
 
@@ -22,7 +31,7 @@
 
 <Stack>
 	<Message>
-		{#if pager.started && found > 0 && counted}
+		{#if pager.started && found > 0 && range}
 			Showing {pager.start + 1} to {pager.start + found} of {pager.total}
 		{:else if pager.started && found === 0 && !empty}
 			Nothing found.

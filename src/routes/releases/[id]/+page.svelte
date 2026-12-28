@@ -71,7 +71,7 @@
 				{/snippet}
 				<Section title="Reviews">
 					{#snippet aside()}<Scores average={release.stats?.average_score} plain />{/snippet}
-					<PagedCollection pager={data.reviews} label="Reviews" counted={false} rows>
+					<PagedCollection pager={data.reviews} label="Reviews" range={false} rows>
 						{#snippet item(review)}
 							<ReviewEntry {review}>
 								<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
