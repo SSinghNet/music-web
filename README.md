@@ -26,6 +26,35 @@ Accounts are created by the admin. On plain HTTP, `music-central` needs `INSECUR
 
 To try Spotify locally, open `http://127.0.0.1:8000` instead of `localhost`, because Spotify returns to that address and the session belongs to one host.
 
+## Theming
+
+The app is undesigned on purpose. To style it, change the values in `src/lib/theme/tokens.css`. Every colour, size, border, font and mark is a CSS variable there, set on `:root`, so popups and dialogs at the end of the page get them too. The defaults are the browser's own look.
+
+- `tokens.css`: the values
+- `base.css`: page, links and form controls
+- `components.css`: layout of the parts built on [Bits UI](https://bits-ui.com), using the values
+
+`--control-*` covers buttons, fields, selects and checkboxes, `--popup-*` and `--option-*` covers lists and menus, and `--dialog-*` and `--overlay-background` covers dialogs. The waiting mark is hidden until `--spinner-display` is set, for example to `inline-block`, with `--spinner-animation: spin 1s linear infinite`.
+
+For anything more, use these class names:
+
+| Part              | Classes                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| Buttons and links | `button`, `external-link`, `nav`, `nav-link`                                                                 |
+| Fields            | `field`, `field-label`, `field-control`, `field-status`, `group`, `group-label`                              |
+| Checkbox          | `checkbox-field`, `checkbox`, `checkbox-mark`, `checkbox-label`                                              |
+| Select, combobox  | `select`, `select-mark`, `combobox`, `combobox-trigger`, `popup`, `popup-list`, `option`                     |
+| Menu              | `menu-trigger`, `popup menu`, `menu-item`, `menu-separator`                                                  |
+| Dialogs           | `dialog-overlay`, `dialog`, `dialog-title`, `dialog-actions`                                                 |
+| Folding part      | `disclosure`, `disclosure-trigger`, `disclosure-mark`, `disclosure-content`                                  |
+| Content           | `heading`, `badge`, `image`, `avatar`, `avatar-image`, `avatar-fallback`, `facts`, `fact-term`, `fact-value` |
+| Messages          | `message` with `status` or `error`, `spinner`                                                                |
+| Layout            | `stack`, `cluster`, `collection`                                                                             |
+
+States are attributes: `[data-state='open']`, `[data-state='checked']`, `[data-highlighted]`, `[data-selected]`, `[data-disabled]` and `[aria-current='page']`. Popups and dialogs also have `[data-starting-style]` and `[data-ending-style]` for transitions. Animations and transitions are cut short for people who ask for reduced motion.
+
+`/components` shows every component in its main states with sample data, and lets you try token values. It is not linked from the site, needs no sign-in or API, and sends and saves nothing. A new component needs a sample in `src/routes/components`, or a test fails.
+
 ## Test
 
 ```sh

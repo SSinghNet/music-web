@@ -161,13 +161,29 @@ test('the start page shows new music and filters it', async ({ page }) => {
 
 test('releases load more and sort', async ({ page }) => {
 	await page.goto('/releases?sort=title&from=1990');
-	await expect(page.getByLabel('Sort by')).toHaveValue('title');
+	await expect(page.getByLabel('Sort by')).toHaveText('Title');
 	await expect(page.getByText('Showing 2 of 3')).toBeVisible();
 	await page.getByRole('button', { name: 'Load more' }).click();
 	await expect(page.getByText('Showing 3 of 3')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden();
 	const request = asked(page, '/v1/releases');
-	await page.getByLabel('Sort by').selectOption('Highest score');
+	const sort = page.getByRole('combobox', { name: 'Sort by' });
+	await sort.press('Enter');
+	await expect(page.getByRole('option')).toHaveText([
+		'Newest',
+		'Oldest',
+		'Title',
+		'Highest score',
+		'Recently added'
+	]);
+	await expect(page.getByRole('option', { name: 'Title' })).toHaveAttribute(
+		'aria-selected',
+		'true'
+	);
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(sort).toHaveText('Highest score');
+	await expect(sort).toBeFocused();
 	await page.getByRole('button', { name: 'Apply' }).click();
 	const query = new URL((await request).url()).searchParams;
 	expect(query.get('sort')).toBe('RELEASE_SORT_HIGHEST_SCORE');
@@ -217,4 +233,30 @@ test('missing things and pages say so', async ({ page }) => {
 	await expect(page.getByRole('alert')).toHaveText('Not found.');
 	await page.goto('/nowhere');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+});
+
+test('a closed select changes by typing', async ({ page }) => {
+	await page.goto('/releases');
+	const sort = page.getByRole('combobox', { name: 'Sort by' });
+	await expect(sort).toHaveText('Newest');
+	await sort.press('r');
+	await expect(sort).toHaveText('Recently added');
+	await page.getByRole('button', { name: 'Apply' }).click();
+	await expect(page).toHaveURL(/[?&]sort=added/);
+});
+
+test('popups use the theme and stay inside the window', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 480 });
+	await page.goto('/releases');
+	await page.evaluate(() => {
+		document.documentElement.style.setProperty('--popup-background', 'rgb(1, 2, 3)');
+		document.documentElement.style.setProperty('--font-family-body', 'monospace');
+	});
+	await page.getByRole('combobox', { name: 'Sort by' }).click();
+	const popup = page.getByRole('listbox', { name: 'Sort by' });
+	await expect(popup).toHaveCSS('background-color', 'rgb(1, 2, 3)');
+	await expect(popup).toHaveCSS('font-family', 'monospace');
+	const box = await popup.boundingBox();
+	expect(box?.x).toBeGreaterThanOrEqual(0);
+	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
 });

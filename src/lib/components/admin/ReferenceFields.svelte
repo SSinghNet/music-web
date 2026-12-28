@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { tick } from 'svelte';
 	import type { MusicBrainzReference } from '#lib/api/admin.ts';
-	import { Button, TextField } from '#lib/components/ui/index.ts';
+	import { Button, Dialog, TextField } from '#lib/components/ui/index.ts';
 	import EditionPicker from './EditionPicker.svelte';
 
 	type Props = { reference: MusicBrainzReference; id?: string };
@@ -11,12 +10,18 @@
 	const uid = $props.id();
 
 	const group = $derived(reference.release_group_id.trim());
-	let opened = $state('');
+	let choosing = $state(false);
+	let chosen = false;
 
-	async function choose(edition: string) {
+	function show() {
+		chosen = false;
+		choosing = true;
+	}
+
+	function choose(edition: string) {
 		reference.edition_id = edition;
-		await tick();
-		document.getElementById(uid)?.focus();
+		chosen = true;
+		choosing = false;
 	}
 </script>
 
@@ -29,15 +34,15 @@
 	bind:value={reference.release_group_id}
 />
 <div>
-	<Button disabled={!group || group === opened} onclick={() => (opened = group)}>
-		Show its editions
-	</Button>
+	<Button disabled={!group} onclick={show}>Show its editions</Button>
 </div>
-{#key group}
-	{#if group && group === opened}
-		<EditionPicker releaseGroupId={group} onchoose={choose} />
-	{/if}
-{/key}
+<Dialog
+	title="Editions"
+	bind:open={choosing}
+	returnFocus={() => (chosen ? document.getElementById(uid) : undefined)}
+>
+	<EditionPicker releaseGroupId={group} onchoose={choose} />
+</Dialog>
 <TextField
 	id={uid}
 	label="Edition ID (only for one edition, such as a deluxe edition)"

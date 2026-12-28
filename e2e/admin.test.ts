@@ -95,7 +95,10 @@ async function open(page: Page, path: string, answers: Record<string, Answer>, i
 	};
 }
 
-const accept = (page: Page) => page.once('dialog', (dialog) => dialog.accept());
+const answerQuestion = (page: Page, button: string) =>
+	page.getByRole('alertdialog').getByRole('button', { name: button, exact: true }).click();
+const unfold = (page: Page, title: string) =>
+	page.getByRole('button', { name: title, exact: true }).click();
 const main = (page: Page) => page.getByRole('main');
 const alert = (page: Page) => main(page).getByRole('alert');
 
@@ -188,16 +191,21 @@ test('items are dismissed after a question, and retried by source', async ({ pag
 		}
 	});
 	const dismiss = page.getByRole('button', { name: 'Dismiss Winter LP' });
-	page.once('dialog', (dialog) => dialog.dismiss());
 	await dismiss.click();
+	await answerQuestion(page, 'Cancel');
+	await expect(page.getByRole('alertdialog')).toBeHidden();
+	await expect(dismiss).toBeFocused();
 	expect(bodies('POST /v1/admin/pending/pending-1/dismiss')).toEqual([]);
 	const retry = page.getByRole('form', { name: 'Retry escalated releases' });
 	await retry.getByLabel('nme').check();
 	await retry.getByRole('button', { name: 'Retry all from the chosen sources' }).click();
 	await expect(page.getByText('Releases to be tried again: 4')).toBeVisible();
 	expect(bodies('POST /v1/admin/pending/retry')).toEqual([{ sources: ['nme'] }]);
-	accept(page);
 	await dismiss.click();
+	await expect(page.getByRole('alertdialog')).toHaveAccessibleName(
+		'Dismiss Winter LP? This cannot be undone.'
+	);
+	await answerQuestion(page, 'Dismiss');
 	await expect(dismiss).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Retry Other' })).toBeFocused();
 });
@@ -230,11 +238,11 @@ test('an old album is resolved with a candidate and a score', async ({ page }) =
 	await expect(page.getByLabel('Edition ID')).toHaveValue(edition);
 	await page.getByLabel('Score, 0 to 100').fill('80');
 	const resolve = page.getByRole('button', { name: 'Resolve' });
-	accept(page);
 	await resolve.click();
+	await answerQuestion(page, 'Resolve');
 	await expect(alert(page)).toHaveText('The server could not answer. Try again in a moment.');
-	accept(page);
 	await resolve.click();
+	await answerQuestion(page, 'Resolve');
 	await expect(page.getByText('Resolved', { exact: true })).toBeVisible();
 	await expect(resolve).toBeHidden();
 	await expect(page.getByRole('link', { name: 'See the release' })).toHaveAttribute(
@@ -298,10 +306,15 @@ test('editions are asked for on request, and one can be chosen', async ({ page }
 	await expect(show).toBeEnabled();
 	expect(calls.filter(({ call }) => call.endsWith(editions))).toEqual([]);
 	await show.click();
+	const dialog = page.getByRole('dialog', { name: 'Editions' });
 	await expect(
-		page.getByRole('row', { name: 'Winter (deluxe) December 4, 2026 GB CD 14 Official' })
+		dialog.getByRole('row', { name: 'Winter (deluxe) December 4, 2026 GB CD 14 Official' })
 	).toBeVisible();
-	await page.getByRole('button', { name: /^Choose edition Winter, deluxe/ }).click();
+	await dialog.getByRole('button', { name: 'Close' }).click();
+	await expect(show).toBeFocused();
+	await show.click();
+	await dialog.getByRole('button', { name: /^Choose edition Winter, deluxe/ }).click();
+	await expect(dialog).toBeHidden();
 	await expect(page.getByLabel('Edition ID')).toHaveValue(edition);
 	await expect(page.getByLabel('Edition ID')).toBeFocused();
 	await page.getByRole('button', { name: 'Add to catalog' }).click();
@@ -309,8 +322,6 @@ test('editions are asked for on request, and one can be chosen', async ({ page }
 	expect(bodies('POST /v1/admin/releases')).toEqual([
 		{ musicbrainz: { release_group_id: group, edition_id: edition, recording_id: '' } }
 	]);
-	await page.getByLabel('Release group ID').fill(edition);
-	await expect(page.getByRole('table', { name: 'Editions' })).toBeHidden();
 });
 
 test('a missing cover names its release and is not resolved by matching', async ({ page }) => {
@@ -399,6 +410,8 @@ test('editing one part of a release keeps unsaved text in the others', async ({ 
 			return { release: stored };
 		}
 	});
+	await unfold(page, 'Details');
+	await unfold(page, 'Description');
 	const details = page.getByRole('form', { name: 'Details' });
 	const description = page.getByRole('form', { name: 'Description' }).getByLabel('Description');
 	await description.fill('Unsaved');
@@ -438,12 +451,12 @@ test('chosen metadata fields are applied, and none chosen applies nothing', asyn
 	await page.getByRole('button', { name: 'Compare with MusicBrainz' }).click();
 	await expect(page.getByRole('row', { name: 'Tags rock rock, pop' })).toBeVisible();
 	const apply = page.getByRole('button', { name: 'Apply chosen fields' });
-	accept(page);
 	await apply.click();
+	await answerQuestion(page, 'Apply chosen fields');
 	await expect(alert(page)).toHaveText('Choose at least one field.');
 	await page.getByRole('checkbox', { name: 'Title' }).check();
-	accept(page);
 	await apply.click();
+	await answerQuestion(page, 'Apply chosen fields');
 	await expect(page.getByText('Changes applied.')).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Winter!' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'Tags rock rock, pop' })).toBeVisible();
@@ -464,14 +477,15 @@ test('a refused rematch says why, and a rematch links to the right release', asy
 			return refuse(400, 9, 'nothing was moved, because one of each pair would be lost');
 		}
 	});
+	await unfold(page, 'Fix a wrong match');
 	const form = page.getByRole('form', { name: 'Rematch' });
 	await form.getByLabel('Release group ID').fill(` ${group} `);
 	const move = form.getByRole('button', { name: 'Move to this release' });
-	accept(page);
 	await move.click();
+	await answerQuestion(page, 'Move to this release');
 	await expect(alert(page)).toContainText('Nothing was moved, because one of each pair');
-	accept(page);
 	await move.click();
+	await answerQuestion(page, 'Move to this release');
 	await expect(page.getByRole('link', { name: 'Right' })).toHaveAttribute(
 		'href',
 		'/admin/releases/release-2'
@@ -534,8 +548,8 @@ test('tags and covers of a release change and are shown', async ({ page }) => {
 	await page.getByRole('button', { name: 'Add tag' }).click();
 	const list = page.getByRole('list', { name: 'Tags on this release' });
 	await expect(list.getByRole('listitem')).toHaveCount(2);
-	accept(page);
 	await page.getByRole('button', { name: 'Remove tag rock' }).click();
+	await answerQuestion(page, 'Remove');
 	await expect(list.getByRole('listitem')).toHaveCount(1);
 	await expect(page.getByRole('button', { name: 'Remove tag cold' })).toBeFocused();
 
@@ -555,11 +569,11 @@ test('tags and covers of a release change and are shown', async ({ page }) => {
 		{ upload_id: 'upload-1', shown: true },
 		{ url: 'https://example.com/cover.jpg', shown: false }
 	]);
-	accept(page);
 	await shownCovers
 		.filter({ hasText: 'From the Cover Art Archive' })
 		.getByRole('button', { name: /Remove/ })
 		.click();
+	await answerQuestion(page, 'Remove');
 	await expect(shownCovers).toHaveCount(2);
 });
 
@@ -584,18 +598,69 @@ test('a tag is renamed, then merged after a question', async ({ page }) => {
 	await page.getByRole('textbox', { name: 'Name' }).fill('Rock');
 	await page.getByRole('button', { name: 'Rename' }).click();
 	await expect(page.getByRole('heading', { name: 'Rock', exact: true })).toBeVisible();
-	await page.getByRole('searchbox', { name: 'Find the other tag' }).fill('p');
-	await page.getByRole('button', { name: 'Find', exact: true }).click();
-	await expect(page.getByText('This tag', { exact: true })).toBeVisible();
-	const questions: string[] = [];
-	page.once('dialog', (dialog) => {
-		questions.push(dialog.message());
-		void dialog.accept();
-	});
-	await page.getByRole('button', { name: 'Merge into pop' }).click();
+	const merge = page.getByRole('button', { name: 'Merge', exact: true });
+	const picker = page.getByRole('combobox', { name: 'Find the other tag' });
+	await merge.click();
+	await expect(picker).toBeFocused();
+	await picker.fill('p');
+	await expect(page.getByRole('option')).toHaveText(['rock (3), this tag', 'pop (4)']);
+	await expect(page.getByRole('option', { name: 'this tag' })).toBeDisabled();
+	await picker.press('Enter');
+	await expect(picker).toHaveValue('pop (4)');
+	await merge.click();
+	await expect(page.getByRole('alertdialog')).toHaveAccessibleName(
+		'Merge Rock into pop? Rock is deleted. This cannot be undone.'
+	);
+	await answerQuestion(page, 'Merge');
 	await expect(page.getByText('which is now on 6 releases')).toBeVisible();
-	expect(questions).toEqual(['Merge Rock into pop? Rock is deleted. This cannot be undone.']);
 	expect(bodies('POST /v1/admin/tags/tag-1/merge')).toEqual([{ into_tag_id: 'tag-2' }]);
+});
+
+test('an artist is searched for, more are loaded at the end, and one is added', async ({
+	page
+}) => {
+	const artist = (n: number) => ({ id: `artist-${n}`, name: `Artist ${n}`, disambiguation: '' });
+	const { bodies, calls } = await open(page, '/admin/releases/release-1', {
+		'GET /v1/releases/release-1': { release },
+		'GET /v1/admin/releases/release-1/covers': { covers: [] },
+		'GET /v1/search': (route) => {
+			const later = new URL(route.request().url()).searchParams.get('page_token') === 'next';
+			return {
+				releases: [],
+				tags: [],
+				lists: [],
+				artists: Array.from({ length: 20 }, (_, index) => artist(index + (later ? 21 : 1))),
+				next_page_token: later ? '' : 'next',
+				total_artists: 40
+			};
+		},
+		'PATCH /v1/admin/releases/release-1': { release }
+	});
+	await unfold(page, 'Artists');
+	const picker = page.getByRole('combobox', { name: 'Find an artist in the catalog' });
+	await picker.pressSequentially('art');
+	const options = page.getByRole('option');
+	await expect(options).toHaveCount(20);
+	expect(calls.filter(({ call }) => call === 'GET /v1/search')).toHaveLength(1);
+	await options.last().scrollIntoViewIfNeeded();
+	await expect(options).toHaveCount(40);
+	await page.getByRole('option', { name: 'Artist 33' }).click();
+	await expect(picker).toHaveValue('Artist 33');
+	await page.getByRole('button', { name: 'Add artist' }).click();
+	await expect(picker).toHaveValue('');
+	await expect(page.getByRole('group', { name: 'Artist 2' })).toBeVisible();
+	await page.getByRole('button', { name: 'Save artists' }).click();
+	await expect(page.getByText('Artists saved.')).toBeVisible();
+	expect(bodies('PATCH /v1/admin/releases/release-1')).toEqual([
+		{
+			artist_credits: {
+				values: [
+					...release.artist_credits,
+					{ artist_id: 'artist-33', name: 'Artist 33', join_phrase: '' }
+				]
+			}
+		}
+	]);
 });
 
 test('users are created, reset, disabled and enabled', async ({ page }) => {
@@ -625,12 +690,12 @@ test('users are created, reset, disabled and enabled', async ({ page }) => {
 	await form.getByRole('button', { name: 'Create user' }).click();
 	const reset = page.getByRole('form', { name: 'Reset password of ann' });
 	await reset.getByLabel('New password').fill('another password');
-	accept(page);
 	await reset.getByRole('button').click();
+	await answerQuestion(page, 'Reset password');
 	await expect(page.getByText('Password reset.')).toBeVisible();
 	await expect(reset.getByLabel('New password')).toHaveValue('');
-	accept(page);
 	await page.getByRole('button', { name: 'Disable ann' }).click();
+	await answerQuestion(page, 'Disable');
 	await expect(page.getByText('Disabled', { exact: true })).toBeVisible();
 	await page.getByRole('button', { name: 'Enable ann' }).click();
 	await expect(page.getByText('Disabled', { exact: true })).toBeHidden();
@@ -671,11 +736,12 @@ test('the admin removes a review from the release page', async ({ page }) => {
 		'/admin/releases/release-1'
 	);
 	const removals = () => calls.filter(({ call }) => call.startsWith('DELETE'));
-	page.once('dialog', (dialog) => dialog.dismiss());
 	await remove.first().click();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('alertdialog')).toBeHidden();
 	expect(removals()).toEqual([]);
-	accept(page);
 	await remove.first().click();
+	await answerQuestion(page, 'Remove review');
 	await expect(remove).toHaveCount(1);
 	await expect(page.getByText('By Ann')).toBeHidden();
 	await expect(remove).toBeFocused();
@@ -698,7 +764,7 @@ test('only the admin sees the controls on the release page', async ({ page }) =>
 		false
 	);
 	await expect(page.getByText('By Ann')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'Root' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Root' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Remove review' })).toBeHidden();
 	await expect(page.getByRole('link', { name: 'Edit this release' })).toBeHidden();
 });

@@ -3,8 +3,8 @@
 	import { rematchRelease } from '#lib/api/admin-releases.ts';
 	import { creditText, type MetadataCandidate } from '#lib/api/admin.ts';
 	import type { Release } from '#lib/api/catalog.ts';
+	import { ActionForm } from '#lib/components/shared/index.ts';
 	import { Button, Message, Stack } from '#lib/components/ui/index.ts';
-	import AdminForm from './AdminForm.svelte';
 	import MetadataSearch from './MetadataSearch.svelte';
 	import { emptyReference, lookupWaiting, referenceFields } from './reference.ts';
 	import ReferenceFields from './ReferenceFields.svelte';
@@ -55,7 +55,7 @@
 			</Button>
 		{/snippet}
 	</MetadataSearch>
-	<AdminForm
+	<ActionForm
 		label="Rematch"
 		submitLabel="Move to this release"
 		action={async () => onmoved(await rematchRelease(release.id, reference))}
@@ -65,5 +65,5 @@
 	>
 		{#if chosen}<Message>Chosen: {chosen}</Message>{/if}
 		<ReferenceFields id={uid} bind:reference />
-	</AdminForm>
+	</ActionForm>
 </Stack>

@@ -1,15 +1,17 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { ClassValue } from 'svelte/elements';
 
 	type Props = {
 		children: Snippet;
 		as?: string;
+		class?: ClassValue;
 	};
 
-	let { children, as = 'div' }: Props = $props();
+	let { children, as = 'div', class: className }: Props = $props();
 </script>
 
-<svelte:element this={as} class="cluster">{@render children()}</svelte:element>
+<svelte:element this={as} class={['cluster', className]}>{@render children()}</svelte:element>
 
 <style>
 	.cluster {

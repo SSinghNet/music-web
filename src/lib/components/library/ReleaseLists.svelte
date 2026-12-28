@@ -13,9 +13,9 @@
 	import {
 		Cluster,
 		Collection,
+		Combobox,
 		Heading,
 		Message,
-		Select,
 		Stack,
 		TextField
 	} from '#lib/components/ui/index.ts';
@@ -104,7 +104,7 @@
 					</Collection>
 				{/if}
 				<ActionForm label="Add to a list" submitLabel="Add" action={add} fields={{ name: 'Name' }}>
-					<Select
+					<Combobox
 						label="List"
 						name="list"
 						options={[

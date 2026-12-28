@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { addRelease, type SpotifyPick } from '#lib/api/spotify.ts';
 	import { ActionError } from '#lib/components/shared/index.ts';
-	import { Button, Message } from '#lib/components/ui/index.ts';
+	import { Button, Waiting } from '#lib/components/ui/index.ts';
 	import { Action } from '#lib/state/action.svelte.ts';
 
 	let { picked, label }: { picked: SpotifyPick; label: string } = $props();
@@ -25,7 +25,7 @@
 		{action}
 	</Button>
 	{#if adding.busy}
-		<Message>Looking it up in MusicBrainz. This can take 30 seconds. Stay on this page.</Message>
+		<Waiting>Looking it up in MusicBrainz. This can take 30 seconds. Stay on this page.</Waiting>
 	{:else if adding.error}
 		<ActionError
 			error={adding.error}

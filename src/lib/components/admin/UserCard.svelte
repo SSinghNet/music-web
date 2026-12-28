@@ -4,7 +4,6 @@
 	import { ActionButton, ActionForm } from '#lib/components/shared/index.ts';
 	import { Badge, Cluster, Stack, TextField } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
-	import AdminForm from './AdminForm.svelte';
 	import { formatMoment } from './moment.ts';
 
 	type Props = { user: User; onchange: (user: User) => void };
@@ -73,7 +72,7 @@
 			This is your account. Change your password in <a href={resolve('/settings')}>Settings</a>.
 		</p>
 	{:else}
-		<AdminForm
+		<ActionForm
 			label="Reset password of {storedUsername}"
 			submitLabel="Reset password"
 			action={resetPassword}
@@ -89,7 +88,7 @@
 				required
 				bind:value={password}
 			/>
-		</AdminForm>
+		</ActionForm>
 		<div>
 			{#if user.disabled}
 				<ActionButton

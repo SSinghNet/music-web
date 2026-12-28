@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Checkbox from './Checkbox.svelte';
 	import Cluster from './Cluster.svelte';
 	import type { Option } from './options.ts';
 
@@ -19,20 +20,17 @@
 	}
 </script>
 
-<fieldset>
-	<legend>{legend}</legend>
+<fieldset class="group">
+	<legend class="group-label">{legend}</legend>
 	<Cluster>
-		{#each options as option (option.value)}
-			<label>
-				<input
-					type="checkbox"
-					{name}
-					value={option.value}
-					checked={values.includes(option.value)}
-					onchange={(event) => toggle(option.value, event.currentTarget.checked)}
-				/>
-				{option.label}
-			</label>
+		{#each options as { value, label, disabled } (value)}
+			<Checkbox
+				{label}
+				{name}
+				{value}
+				{disabled}
+				bind:checked={() => values.includes(value), (checked) => toggle(value, checked)}
+			/>
 		{/each}
 	</Cluster>
 </fieldset>

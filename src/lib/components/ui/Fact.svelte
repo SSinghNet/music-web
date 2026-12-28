@@ -9,11 +9,11 @@
 	let { term, children }: Props = $props();
 </script>
 
-<dt>{term}</dt>
-<dd>{@render children()}</dd>
+<dt class="fact-term">{term}</dt>
+<dd class="fact-value">{@render children()}</dd>
 
 <style>
-	dt {
+	.fact-term {
 		color: var(--color-text-muted);
 	}
 </style>

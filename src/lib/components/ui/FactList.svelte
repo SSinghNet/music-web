@@ -8,4 +8,4 @@
 	let { children }: Props = $props();
 </script>
 
-<dl>{@render children()}</dl>
+<dl class="facts">{@render children()}</dl>

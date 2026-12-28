@@ -31,4 +31,41 @@
 	--collection-item-size: 10rem;
 	--cover-size: 10rem;
 	--artist-image-size: 10rem;
+	--avatar-size: 10rem;
+
+	--checkbox-size: 1.25em;
+	--checkbox-mark: '\2713';
+	--select-mark: '\25be';
+	--disclosure-mark-closed: '\25b8';
+	--disclosure-mark-open: '\25be';
+
+	--popup-background: var(--color-background);
+	--popup-text: var(--color-text);
+	--popup-border: solid;
+	--popup-radius: var(--radius);
+	--popup-shadow: none;
+	--popup-padding: 0.25em;
+	--popup-max-height: 20rem;
+	--option-padding: 0.25em;
+	--option-highlighted-background: Highlight;
+	--option-highlighted-text: HighlightText;
+	--option-selected-font-weight: inherit;
+	--option-disabled-text: GrayText;
+	--separator: thin solid;
+
+	--dialog-background: var(--color-background);
+	--dialog-text: var(--color-text);
+	--dialog-border: solid;
+	--dialog-radius: var(--radius);
+	--dialog-shadow: none;
+	--dialog-padding: 1em;
+	--dialog-max-width: 40rem;
+	--dialog-margin: 1rem;
+	--overlay-background: rgb(0 0 0 / 0.1);
+
+	--spinner-display: none;
+	--spinner-size: 1em;
+	--spinner-border: solid;
+	--spinner-radius: 50%;
+	--spinner-animation: none;
 }

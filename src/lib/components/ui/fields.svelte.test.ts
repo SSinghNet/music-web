@@ -53,16 +53,19 @@ test('Select binds in both directions', async () => {
 	const onchange = vi.fn();
 	const props = $state({ label: 'Type', name: 'type', value: 'ep', options, onchange });
 	render(Select, { props });
-	const select = screen.getByLabelText<HTMLSelectElement>('Type');
-	expect(select.name).toBe('type');
-	expect(select.value).toBe('ep');
+	const select = screen.getByRole('combobox', { name: 'Type' });
+	const form = document.body.querySelector<HTMLInputElement>('input[name=type]');
+	expect(select).toHaveTextContent('EP');
+	expect(form).toHaveValue('ep');
 
-	await userEvent.selectOptions(select, 'Album');
+	select.focus();
+	await userEvent.keyboard('a');
 	expect(props.value).toBe('album');
 	expect(onchange).toHaveBeenCalledOnce();
 
 	flushSync(() => (props.value = 'ep'));
-	expect(select.value).toBe('ep');
+	expect(select).toHaveTextContent('EP');
+	expect(form).toHaveValue('ep');
 });
 
 test('CheckboxGroup binds a new array and reports the change after updating', async () => {
@@ -83,9 +86,10 @@ test('CheckboxGroup binds a new array and reports the change after updating', as
 	};
 	render(CheckboxGroup, { props: bound });
 	expect(screen.getByRole('group', { name: 'Types' })).toBeTruthy();
-	const album = screen.getByLabelText<HTMLInputElement>('Album');
-	const ep = screen.getByLabelText<HTMLInputElement>('EP');
-	expect([album.checked, ep.checked]).toEqual([false, true]);
+	const album = screen.getByRole('checkbox', { name: 'Album' });
+	const ep = screen.getByRole('checkbox', { name: 'EP' });
+	expect(album).not.toBeChecked();
+	expect(ep).toBeChecked();
 
 	await userEvent.click(album);
 	await userEvent.click(ep);
@@ -96,10 +100,22 @@ test('CheckboxGroup binds a new array and reports the change after updating', as
 test('CheckboxGroup follows outside changes after a click', async () => {
 	const props = $state({ legend: 'Types', name: 'type', options, values: [] as string[] });
 	render(CheckboxGroup, { props });
-	const album = screen.getByLabelText<HTMLInputElement>('Album');
+	const album = screen.getByRole('checkbox', { name: 'Album' });
 	await userEvent.click(album);
 	expect(props.values).toEqual(['album']);
 
 	flushSync(() => (props.values = []));
-	expect(album.checked).toBe(false);
+	expect(album).not.toBeChecked();
+});
+
+test('checked boxes are submitted under the same name', async () => {
+	const form = document.body.appendChild(document.createElement('form'));
+	render(
+		CheckboxGroup,
+		{ legend: 'Types', name: 'type', options, values: ['ep'] },
+		{ baseElement: form }
+	);
+	await userEvent.click(screen.getByText('Album'));
+	expect(new FormData(form).getAll('type')).toEqual(['album', 'ep']);
+	form.remove();
 });

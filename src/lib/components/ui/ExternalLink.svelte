@@ -14,13 +14,13 @@
 </script>
 
 {#if isWebUrl}
-	<a {href} rel="noreferrer noopener">{@render children()}</a>
+	<a class="external-link" {href} rel="noreferrer noopener">{@render children()}</a>
 {:else}
 	{@render children()}
 {/if}
 
 <style>
-	a {
+	.external-link {
 		justify-self: start;
 	}
 </style>

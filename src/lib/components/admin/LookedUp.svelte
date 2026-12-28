@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { ApiError } from '#lib/api/errors.ts';
 	import { ActionError } from '#lib/components/shared/index.ts';
-	import { Button, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Button, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import type { Latest } from './latest.svelte.ts';
 
 	type Props = {
@@ -22,7 +22,7 @@
 
 <Stack>
 	{#if latest.loading}
-		<Message>{waiting}</Message>
+		<Waiting>{waiting}</Waiting>
 	{:else if latest.error}
 		{#if busy && isBusy}
 			<Message kind="error">{busy}</Message>

@@ -14,7 +14,7 @@
 	let { label, name, value = $bindable(), type = 'text', id = uid, ...rest }: Props = $props();
 </script>
 
-<Cluster>
-	<label for={id}>{label}</label>
-	<input {...rest} {id} {name} {type} bind:value />
+<Cluster class="field">
+	<label class="field-label" for={id}>{label}</label>
+	<input {...rest} class={['field-control', rest.class]} {id} {name} {type} bind:value />
 </Cluster>

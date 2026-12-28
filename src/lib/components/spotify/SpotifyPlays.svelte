@@ -7,7 +7,8 @@
 		ExternalLink,
 		Heading,
 		Message,
-		Stack
+		Stack,
+		Waiting
 	} from '#lib/components/ui/index.ts';
 	import { formatDuration } from '#lib/format.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
@@ -44,7 +45,7 @@
 			</Button>
 		</div>
 		{#if plays.loading}
-			<Message>Loading…</Message>
+			<Waiting />
 		{:else if plays.error}
 			<Message kind="error">{plays.error.message}</Message>
 		{/if}

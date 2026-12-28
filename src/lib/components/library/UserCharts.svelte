@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { listChartYears } from '#lib/api/library.ts';
 	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
-	import { Cluster, Message, Select, Stack } from '#lib/components/ui/index.ts';
+	import { Message, NavLinks, Select, Stack } from '#lib/components/ui/index.ts';
 	import { withChosen } from '#lib/filters.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import ChartEntries from './ChartEntries.svelte';
@@ -17,13 +17,14 @@
 </script>
 
 <Stack>
-	<nav aria-label="Chart kind">
-		<Cluster>
-			{#each chartKinds as { value, label } (value)}
-				<a href="?kind={value}" aria-current={value === kind ? 'page' : undefined}>{label}</a>
-			{/each}
-		</Cluster>
-	</nav>
+	<NavLinks
+		label="Chart kind"
+		links={chartKinds.map(({ value, label }) => ({
+			href: `?kind=${value}`,
+			name: label,
+			current: value === kind
+		}))}
+	/>
 	<Loaded resource={years}>
 		{#snippet children(offered)}
 			{#if shown}

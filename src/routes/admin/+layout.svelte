@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { AdminOnly } from '#lib/components/admin/index.ts';
-	import { Cluster, Stack } from '#lib/components/ui/index.ts';
+	import { NavLinks, Stack } from '#lib/components/ui/index.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -22,15 +22,14 @@
 
 <AdminOnly>
 	<Stack>
-		<nav aria-label="Admin">
-			<Cluster>
-				{#each sections as { path, query, name } (path)}
-					<a href="{path}{query}" aria-current={page.url.pathname === path ? 'page' : undefined}>
-						{name}
-					</a>
-				{/each}
-			</Cluster>
-		</nav>
+		<NavLinks
+			label="Admin"
+			links={sections.map(({ path, query, name }) => ({
+				href: path + query,
+				name,
+				current: page.url.pathname === path
+			}))}
+		/>
 		{@render children()}
 	</Stack>
 </AdminOnly>

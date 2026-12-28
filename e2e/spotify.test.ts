@@ -216,11 +216,13 @@ test.describe('signed in', () => {
 		const calls = await mock(page, { 'DELETE /v1/me/spotify': () => ({ json: {} }) });
 		await page.goto('/spotify');
 		await expect(page.getByRole('list', { name: 'Recent plays' })).toBeVisible();
-		page.once('dialog', (dialog) => dialog.dismiss());
+		const question = page.getByRole('alertdialog', { name: 'Unlink Spotify?' });
 		await page.getByRole('button', { name: 'Unlink Spotify' }).click();
+		await question.getByRole('button', { name: 'Cancel' }).click();
+		await expect(question).toBeHidden();
 		expect(calls('DELETE /v1/me/spotify')).toHaveLength(0);
-		page.once('dialog', (dialog) => dialog.accept());
 		await page.getByRole('button', { name: 'Unlink Spotify' }).click();
+		await question.getByRole('button', { name: 'Unlink Spotify' }).click();
 		await expect(page.getByRole('button', { name: 'Link Spotify', exact: true })).toBeVisible();
 		await expect(page.getByRole('list', { name: 'Recent plays' })).toBeHidden();
 	});

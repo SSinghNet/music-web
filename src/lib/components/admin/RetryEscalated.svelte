@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { retryEscalated } from '#lib/api/admin-pending.ts';
+	import { ActionForm } from '#lib/components/shared/index.ts';
 	import { CheckboxGroup, Message, Stack } from '#lib/components/ui/index.ts';
 	import { formatNumber } from '#lib/format.ts';
-	import AdminForm from './AdminForm.svelte';
 
 	type Props = { sources: string[]; onretried: () => Promise<void> };
 
@@ -19,7 +19,7 @@
 </script>
 
 <Stack>
-	<AdminForm
+	<ActionForm
 		label="Retry escalated releases"
 		submitLabel={chosen.length > 0 ? 'Retry all from the chosen sources' : 'Retry all'}
 		action={retry}
@@ -34,7 +34,7 @@
 			options={sources.map((value) => ({ value, label: value }))}
 			bind:values={chosen}
 		/>
-	</AdminForm>
+	</ActionForm>
 	{#if retried !== undefined}
 		<Message>Releases to be tried again: {formatNumber(retried)}</Message>
 	{/if}

@@ -9,7 +9,7 @@
 	let { kind = 'status', children }: Props = $props();
 </script>
 
-<div role={kind === 'error' ? 'alert' : 'status'} class={{ error: kind === 'error' }}>
+<div role={kind === 'error' ? 'alert' : 'status'} class={['message', kind]}>
 	{@render children()}
 </div>
 
