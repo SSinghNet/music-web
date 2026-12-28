@@ -521,7 +521,9 @@ test('visitors only read a list', async ({ page }) => {
 });
 
 test('a profile shows reviews, lists and charts', async ({ page }) => {
-	await open(page, '/users/ann');
+	const api = new Api();
+	api.reviews = [review(ann, 91, 'Good')];
+	await open(page, '/users/ann', { api });
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ann');
 	const card = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
 	await expect(card.getByRole('definition').first()).toHaveText('91');
