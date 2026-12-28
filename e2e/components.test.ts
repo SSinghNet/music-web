@@ -196,7 +196,7 @@ test('the account menu at the top works', async ({ page }) => {
 	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();
 	await page.getByRole('menuitem', { name: 'Listened' }).click();
 	await expect(page).toHaveURL(/\/listened$/);
-	await expect(page.getByText('Nothing found.')).toBeVisible();
+	await expect(page.getByText('Nothing here yet.')).toBeVisible();
 
 	await open(page);
 	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();

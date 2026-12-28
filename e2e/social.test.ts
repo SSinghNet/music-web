@@ -283,7 +283,10 @@ test('statistics cover all time or one year', async ({ page }) => {
 	const period = page.getByLabel('Period', { exact: true });
 	await expect(period).toHaveText('All time');
 	await period.press('Enter');
-	await page.getByRole('option', { name: '2024' }).press('Enter');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await expect(page.getByRole('option', { name: '2024' })).toHaveAttribute('data-highlighted', '');
+	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL('/users/bob/statistics?year=2024');
 	await expect(page.getByRole('heading', { name: 'Year in review: 2024' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'December 2024 2 72.5' })).toBeVisible();
