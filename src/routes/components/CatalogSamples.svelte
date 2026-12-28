@@ -8,9 +8,11 @@
 		LinkList,
 		NewMusicCard,
 		NewMusicGroups,
+		NewMusicMentions,
 		ReleaseCard,
 		ReleaseCover,
 		ReleaseFilterForm,
+		ReleaseHeader,
 		Scores,
 		SourcedText,
 		TagItem,
@@ -85,6 +87,10 @@
 	<State label="Empty"><NewMusicGroups groups={[]} /></State>
 </Sample>
 
+<Sample {folder} name="NewMusicMentions">
+	<NewMusicMentions mentions={data.newMusicMentions} />
+</Sample>
+
 <Sample {folder} name="ReleaseCard">
 	<States of={data.releases}>
 		{#snippet show(release)}<ReleaseCard {release} />{/snippet}
@@ -126,6 +132,38 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="ReleaseHeader">
+	<State label="Full">
+		<ReleaseHeader
+			release={{
+				...data.fullRelease,
+				edition_note: 'Deluxe edition',
+				duration: '4210s',
+				stats: {
+					review_count: 12,
+					average_score: 84.5,
+					listen_count: '239264',
+					listener_count: '4646',
+					musicbrainz_rating: 4.2,
+					musicbrainz_votes: 8
+				}
+			}}
+		/>
+	</State>
+	<State label="Missing image, nothing known">
+		<ReleaseHeader release={{ ...data.bareRelease, cover_url: '' }} />
+	</State>
+	<State label="Long text">
+		<ReleaseHeader
+			release={{
+				...data.fullRelease,
+				title: `${data.longText} ${data.longWord}`,
+				disambiguation: data.longText
+			}}
+		/>
+	</State>
+</Sample>
+
 <Sample {folder} name="Scores">
 	<State label="Yours and the average"><Scores yours={91} average={72.5} /></State>
 	<State label="Someone else's"><Scores yours={40} theirs={100} average={70} /></State>
@@ -156,5 +194,8 @@
 <Sample {folder} name="TrackList">
 	<State label="With a name"><TrackList medium={data.medium} named /></State>
 	<State label="Vinyl numbers, no name"><TrackList medium={data.vinyl} named={false} /></State>
+	<State label="By the artist of the release">
+		<TrackList medium={data.medium} named={false} releaseCredits={data.oneArtist} />
+	</State>
 	<State label="No tracks"><TrackList medium={data.emptyMedium} named /></State>
 </Sample>

@@ -21,7 +21,16 @@ const release = {
 		title: long,
 		tracks: [{ position: 1, number: 'A1', title: long, artist_credits: [credit] }]
 	})),
-	other_editions: []
+	other_editions: [],
+	new_music: [
+		{
+			id: 'mention-1',
+			source: long,
+			link: 'https://example.com',
+			publish_date: '2026-12-01T00:00:00Z',
+			special_label: long
+		}
+	]
 };
 const review = {
 	id: 'review-1',
@@ -45,6 +54,7 @@ const everything = {
 	artists: [artist],
 	tags: [tag],
 	lists: [list],
+	review,
 	reviews: [review],
 	items: [{ id: 'item-1', release, position: 1, source: long, link: 'https://example.com' }],
 	entries: [{ release, rank: 1, score: 90 }],
@@ -64,6 +74,7 @@ for (const path of [
 	'/new-music',
 	'/releases',
 	'/releases/release-1',
+	'/reviews/review-1',
 	'/artists/artist-1',
 	'/tags',
 	'/tags/tag-1',

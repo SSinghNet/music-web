@@ -2,28 +2,23 @@
 	import AdminReleaseLink from '#lib/components/admin/AdminReleaseLink.svelte';
 	import RemoveReview from '#lib/components/admin/RemoveReview.svelte';
 	import {
-		ArtistCredits,
 		LinkList,
+		NewMusicMentions,
 		ReleaseCard,
+		ReleaseHeader,
 		SourcedText,
-		TagLink,
 		TrackList
 	} from '#lib/components/catalog/index.ts';
-	import { MyRelease, ReviewCard } from '#lib/components/library/index.ts';
-	import { Loaded, PagedCollection, PageTitle, SignedIn } from '#lib/components/shared/index.ts';
+	import { MyRelease, ReviewEntry } from '#lib/components/library/index.ts';
+	import { Loaded, PagedCollection, SignedIn } from '#lib/components/shared/index.ts';
 	import {
 		Button,
-		Cluster,
 		Collection,
-		Fact,
-		FactList,
-		Heading,
-		Image,
+		Columns,
 		Message,
+		Section,
 		Stack
 	} from '#lib/components/ui/index.ts';
-	import { typeLabel } from '#lib/filters.ts';
-	import { formatDate, formatDuration, formatNumber } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -44,92 +39,62 @@
 
 <Loaded resource={data.release} title="Release">
 	{#snippet children(release)}
-		{const released = $derived(formatDate(release.release_date))}
-		{const firstReleased = $derived(formatDate(release.first_release_date))}
-		{const stats = $derived(release.stats)}
 		<Stack as="article">
-			<PageTitle title={release.title} />
-			<AdminReleaseLink releaseId={release.id} />
-			<p><ArtistCredits credits={release.artist_credits} /></p>
-			<Image src={release.cover_url} alt="Cover of {release.title}" size="cover" />
-			<FactList>
-				<Fact term="Type">{[typeLabel(release.type), ...release.secondary_types].join(', ')}</Fact>
-				{#if released}<Fact term="Released">{released}</Fact>{/if}
-				{#if firstReleased && firstReleased !== released}
-					<Fact term="First released">{firstReleased}</Fact>
-				{/if}
-				{#if release.edition_note}<Fact term="Edition">{release.edition_note}</Fact>{/if}
-				{#if release.disambiguation}<Fact term="Note">{release.disambiguation}</Fact>{/if}
-				{#if release.duration}<Fact term="Length">{formatDuration(release.duration)}</Fact>{/if}
-				{#if stats?.average_score !== undefined}
-					<Fact term="Average score">
-						{formatNumber(stats.average_score)} from {formatNumber(stats.review_count)}
-						{stats.review_count === 1 ? 'review' : 'reviews'}
-					</Fact>
-				{/if}
-				{#if stats?.musicbrainz_rating !== undefined}
-					<Fact term="MusicBrainz rating">
-						{formatNumber(stats.musicbrainz_rating)} of 5 from {formatNumber(
-							stats.musicbrainz_votes
-						)} votes
-					</Fact>
-				{/if}
-				{#if stats && Number(stats.listen_count) > 0}
-					<Fact term="ListenBrainz listens">
-						{formatNumber(stats.listen_count)} by {formatNumber(stats.listener_count)} listeners
-					</Fact>
-				{/if}
-			</FactList>
+			<ReleaseHeader {release}><AdminReleaseLink releaseId={release.id} /></ReleaseHeader>
 			{#if data.release.error}
 				<Message kind="error">{data.release.error.message}</Message>
 				<div><Button onclick={data.release.load}>Try again</Button></div>
 			{/if}
-			{#if release.tags.length > 0}
-				<section>
-					<Heading level={2}>Tags</Heading>
-					<Cluster>
-						{#each release.tags as tag (tag.id)}<TagLink {tag} />{/each}
-					</Cluster>
-				</section>
-			{/if}
-			{#if release.description?.text}
-				<section>
-					<Heading level={2}>About</Heading>
-					<SourcedText content={release.description} />
-				</section>
-			{/if}
-			{#if release.media.length > 0}
-				<section>
-					<Heading level={2}>Tracks</Heading>
+			<Columns>
+				<Stack>
+					{#if release.new_music.length > 0}
+						<Section title="New music" panel>
+							<NewMusicMentions mentions={release.new_music} />
+						</Section>
+					{/if}
+					<Section title="Reviews" panel>
+						<PagedCollection pager={data.reviews} label="Reviews" counted={false} rows>
+							{#snippet item(review)}
+								<ReviewEntry {review}>
+									<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
+								</ReviewEntry>
+							{/snippet}
+							{#snippet empty()}<p>No reviews yet.</p>{/snippet}
+						</PagedCollection>
+					</Section>
+					<Section title="Your activity" panel>
+						<SignedIn>
+							{#snippet children()}
+								{#key `${release.id} ${removals}`}
+									<MyRelease releaseId={release.id} onreviewchange={showReviewChange} />
+								{/key}
+							{/snippet}
+						</SignedIn>
+					</Section>
+				</Stack>
+				{#if release.media.length > 0 || release.description?.text}
 					<Stack>
-						{#each release.media as medium (medium.position)}
-							<TrackList {medium} named={release.media.length > 1} />
-						{/each}
+						{#if release.media.length > 0}
+							<Section title="Tracks" panel>
+								<Stack>
+									{#each release.media as medium (medium.position)}
+										<TrackList
+											{medium}
+											named={release.media.length > 1}
+											releaseCredits={release.artist_credits}
+										/>
+									{/each}
+								</Stack>
+							</Section>
+						{/if}
+						{#if release.description?.text}
+							<Section title="About" panel><SourcedText content={release.description} /></Section>
+						{/if}
 					</Stack>
-				</section>
-			{/if}
-			<section>
-				<Heading level={2}>Your activity</Heading>
-				<SignedIn>
-					{#snippet children()}
-						{#key `${release.id} ${removals}`}
-							<MyRelease releaseId={release.id} onreviewchange={showReviewChange} />
-						{/key}
-					{/snippet}
-				</SignedIn>
-			</section>
-			<section>
-				<Heading level={2}>Reviews</Heading>
-				<PagedCollection pager={data.reviews} label="Reviews">
-					{#snippet item(review)}
-						<ReviewCard {review} />
-						<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
-					{/snippet}
-				</PagedCollection>
-			</section>
+				{/if}
+			</Columns>
 			{#if release.other_editions.length > 0}
-				<section>
-					<Heading level={2}>Other editions</Heading>
+				<Section title="Other editions">
 					<Collection
 						items={release.other_editions}
 						key={(edition) => edition.id}
@@ -137,13 +102,10 @@
 					>
 						{#snippet item(edition)}<ReleaseCard release={edition} />{/snippet}
 					</Collection>
-				</section>
+				</Section>
 			{/if}
 			{#if release.links.length > 0}
-				<section>
-					<Heading level={2}>Links</Heading>
-					<LinkList links={release.links} />
-				</section>
+				<Section title="Links" panel><LinkList links={release.links} /></Section>
 			{/if}
 		</Stack>
 	{/snippet}

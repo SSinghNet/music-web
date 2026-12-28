@@ -35,6 +35,7 @@ const release = {
 	links: [],
 	media: [],
 	other_editions: [],
+	new_music: [],
 	musicbrainz: { release_group_id: group, edition_id: '', recording_id: '' }
 };
 
@@ -1151,7 +1152,8 @@ test('the admin removes a review from the release page', async ({ page }) => {
 	await remove.first().click();
 	await answerQuestion(page, 'Remove review');
 	await expect(remove).toHaveCount(1);
-	await expect(page.getByText('By Ann')).toBeHidden();
+	const reviewers = page.getByRole('list', { name: 'Reviews' });
+	await expect(reviewers.getByRole('link', { name: 'Ann', exact: true })).toBeHidden();
 	await expect(remove).toBeFocused();
 	expect(removals().map(({ call }) => call)).toEqual(['DELETE /v1/admin/reviews/review-1']);
 });
@@ -1171,7 +1173,7 @@ test('only the admin sees the controls on the release page', async ({ page }) =>
 		},
 		false
 	);
-	await expect(page.getByText('By Ann')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Read review by Ann' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Root' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Remove review' })).toBeHidden();
 	await expect(page.getByRole('link', { name: 'Edit this release' })).toBeHidden();

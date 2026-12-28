@@ -7,6 +7,7 @@
 		CheckboxGroup,
 		Cluster,
 		Collection,
+		Columns,
 		Combobox,
 		ConfirmDialog,
 		Dialog,
@@ -22,6 +23,7 @@
 		MenuSeparator,
 		Message,
 		NavLinks,
+		Section,
 		Select,
 		Stack,
 		TextArea,
@@ -125,6 +127,18 @@
 			{#snippet item(word)}{word}{/snippet}
 		</Collection>
 	</State>
+	<State label="Rows">
+		<Collection items={manyOptions.slice(0, 3)} key={({ value }) => value} label="Rows" rows>
+			{#snippet item({ label })}{label}{/snippet}
+		</Collection>
+	</State>
+</Sample>
+
+<Sample {folder} name="Columns">
+	<Columns>
+		<p>One</p>
+		<p>Two</p>
+	</Columns>
 </Sample>
 
 <Sample {folder} name="Combobox">
@@ -279,6 +293,11 @@
 	<State label="Disabled">
 		<Select label="Choice" name="disabled_select" {options} value="two" disabled />
 	</State>
+</Sample>
+
+<Sample {folder} name="Section">
+	<State label="Normal"><Section title="Sample section"><p>Text</p></Section></State>
+	<State label="In a panel"><Section title="Sample panel" panel><p>Text</p></Section></State>
 </Sample>
 
 <Sample {folder} name="Stack">

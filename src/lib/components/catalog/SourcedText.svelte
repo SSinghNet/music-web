@@ -8,7 +8,19 @@
 </script>
 
 {#each paragraphs as paragraph, index (index)}<p>{paragraph}</p>{/each}
-<p>
+<p class="source">
 	{#if content.source_url}<ExternalLink href={content.source_url}>Source</ExternalLink>{/if}
 	{content.license}
 </p>
+
+<style>
+	p {
+		margin-block: 0 var(--space-small);
+		line-height: var(--reading-line-height);
+	}
+
+	.source {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

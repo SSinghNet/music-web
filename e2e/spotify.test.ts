@@ -36,7 +36,8 @@ const release = {
 	tags: [],
 	links: [],
 	media: [],
-	other_editions: []
+	other_editions: [],
+	new_music: []
 };
 const linked = { available: true, linked: true, linked_at: '2026-12-01T00:00:00Z' };
 const unlinked = { available: true, linked: false };

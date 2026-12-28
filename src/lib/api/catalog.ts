@@ -5,6 +5,7 @@ export type ReleaseSummary = Schemas['ReleaseSummary'];
 export type ReleaseType = Schemas['ReleaseType'];
 export type ReleaseSort = Schemas['ReleaseSort'];
 export type NewMusicItem = Schemas['NewMusicItem'];
+export type NewMusicMention = Schemas['NewMusicMention'];
 export type Artist = Schemas['Artist'];
 export type ArtistSummary = Schemas['ArtistSummary'];
 export type ArtistCredit = Schemas['ArtistCredit'];

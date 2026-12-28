@@ -8,10 +8,11 @@
 		label: string;
 		item: Snippet<[T]>;
 		counted?: boolean;
+		rows?: boolean;
 		empty?: Snippet;
 	};
 
-	let { pager, label, item, counted = true, empty }: Props = $props();
+	let { pager, label, item, counted = true, rows = false, empty }: Props = $props();
 
 	let list = $state<HTMLElement>();
 	let asking = $state(false);
@@ -42,7 +43,14 @@
 		{/if}
 	</Message>
 	{#if found > 0}
-		<Collection bind:element={list} items={pager.items} key={(entry) => entry.id} {item} {label} />
+		<Collection
+			bind:element={list}
+			items={pager.items}
+			key={(entry) => entry.id}
+			{item}
+			{label}
+			{rows}
+		/>
 	{:else if pager.started && empty}
 		{@render empty()}
 	{/if}

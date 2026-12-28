@@ -36,6 +36,10 @@ export async function listReleaseReviews(
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
 }
 
+export async function getReview(id: string): Promise<Review> {
+	return present((await read(client.GET('/v1/reviews/{id}', { params: { path: { id } } }))).review);
+}
+
 export async function listReleaseStates(releaseIds: string[]): Promise<ReleaseState[]> {
 	const found = await read(
 		client.GET('/v1/me/release-states', { params: { query: { release_ids: releaseIds } } })

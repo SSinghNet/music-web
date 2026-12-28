@@ -10,6 +10,7 @@
 		ReleaseActivity,
 		ReleaseDetails,
 		ReviewCard,
+		ReviewEntry,
 		ReviewText,
 		UserCharts,
 		UserLink,
@@ -21,6 +22,7 @@
 	import ReleaseLists from '#lib/components/library/ReleaseLists.svelte';
 	import ReviewDates from '#lib/components/library/ReviewDates.svelte';
 	import ReviewEditor from '#lib/components/library/ReviewEditor.svelte';
+	import { Collection } from '#lib/components/ui/index.ts';
 	import { nothing, pagerOf, succeed } from './fakes.ts';
 	import { emptyId, failingId, markedId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
@@ -147,6 +149,12 @@
 	<State label="By someone else">
 		<ReleaseDetails release={data.release} review={{ ...data.review, user: data.longUser }} />
 	</State>
+</Sample>
+
+<Sample {folder} name="ReviewEntry">
+	<Collection items={Object.values(data.reviews)} key={({ id }) => id} label="Review entries" rows>
+		{#snippet item(review)}<ReviewEntry {review} />{/snippet}
+	</Collection>
 </Sample>
 
 <Sample {folder} name="ReviewText">

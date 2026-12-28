@@ -14,6 +14,10 @@
 </div>
 
 <style>
+	.message:empty {
+		display: contents;
+	}
+
 	.error {
 		color: var(--color-error);
 	}

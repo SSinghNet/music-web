@@ -116,6 +116,7 @@ class Api {
 						links: [],
 						media: [],
 						other_editions: [],
+						new_music: [],
 						stats: {
 							review_count: this.reviews.length,
 							average_score:
@@ -129,6 +130,8 @@ class Api {
 				};
 			case 'GET /v1/releases/release-1/reviews':
 				return this.#page('reviews', this.reviews, query);
+			case 'GET /v1/reviews/review-user-2':
+				return { review: this.reviews.find(({ id }) => id === 'review-user-2') ?? {} };
 			case 'GET /v1/me/release-states':
 				return {
 					states: query.getAll('release_ids').map((id) => {
@@ -267,13 +270,20 @@ const position = (page: Page, n: number) =>
 test('visitors read reviews without anything personal being asked for', async ({ page }) => {
 	const api = await open(page, '/releases/release-1', { signedIn: false });
 	const reviews = page.getByRole('list', { name: 'Reviews' });
-	await expect(reviews.getByText('Loud')).toBeVisible();
-	await expect(reviews.locator('[onerror]')).toHaveCount(0);
-	await expect(reviews.getByRole('link', { name: 'Bob' })).toHaveAttribute('href', '/users/bob');
+	await expect(reviews.getByText('60', { exact: false })).toBeVisible();
+	await expect(reviews.getByText('Loud')).toHaveCount(0);
+	await expect(reviews.getByRole('link', { name: 'Bob', exact: true })).toHaveAttribute(
+		'href',
+		'/users/bob'
+	);
 	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toHaveAttribute(
 		'href',
 		'/sign-in?next=%2Freleases%2Frelease-1'
 	);
+	await reviews.getByRole('link', { name: 'Read review by Bob' }).click();
+	await expect(page).toHaveURL('/reviews/review-user-2');
+	await expect(page.getByText('Loud')).toBeVisible();
+	await expect(page.locator('[onerror]')).toHaveCount(0);
 	expect(api.calls.filter((call) => /\/v1\/(me|auth)/.test(call))).toEqual([]);
 });
 
@@ -326,7 +336,7 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 	await form.getByLabel('Review, in Markdown (optional)').fill('Better now');
 	await form.getByRole('button', { name: 'Save review' }).click();
 	await expect(page.getByText('70 from 2 reviews')).toBeVisible();
-	await expect(reviews.first().getByText('Better now')).toBeVisible();
+	await expect(reviews.first().getByRole('link', { name: 'Read review by Ann' })).toBeVisible();
 
 	await page.getByRole('button', { name: 'Delete review' }).press('Enter');
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete review' }).press('Enter');

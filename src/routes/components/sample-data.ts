@@ -14,6 +14,7 @@ import type {
 	ArtistSummary,
 	Medium,
 	NewMusicItem,
+	NewMusicMention,
 	Release,
 	ReleaseSummary,
 	Tag
@@ -216,6 +217,23 @@ export const imageCredit = {
 	source_url: 'https://example.com/photo'
 };
 
+export const newMusicMentions: NewMusicMention[] = [
+	{
+		id: 'sample-mention-1',
+		source: 'Pitchfork',
+		link: 'https://example.com/review',
+		publish_date: day,
+		special_label: 'Best New Album'
+	},
+	{
+		id: 'sample-mention-2',
+		source: 'Sample Magazine',
+		link: 'https://example.com/other-review',
+		publish_date: undefined,
+		special_label: ''
+	}
+];
+
 export const fullRelease: Release = {
 	...release,
 	secondary_types: ['Live', 'Compilation'],
@@ -231,7 +249,7 @@ export const fullRelease: Release = {
 	links: links.slice(0, 2),
 	description,
 	media: [medium],
-	new_music: [],
+	new_music: newMusicMentions,
 	other_editions: [],
 	musicbrainz: {
 		release_group_id: '11111111-1111-4111-8111-111111111111',
@@ -250,6 +268,7 @@ export const bareRelease: Release = {
 	tags: [],
 	links: [],
 	description: undefined,
+	new_music: [],
 	media: []
 };
 
