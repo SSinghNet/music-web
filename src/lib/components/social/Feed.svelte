@@ -14,9 +14,19 @@
 	{#snippet item(activity)}<ActivityCard {activity} />{/snippet}
 	{#snippet empty()}
 		<Message>
-			There is nothing here yet. This page shows reviews and lists by the people you follow. To find
-			people, read the reviews of <a href={resolve('/releases')}>a release</a> and follow someone from
-			their profile.
+			<p class="empty">
+				There is nothing here yet. This page shows reviews and lists by the people you follow. To
+				find people, read the reviews of <a href={resolve('/releases')}>a release</a> and follow someone
+				from their profile.
+			</p>
 		</Message>
 	{/snippet}
 </PagedCollection>
+
+<style>
+	.empty {
+		max-inline-size: var(--reading-width);
+		margin: 0;
+		line-height: var(--reading-line-height);
+	}
+</style>

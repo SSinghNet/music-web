@@ -12,7 +12,7 @@ const list = (cover_urls: string[]) => ({
 
 it('shows the covers, even the same one twice, without naming them', () => {
 	const { container } = render(ListCard, { list: list(['/a.jpg', '/b.jpg', '/a.jpg']) });
-	const images = [...container.querySelectorAll('img')];
+	const images = [...container.querySelectorAll<HTMLImageElement>('.list-covers img')];
 	expect(images.map((image) => image.getAttribute('src'))).toEqual(['/a.jpg', '/b.jpg', '/a.jpg']);
 	expect(images.map((image) => image.alt)).toEqual(['', '', '']);
 	expect(screen.queryByText('No image')).toBeNull();

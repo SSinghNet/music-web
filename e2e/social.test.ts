@@ -246,6 +246,7 @@ test('the feed shows reviews and lists, and loads more', async ({ page }) => {
 	await expect(page.getByText(/^Showing/)).toHaveCount(0);
 	await page.getByRole('button', { name: 'Load more' }).click();
 	await expect(feed.getByRole('link', { name: 'Winter' })).toBeVisible();
+	await expect(feed.getByText('made this list')).toBeVisible();
 	await expect(feed.getByText('December 1, 2026')).toHaveCount(2);
 	await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
 });
@@ -279,12 +280,16 @@ test('statistics cover all time or one year', async ({ page }) => {
 	await expect(page.getByRole('list', { name: 'Highest scores' })).toContainText('Release 1');
 	await expect(page.getByRole('list', { name: 'Lowest scores' })).toContainText('Release 2');
 
-	await page.getByRole('link', { name: '2024' }).click();
+	const period = page.getByLabel('Period', { exact: true });
+	await expect(period).toHaveText('All time');
+	await period.press('Enter');
+	await page.getByRole('option', { name: '2024' }).press('Enter');
 	await expect(page).toHaveURL('/users/bob/statistics?year=2024');
 	await expect(page.getByRole('heading', { name: 'Year in review: 2024' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'December 2024 2 72.5' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'January 2024 0 None' })).toBeVisible();
-	await expect(page.getByRole('link', { name: '2024' })).toHaveAttribute('aria-current', 'page');
+	await expect(period).toHaveText('2024');
+	await expect(period).toBeFocused();
 	await page.goBack();
 	await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible();
 	expect(api.calls.filter((call) => call.includes('statistics'))).toEqual([
