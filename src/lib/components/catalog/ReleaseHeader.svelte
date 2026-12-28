@@ -22,7 +22,6 @@
 	const released = $derived(formatDate(release.release_date));
 	const firstReleased = $derived(formatDate(release.first_release_date));
 	const editions = $derived([release.edition_note, release.disambiguation].filter(Boolean));
-	const listened = $derived(Number(stats?.listen_count ?? 0) > 0);
 
 	$effect(() => {
 		const [user, id] = [me, release.id];
@@ -74,17 +73,9 @@
 		</div>
 	</div>
 	{#if release.tags.length > 0}
-		<ul class="strip tags" aria-label="Tags">
+		<ul class="tags" aria-label="Tags">
 			{#each release.tags as tag (tag.id)}<li><TagLink {tag} /></li>{/each}
 		</ul>
-	{/if}
-	{#if stats && listened}
-		<dl class="strip stats">
-			<dt>ListenBrainz</dt>
-			<dd>
-				{formatNumber(stats.listen_count)} listens by {formatNumber(stats.listener_count)} listeners
-			</dd>
-		</dl>
 	{/if}
 </header>
 
@@ -196,23 +187,15 @@
 		line-height: 1.1;
 	}
 
-	.strip {
+	.tags {
 		display: flex;
 		flex-wrap: wrap;
 		gap: calc(var(--space-small) / 2) var(--space-medium);
 		margin: 0;
-		padding: var(--release-strip-padding) var(--release-header-padding);
-		font-size: var(--release-strip-font-size);
+		padding: var(--release-tags-padding) var(--release-header-padding);
+		font-size: var(--release-tags-font-size);
 		list-style: none;
-	}
-
-	.tags {
 		background: var(--tag-strip-background);
 		color: var(--card-text-muted);
-	}
-
-	.stats {
-		column-gap: 0.375em;
-		background: var(--score-strip-background);
 	}
 </style>

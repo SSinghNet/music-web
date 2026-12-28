@@ -142,10 +142,9 @@
 				stats: {
 					review_count: 12,
 					average_score: 84.5,
-					listen_count: '239264',
-					listener_count: '4646',
-					musicbrainz_rating: 4.2,
-					musicbrainz_votes: 8
+					listen_count: '0',
+					listener_count: '0',
+					musicbrainz_votes: 0
 				}
 			}}
 		/>

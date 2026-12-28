@@ -83,8 +83,8 @@
 	--release-title-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
 	--release-artist-size: 1.125rem;
 	--release-score-size: 2rem;
-	--release-strip-padding: 0.5rem;
-	--release-strip-font-size: 0.8125rem;
+	--release-tags-padding: 0.5rem;
+	--release-tags-font-size: 0.8125rem;
 	--review-score-size: 1.5rem;
 	--review-about-min-width: 9rem;
 	--section-title-size: 1.25rem;
