@@ -5,12 +5,17 @@
 	import ReleaseCard from './ReleaseCard.svelte';
 
 	let { item }: { item: NewMusicItem } = $props();
+
+	const colorName = $derived(item.source.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
 </script>
 
 {#if item.release}
 	<ReleaseCard release={item.release} ribbon={item.special_label}>
 		{#snippet top()}
-			<div class="found">
+			<div
+				class="found"
+				style:background="var(--source-{colorName}-background, var(--source-other-background))"
+			>
 				<span class="source">
 					<ExternalLink href={item.link}>{item.source}</ExternalLink>
 				</span>

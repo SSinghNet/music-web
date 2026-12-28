@@ -37,6 +37,12 @@
 	--card-shadow-raised: 0 6px 20px light-dark(rgb(24 26 28 / 0.3), rgb(0 0 0 / 0.8));
 	--card-lift: -3px;
 	--card-transition: 150ms ease-out;
+	--source-bandcamp-background: light-dark(#c3dcdf, #1f4247);
+	--source-npr-background: light-dark(#c9d5ec, #27395c);
+	--source-pitchfork-background: light-dark(#e6cddb, #4a2b3f);
+	--source-stereogum-background: light-dark(#e8dcbc, #4a3c1f);
+	--source-the-needle-drop-background: light-dark(#cfe0c8, #2d4429);
+	--source-other-background: light-dark(#cfd2cd, #393c3f);
 	--found-padding: 0.25rem;
 	--found-font-size: 0.75rem;
 	--card-text-muted: light-dark(#45494d, #c4c8c3);

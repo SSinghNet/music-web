@@ -127,7 +127,20 @@ export const newMusic: Record<string, NewMusicItem> = {
 		link: 'https://example.com/review',
 		publish_date: day,
 		special_label: ''
-	}
+	},
+	...Object.fromEntries(
+		['Bandcamp', 'NPR', 'Pitchfork', 'Stereogum', 'The Needle Drop'].map((source) => [
+			`From ${source}`,
+			{
+				id: `sample-new-${source}`,
+				release,
+				source,
+				link: 'https://example.com/review',
+				publish_date: day,
+				special_label: ''
+			}
+		])
+	)
 };
 
 export const artist: ArtistSummary = {
