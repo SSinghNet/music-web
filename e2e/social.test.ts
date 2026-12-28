@@ -237,7 +237,8 @@ test('the feed shows reviews and lists, and loads more', async ({ page }) => {
 	const feed = page.getByRole('list', { name: 'Feed' });
 	await expect(feed.getByRole('link', { name: 'Release 1' })).toBeVisible();
 	await expect(feed.getByText('Score: 60')).toBeVisible();
-	await expect(feed.getByText('Words about 1')).toBeVisible();
+	await expect(feed.getByText('reviewed this').first()).toBeVisible();
+	await expect(feed.getByText('Words about 1')).toHaveCount(0);
 	await expect(page.getByText(/^Showing/)).toHaveCount(0);
 	await page.getByRole('button', { name: 'Load more' }).click();
 	await expect(feed.getByRole('link', { name: 'Winter' })).toBeVisible();

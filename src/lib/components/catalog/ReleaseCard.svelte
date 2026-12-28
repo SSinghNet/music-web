@@ -6,9 +6,15 @@
 	import ArtistCredits from './ArtistCredits.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 
-	type Props = { release: ReleaseSummary; ribbon?: string; top?: Snippet; children?: Snippet };
+	type Props = {
+		release: ReleaseSummary;
+		ribbon?: string;
+		average?: boolean;
+		top?: Snippet;
+		children?: Snippet;
+	};
 
-	let { release, ribbon, top, children }: Props = $props();
+	let { release, ribbon, average = true, top, children }: Props = $props();
 </script>
 
 <article class="release-card">
@@ -23,7 +29,7 @@
 		{/if}
 	</div>
 	{#if children}<div class="more">{@render children()}</div>{/if}
-	{#if release.average_score !== undefined}
+	{#if average && release.average_score !== undefined}
 		<div class="score">
 			Average score: <strong>{formatNumber(release.average_score)}</strong>
 		</div>

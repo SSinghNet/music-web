@@ -521,7 +521,10 @@ test('visitors only read a list', async ({ page }) => {
 test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await open(page, '/users/ann');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ann');
-	await expect(page.getByText('Score in this review: 91')).toBeVisible();
+	const card = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
+	await expect(card.getByText('Has a review')).toBeVisible();
+	await expect(card.getByText('Score: 91')).toBeVisible();
+	await expect(card.getByText('Good')).toHaveCount(0);
 
 	const sections = page.getByRole('navigation', { name: 'Profile' });
 	await expect(sections.getByRole('link')).toHaveText([

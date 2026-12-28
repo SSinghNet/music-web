@@ -8,6 +8,7 @@
 		MyRelease,
 		PlainText,
 		ReviewCard,
+		ReviewSummary,
 		ReviewText,
 		UserCharts,
 		UserLink,
@@ -131,6 +132,13 @@
 	<State label="With a review">
 		<ReviewEditor releaseId="sample-release" review={edited} onchange={succeed} />
 	</State>
+</Sample>
+
+<Sample {folder} name="ReviewSummary">
+	<States of={data.reviews}>
+		{#snippet show(review)}<ReviewSummary {review} />{/snippet}
+	</States>
+	<State label="With the reviewer"><ReviewSummary review={data.review} named /></State>
 </Sample>
 
 <Sample {folder} name="ReviewText">

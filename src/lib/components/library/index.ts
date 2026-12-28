@@ -5,6 +5,7 @@ export { default as ListItems } from './ListItems.svelte';
 export { default as MyRelease } from './MyRelease.svelte';
 export { default as PlainText } from './PlainText.svelte';
 export { default as ReviewCard } from './ReviewCard.svelte';
+export { default as ReviewSummary } from './ReviewSummary.svelte';
 export { default as ReviewText } from './ReviewText.svelte';
 export { default as UserCharts } from './UserCharts.svelte';
 export { default as UserLink } from './UserLink.svelte';
