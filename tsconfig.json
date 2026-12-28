@@ -4,5 +4,6 @@
 		"strict": true,
 		"types": ["$app/types", "node"]
 	},
+	"contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
 	"include": ["src", "e2e", "*.config.ts", "vitest.setup.ts"]
 }
