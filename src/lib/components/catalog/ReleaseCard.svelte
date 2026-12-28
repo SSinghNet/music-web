@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
+	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate, formatNumber } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
@@ -15,6 +16,8 @@
 	};
 
 	let { release, ribbon, average = true, top, children }: Props = $props();
+
+	const type = $derived(typeLabel(release.type));
 </script>
 
 <article class="release-card">
@@ -26,7 +29,10 @@
 	<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
 	<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
 	<div class="details">
-		{#if release.release_date}<div>{formatDate(release.release_date)}</div>{/if}
+		<div class="facts">
+			<span>{formatDate(release.release_date, 'short')}</span>
+			{#if type}<span class="type">{type}</span>{/if}
+		</div>
 		{#if release.edition_note || release.disambiguation}
 			<div>{release.edition_note || release.disambiguation}</div>
 		{/if}
@@ -136,6 +142,20 @@
 	.title:hover,
 	.artists :global(a:hover) {
 		text-decoration: underline;
+	}
+
+	.facts {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-small);
+	}
+
+	.type {
+		border: var(--type-border);
+		border-radius: var(--card-radius);
+		padding: 0 0.5em;
+		font-size: var(--type-font-size);
 	}
 
 	.details {

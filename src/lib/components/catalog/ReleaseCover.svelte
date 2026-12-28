@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { ReleaseType } from '#lib/api/catalog.ts';
 	import { Image } from '#lib/components/ui/index.ts';
-	import { typeLabel } from '#lib/filters.ts';
 
 	type Props = { src: string; type: ReleaseType; ribbon?: string };
 
@@ -14,7 +13,6 @@
 	};
 
 	const shape = $derived(shapes[type]);
-	const label = $derived(typeLabel(type));
 </script>
 
 <div class={['release-cover', shape]}>
@@ -25,7 +23,6 @@
 	{/if}
 	<div class="sleeve"><Image {src} alt="" size="cover" /></div>
 	{#if ribbon}<strong class="ribbon">{ribbon}</strong>{/if}
-	{#if label}<span class="type">{label}</span>{/if}
 </div>
 
 <style>
@@ -113,15 +110,5 @@
 		line-height: 1.25;
 		text-align: center;
 		white-space: nowrap;
-	}
-
-	.type {
-		position: absolute;
-		inset: auto 0 0 auto;
-		border-start-start-radius: var(--card-radius);
-		padding: calc(var(--space-small) / 2) var(--card-padding);
-		background: var(--card-background);
-		color: var(--color-text);
-		font-size: var(--font-size-small);
 	}
 </style>

@@ -46,6 +46,8 @@
 	--found-padding-block: 0.25rem;
 	--found-padding-inline: 0.5rem;
 	--found-font-size: 0.75rem;
+	--type-border: 1px solid light-dark(rgb(24 26 28 / 0.35), rgb(229 230 228 / 0.35));
+	--type-font-size: 0.75rem;
 	--card-text-muted: light-dark(#45494d, #c4c8c3);
 	--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.5) brightness(0.6);
 	--card-tint-strength: 0.5;

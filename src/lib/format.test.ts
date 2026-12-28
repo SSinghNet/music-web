@@ -11,6 +11,10 @@ describe('formatDate', () => {
 	])('shows only the known parts of %o', (date, text) => {
 		expect(formatDate(date)).toBe(text);
 	});
+
+	it('shortens the month', () => {
+		expect(formatDate({ year: 2026, month: 12, day: 21 }, 'short')).toBe('Dec 21, 2026');
+	});
 });
 
 it('shows a timestamp as a UTC day', () => {
