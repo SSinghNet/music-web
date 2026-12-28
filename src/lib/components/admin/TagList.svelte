@@ -22,7 +22,37 @@
 
 <PagedCollection pager={tags} label="Tags">
 	{#snippet item(tag)}
-		<a href={resolve('/admin/tags/[id]', { id: tag.id })}>{tag.name}</a>
-		({formatNumber(tag.release_count)})
+		<div class="tag">
+			<a href={resolve('/admin/tags/[id]', { id: tag.id })}>{tag.name}</a>
+			<span class="count">{formatNumber(tag.release_count)}</span>
+		</div>
 	{/snippet}
 </PagedCollection>
+
+<style>
+	.tag {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-small);
+		border-block-end: var(--row-border);
+		padding-block-end: var(--row-padding);
+	}
+
+	a {
+		min-inline-size: 0;
+		color: var(--color-text);
+		overflow-wrap: anywhere;
+		text-decoration: none;
+	}
+
+	a:hover {
+		text-decoration: underline;
+	}
+
+	.count {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		NarrowPage,
 		PasswordForm,
 		PictureForm,
 		ProfileForm,
@@ -26,6 +27,10 @@
 		<MenuSeparator />
 		<MenuItem onselect={() => {}}>Sign out</MenuItem>
 	</Menu>
+</Sample>
+
+<Sample {folder} name="NarrowPage">
+	<NarrowPage><p>{data.longText}</p></NarrowPage>
 </Sample>
 
 <Sample {folder} name="PasswordForm">

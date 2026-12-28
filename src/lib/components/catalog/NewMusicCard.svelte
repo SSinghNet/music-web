@@ -3,20 +3,16 @@
 	import { ExternalLink } from '#lib/components/ui/index.ts';
 	import { formatDay, formatShortDay } from '#lib/format.ts';
 	import ReleaseCard from './ReleaseCard.svelte';
+	import { sourceColor } from './source-color.ts';
 
 	let { item }: { item: NewMusicItem } = $props();
-
-	const colorName = $derived(item.source.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
 </script>
 
 {#if item.release}
 	<ReleaseCard release={item.release} ribbon={item.special_label}>
 		{#snippet top()}
 			<div class="found">
-				<span
-					class="source"
-					style:background="var(--source-{colorName}-background, var(--source-other-background))"
-				>
+				<span class="source" style:background={sourceColor(item.source)}>
 					<ExternalLink href={item.link}>{item.source}</ExternalLink>
 				</span>
 				{#if item.publish_date}

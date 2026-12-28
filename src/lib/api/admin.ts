@@ -87,10 +87,10 @@ export async function mergeTag(id: string, intoId: string): Promise<Tag> {
 	return present(merged.tag);
 }
 
-export async function listUsers(q: string, token: string, size?: number): Promise<Page<User>> {
+export async function listUsers(q: string, token: string): Promise<Page<User>> {
 	const found = await read(
 		client.GET('/v1/admin/users', {
-			params: { query: { q: q || undefined, page_token: token, page_size: size } }
+			params: { query: { q: q || undefined, page_token: token } }
 		})
 	);
 	return { items: found.users.map(userRow), next: found.next_page_token, total: found.total_size };

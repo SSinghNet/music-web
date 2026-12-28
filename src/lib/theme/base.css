@@ -1,8 +1,12 @@
 @import './tokens.css';
 @import './components.css';
 
+html {
+	scroll-padding-block-start: var(--space-medium);
+}
+
 body {
-	max-inline-size: var(--content-max-width);
+	margin: 0;
 	background-color: var(--color-background);
 	color: var(--color-text);
 	font-family: var(--font-family-body);
@@ -25,19 +29,11 @@ a:active {
 	color: var(--color-link-active);
 }
 
-button,
-input,
-select,
-textarea {
-	border: var(--control-border, revert);
-	border-radius: var(--control-radius, revert);
-	background-color: var(--control-background, revert);
-	color: var(--control-text, revert);
-	font-family: var(--control-font-family, revert);
-}
-
 fieldset {
-	border: var(--group-border, revert);
+	min-inline-size: 0;
+	margin: 0;
+	border: 0;
+	padding: 0;
 }
 
 :focus-visible {

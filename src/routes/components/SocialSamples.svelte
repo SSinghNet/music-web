@@ -5,6 +5,7 @@
 		Feed,
 		FollowButton,
 		ProfileFollows,
+		ProfileHeader,
 		RankedReviews,
 		StatisticsTable,
 		UserCard,
@@ -50,11 +51,16 @@
 </Sample>
 
 <Sample {folder} name="ProfileFollows">
+	<State label="Normal"><ProfileFollows profile={data.profile} /></State>
+	<State label="No followers"><ProfileFollows profile={data.bareProfile} /></State>
+</Sample>
+
+<Sample {folder} name="ProfileHeader">
 	<State label="Sign in to see the button too">
-		<ProfileFollows profile={data.profile} onchange={succeed} />
+		<ProfileHeader profile={data.profile} onchange={succeed} />
 	</State>
-	<State label="No followers">
-		<ProfileFollows profile={data.bareProfile} onchange={succeed} />
+	<State label="No picture and no text">
+		<ProfileHeader profile={data.bareProfile} onchange={succeed} />
 	</State>
 </Sample>
 
@@ -98,21 +104,21 @@
 
 <Sample {folder} name="UserStatistics">
 	<State label="All time">
-		<UserStatistics userId="sample-user" username="sample" year={undefined} />
+		<UserStatistics userId="sample-user" year={undefined} />
 	</State>
 	<State label="One year">
-		<UserStatistics userId="sample-user" username="sample" year={2025} />
+		<UserStatistics userId="sample-user" year={2025} />
 	</State>
 	<State label="A year without reviews">
-		<UserStatistics userId="sample-user" username="sample" year={1999} />
+		<UserStatistics userId="sample-user" year={1999} />
 	</State>
 	<State label="Empty">
-		<UserStatistics userId={emptyId} username="sample" year={undefined} />
+		<UserStatistics userId={emptyId} year={undefined} />
 	</State>
 	<State label="Loading">
-		<UserStatistics userId={waitingId} username="sample" year={undefined} />
+		<UserStatistics userId={waitingId} year={undefined} />
 	</State>
 	<State label="Error">
-		<UserStatistics userId={failingId} username="sample" year={undefined} />
+		<UserStatistics userId={failingId} year={undefined} />
 	</State>
 </Sample>

@@ -35,6 +35,7 @@ const release = {
 	links: [],
 	media: [],
 	other_editions: [],
+	new_music: [],
 	musicbrainz: { release_group_id: group, edition_id: '', recording_id: '' }
 };
 
@@ -174,9 +175,11 @@ test('pending filters stay in the address and go to the API', async ({ page }) =
 	await form.getByLabel('Search titles and artists').fill('winter');
 	await form.getByLabel('Unmatched release').check();
 	await form.getByLabel('Escalated').check();
+	await expect(page).toHaveURL(/status=escalated/);
+	await expect(form.getByLabel('Escalated')).toBeFocused();
 	await form.getByLabel('nme').check();
 	await form.getByLabel('Created from').fill('2026-12-01');
-	await form.getByRole('button', { name: 'Apply' }).click();
+	await form.getByLabel('Created from').press('Enter');
 	await expect(page).toHaveURL(
 		'/admin/pending?q=winter&kind=unmatched&status=escalated&source=nme&from=2026-12-01&to='
 	);
@@ -189,6 +192,13 @@ test('pending filters stay in the address and go to the API', async ({ page }) =
 	expect(sent.getAll('sources')).toEqual(['nme']);
 	expect(sent.get('created_from.year')).toBe('2026');
 	expect(sent.has('created_to.year')).toBe(false);
+	await form.getByLabel('Created to').fill('not a date');
+	await form.getByRole('link', { name: 'Clear filters' }).click();
+	await expect(page).toHaveURL('/admin/pending');
+	await expect(form.getByLabel('Created to')).toHaveValue('');
+	await expect(form.getByLabel('Created from')).toHaveValue('');
+	await expect(form.getByLabel('Search titles and artists')).toHaveValue('');
+	await expect(form.getByLabel('Escalated')).not.toBeChecked();
 });
 
 test('items are dismissed after a question, and retried by source', async ({ page }) => {
@@ -766,7 +776,6 @@ test('tags are sorted by name or by most releases', async ({ page }) => {
 	await expect(page.getByRole('link', { name: 'rock' })).toBeVisible();
 	await page.getByLabel('Sort by').click();
 	await page.getByRole('option', { name: 'Most releases' }).click();
-	await page.getByRole('button', { name: 'Sort' }).click();
 	await expect(page).toHaveURL('/admin/tags?sort=releases');
 	await expect(page.getByLabel('Sort by')).toHaveText('Most releases');
 	const sorts = () =>
@@ -1074,7 +1083,7 @@ test('one account is edited, reset, unblocked, disabled and enabled', async ({ p
 	await page.getByRole('button', { name: 'Lift the block of ann' }).click();
 	await expect(blocked).toBeHidden();
 	await expect(group).toBeFocused();
-	const removal = page.getByRole('button', { name: 'Remove the picture of ann' });
+	const removal = page.getByRole('button', { name: 'Remove picture of ann' });
 	await removal.click();
 	await answerQuestion(page, 'Remove picture');
 	await expect(removal).toBeHidden();
@@ -1151,7 +1160,8 @@ test('the admin removes a review from the release page', async ({ page }) => {
 	await remove.first().click();
 	await answerQuestion(page, 'Remove review');
 	await expect(remove).toHaveCount(1);
-	await expect(page.getByText('By Ann')).toBeHidden();
+	const reviewers = page.getByRole('list', { name: 'Reviews' });
+	await expect(reviewers.getByRole('link', { name: 'Ann', exact: true })).toBeHidden();
 	await expect(remove).toBeFocused();
 	expect(removals().map(({ call }) => call)).toEqual(['DELETE /v1/admin/reviews/review-1']);
 });
@@ -1171,7 +1181,7 @@ test('only the admin sees the controls on the release page', async ({ page }) =>
 		},
 		false
 	);
-	await expect(page.getByText('By Ann')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Read review by Ann' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Root' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Remove review' })).toBeHidden();
 	await expect(page.getByRole('link', { name: 'Edit this release' })).toBeHidden();

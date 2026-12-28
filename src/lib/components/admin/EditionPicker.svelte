@@ -6,6 +6,7 @@
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import { busyMessage, lookupWaiting } from './reference.ts';
+	import Table from './Table.svelte';
 
 	type Props = { releaseGroupId: string; onchoose: (id: string) => void };
 
@@ -33,7 +34,7 @@
 >
 	{#snippet children(found)}
 		{#if found.length > 0}
-			<table>
+			<Table wide>
 				<caption>Editions</caption>
 				<thead>
 					<tr>
@@ -68,7 +69,7 @@
 						</tr>
 					{/each}
 				</tbody>
-			</table>
+			</Table>
 		{:else}
 			<p>No editions found.</p>
 		{/if}

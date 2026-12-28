@@ -8,6 +8,9 @@
 	import CandidateCard from '#lib/components/admin/CandidateCard.svelte';
 	import DateFields from '#lib/components/admin/DateFields.svelte';
 	import EditionPicker from '#lib/components/admin/EditionPicker.svelte';
+	import EditorHeader from '#lib/components/admin/EditorHeader.svelte';
+	import FormRow from '#lib/components/admin/FormRow.svelte';
+	import Table from '#lib/components/admin/Table.svelte';
 	import {
 		AddReleaseForm,
 		AdminArtistLink,
@@ -18,10 +21,13 @@
 		MetadataResults,
 		pendingChoices,
 		PendingEditor,
+		PendingItems,
 		PendingQueue,
 		ReleaseEditor,
 		RemoveReview,
 		ScrapeJobs,
+		SearchForm,
+		Sections,
 		TagEditor,
 		TagList,
 		UserEditor,
@@ -49,8 +55,16 @@
 	import ScrapeJobCard from '#lib/components/admin/ScrapeJobCard.svelte';
 	import UserCard from '#lib/components/admin/UserCard.svelte';
 	import { ActionButton } from '#lib/components/shared/index.ts';
-	import { Button, Message } from '#lib/components/ui/index.ts';
-	import { fail, latestOf, nothing, succeed, wait } from './fakes.ts';
+	import X from '@lucide/svelte/icons/x';
+	import {
+		Avatar,
+		Button,
+		IconButton,
+		Message,
+		Section,
+		TextField
+	} from '#lib/components/ui/index.ts';
+	import { fail, latestOf, nothing, pagerOf, succeed, wait } from './fakes.ts';
 	import { pressed } from './pressed.ts';
 	import { emptyId, failingId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
@@ -68,6 +82,9 @@
 	);
 	const { sources } = data;
 
+	const parents = [{ name: 'Admin', href: resolve('/admin') }];
+
+	let query = $state('');
 	let filled = $state({ ...reference });
 	let empty = $state(emptyReference());
 	let date = $state({ year: 2026, month: 12, day: null });
@@ -149,6 +166,36 @@
 	<DateFields legend="Release date" name="sample_date" bind:date />
 </Sample>
 
+<Sample {folder} name="EditorHeader">
+	<State label="With a picture and actions">
+		<EditorHeader kind="Edit user" title="Sample User" note="sample" {parents}>
+			{#snippet image()}<Avatar src={data.squareImage} alt="" name="Sample User" />{/snippet}
+			{#snippet actions()}<Button>Retry now</Button><Button>Dismiss</Button>{/snippet}
+			<a href={resolve('/releases')}>See the public page</a>
+		</EditorHeader>
+	</State>
+	<State label="Long text">
+		<EditorHeader kind="Edit tag" title={data.longText} {parents} />
+	</State>
+</Sample>
+
+<Sample {folder} name="FormRow">
+	<State label="With a legend">
+		<FormRow legend="Link 1">
+			<TextField label="Type" name="sample_type" value="stream" />
+			<TextField label="Address" name="sample_address" value="https://example.com" />
+			{#snippet actions()}<IconButton icon={X} label="Remove link 1" kind="quiet" />{/snippet}
+		</FormRow>
+	</State>
+	<State label="Labels only for screen readers">
+		<FormRow>
+			<TextField label="Title of track 1" name="sample_track" value="Sample Track" />
+			<TextField label="Length of track 1" name="sample_length" value="3:05" />
+			{#snippet actions()}<IconButton icon={X} label="Remove track 1" kind="quiet" />{/snippet}
+		</FormRow>
+	</State>
+</Sample>
+
 <Sample {folder} name="EditionPicker">
 	<State label="Normal"><EditionPicker releaseGroupId="sample-group" onchoose={nothing} /></State>
 	<State label="Empty"><EditionPicker releaseGroupId={emptyId} onchoose={nothing} /></State>
@@ -221,6 +268,10 @@
 	<State label="With choices">
 		<PendingFilterForm choices={someChoices} {sources} />
 	</State>
+</Sample>
+
+<Sample {folder} name="PendingItems">
+	<PendingItems items={pagerOf(Object.values(data.pendingItems))} />
 </Sample>
 
 <Sample {folder} name="PendingQueue">
@@ -317,6 +368,27 @@
 
 <Sample {folder} name="ScrapeJobs">
 	<ScrapeJobs />
+</Sample>
+
+<Sample {folder} name="SearchForm">
+	<SearchForm label="Find samples" submitLabel="Find" name="sample_search" bind:value={query} />
+</Sample>
+
+<Sample {folder} name="Sections">
+	<Sections>
+		<Section title="First section"><p>Some text.</p></Section>
+		<Section title="Second section"><p>Some text.</p></Section>
+	</Sections>
+</Sample>
+
+<Sample {folder} name="Table">
+	<Table>
+		<thead><tr><th scope="col">Site</th><th scope="col">Releases found</th></tr></thead>
+		<tbody>
+			<tr><th scope="row">Sample Magazine</th><td>12</td></tr>
+			<tr><th scope="row">Other Magazine</th><td>1,234</td></tr>
+		</tbody>
+	</Table>
 </Sample>
 
 <Sample {folder} name="TagEditor">

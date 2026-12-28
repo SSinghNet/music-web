@@ -1,12 +1,15 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import {
 		Avatar,
 		Badge,
+		Breadcrumbs,
 		Button,
 		Checkbox,
 		CheckboxGroup,
 		Cluster,
 		Collection,
+		Columns,
 		Combobox,
 		ConfirmDialog,
 		Dialog,
@@ -14,14 +17,20 @@
 		ExternalLink,
 		Fact,
 		FactList,
+		Figures,
 		FileField,
 		Heading,
+		IconButton,
 		Image,
 		Menu,
 		MenuItem,
 		MenuSeparator,
 		Message,
 		NavLinks,
+		Pagination,
+		RangeSlider,
+		ReadingPage,
+		Section,
 		Select,
 		Stack,
 		TextArea,
@@ -29,12 +38,15 @@
 		Waiting
 	} from '#lib/components/ui/index.ts';
 	import { resolve } from '$app/paths';
+	import { sourceOptions } from '#lib/components/catalog/index.ts';
 	import * as data from './sample-data.ts';
+	import { nothing } from './fakes.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
 	import States from './States.svelte';
 
 	const folder = 'ui';
+	let place = $state(14);
 	const options = [
 		{ value: 'one', label: 'One' },
 		{ value: 'two', label: 'Two' },
@@ -64,6 +76,9 @@
 	let dialog = $state(false);
 	let longDialog = $state(false);
 	let area = $state('Sample text\nwith two lines.');
+
+	let rangeFrom = $state(1980);
+	let rangeTo = $state(2010);
 </script>
 
 <Sample {folder} name="Avatar">
@@ -83,9 +98,35 @@
 	<State label="Long text"><Badge>{data.longText}</Badge></State>
 </Sample>
 
+<Sample {folder} name="Breadcrumbs">
+	<State label="Normal">
+		<Breadcrumbs
+			trail={[
+				{ name: 'Releases', href: resolve('/releases') },
+				{ name: 'Sample Album', href: resolve('/releases/[id]', { id: 'sample-release' }) },
+				{ name: 'Review by Sample User' }
+			]}
+		/>
+	</State>
+	<State label="Long text">
+		<Breadcrumbs
+			trail={[
+				{ name: data.longText, href: resolve('/releases') },
+				{ name: data.longText, href: resolve('/releases/[id]', { id: 'sample-release' }) },
+				{ name: data.longText }
+			]}
+		/>
+	</State>
+</Sample>
+
 <Sample {folder} name="Button">
 	<State label="Normal"><Button>Press</Button></State>
+	<State label="Primary"><Button kind="primary">Save</Button></State>
+	<State label="Quiet"><Button kind="quiet">Remove</Button></State>
+	<State label="Busy"><Button busy>Press</Button></State>
+	<State label="Primary, busy"><Button kind="primary" busy>Save</Button></State>
 	<State label="Disabled"><Button disabled>Press</Button></State>
+	<State label="Primary, disabled"><Button kind="primary" disabled>Save</Button></State>
 	<State label="Long text"><Button>{data.longText}</Button></State>
 </Sample>
 
@@ -102,6 +143,21 @@
 <Sample {folder} name="CheckboxGroup">
 	<State label="Normal">
 		<CheckboxGroup legend="Choices" name="checkboxes" {options} bind:values={checked} />
+	</State>
+	<State label="Rows">
+		<CheckboxGroup legend="Rows" name="rows" {options} rows bind:values={checked} />
+	</State>
+	<State label="Colored rows">
+		<CheckboxGroup
+			legend="Colored rows"
+			name="colored_rows"
+			options={sourceOptions(
+				['Bandcamp', 'NPR', 'Pitchfork', 'Stereogum', 'The Needle Drop', 'Other'],
+				[]
+			)}
+			rows
+			values={['NPR']}
+		/>
 	</State>
 	<State label="Many items">
 		<CheckboxGroup legend="Many choices" name="many" options={manyOptions} values={['3']} />
@@ -125,6 +181,18 @@
 			{#snippet item(word)}{word}{/snippet}
 		</Collection>
 	</State>
+	<State label="Rows">
+		<Collection items={manyOptions.slice(0, 3)} key={({ value }) => value} label="Rows" rows>
+			{#snippet item({ label })}{label}{/snippet}
+		</Collection>
+	</State>
+</Sample>
+
+<Sample {folder} name="Columns">
+	<Columns>
+		{#snippet side()}<p>Side</p>{/snippet}
+		<p>Main</p>
+	</Columns>
 </Sample>
 
 <Sample {folder} name="Combobox">
@@ -199,6 +267,15 @@
 	</FactList>
 </Sample>
 
+<Sample {folder} name="Figures">
+	<Figures
+		figures={[
+			{ name: 'Escalated', value: 12, href: resolve('/admin/pending') },
+			{ name: 'Sample Magazine', value: 12345 }
+		]}
+	/>
+</Sample>
+
 <Sample {folder} name="FileField">
 	<State label="Normal"><FileField label="File" name="file" /></State>
 	<State label="Disabled"><FileField label="File" name="disabled_file" disabled /></State>
@@ -209,6 +286,17 @@
 		<Heading {level}>Heading of level {level}</Heading>
 	{/each}
 	<Heading level={2}>{data.longText}</Heading>
+</Sample>
+
+<Sample {folder} name="IconButton">
+	<State label="Normal"><IconButton icon={Check} label="Check" /></State>
+	<State label="Quiet"><IconButton icon={Check} label="Quiet check" kind="quiet" /></State>
+	<State label="Pressed"><IconButton icon={Check} label="Pressed check" pressed /></State>
+	<State label="Busy"><IconButton icon={Check} label="Busy check" busy /></State>
+	<State label="Disabled"><IconButton icon={Check} label="Disabled check" disabled /></State>
+	<State label="Link">
+		<IconButton icon={Check} label="Check link" href={resolve('/components')} />
+	</State>
 </Sample>
 
 <Sample {folder} name="Image">
@@ -269,6 +357,15 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="Pagination">
+	<State label="In the middle">
+		<Pagination label="Middle" page={place} pages={31} onshow={(page) => (place = page)} />
+	</State>
+	<State label="First"><Pagination label="First" page={1} pages={3} onshow={nothing} /></State>
+	<State label="Last"><Pagination label="Last" page={3} pages={3} onshow={nothing} /></State>
+	<State label="Without a count"><Pagination label="Uncounted" page={2} onshow={nothing} /></State>
+</Sample>
+
 <Sample {folder} name="Select">
 	<State label="Normal">
 		<Select label="Choice" name="select" {options} bind:value={chosen} />
@@ -278,6 +375,28 @@
 	</State>
 	<State label="Disabled">
 		<Select label="Choice" name="disabled_select" {options} value="two" disabled />
+	</State>
+</Sample>
+
+<Sample {folder} name="RangeSlider">
+	<RangeSlider
+		label="Years"
+		fromLabel="From year"
+		toLabel="To year"
+		min={1964}
+		max={2026}
+		bind:from={rangeFrom}
+		bind:to={rangeTo}
+	/>
+</Sample>
+
+<Sample {folder} name="ReadingPage">
+	<ReadingPage><p>{data.longText}</p></ReadingPage>
+</Sample>
+
+<Sample {folder} name="Section">
+	<State label="Normal">
+		<Section title="Sample section"><p>Text <a href="/">Link</a></p></Section>
 	</State>
 </Sample>
 
@@ -306,6 +425,9 @@
 	</State>
 	<State label="Required and empty (not valid)">
 		<TextField label="Text" name="required" value="" required aria-invalid="true" />
+	</State>
+	<State label="Label beside it">
+		<TextField label="Text" name="inline" inline value="Sample" />
 	</State>
 	<State label="Read only"><TextField label="Text" name="fixed" value="Sample" readonly /></State>
 	<State label="Disabled"><TextField label="Text" name="disabled" value="Sample" disabled /></State>

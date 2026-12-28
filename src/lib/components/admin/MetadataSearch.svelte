@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { MetadataCandidate } from '#lib/api/admin.ts';
-	import { Button, Cluster, Stack, TextField } from '#lib/components/ui/index.ts';
+	import { Stack } from '#lib/components/ui/index.ts';
 	import MetadataResults from './MetadataResults.svelte';
+	import SearchForm from './SearchForm.svelte';
 
 	type Props = { suggestion?: string; actions: Snippet<[MetadataCandidate]> };
 
@@ -14,26 +15,17 @@
 </script>
 
 <Stack>
-	<form
-		aria-label="Search MusicBrainz"
+	<SearchForm
+		label="Search MusicBrainz"
+		name="metadata"
+		required
+		bind:value={query}
 		onsubmit={(event) => {
 			event.preventDefault();
 			searched = query.trim();
 			searches++;
 		}}
-	>
-		<Cluster>
-			<TextField
-				label="Search MusicBrainz"
-				name="metadata"
-				type="search"
-				maxlength={200}
-				required
-				bind:value={query}
-			/>
-			<Button type="submit">Search MusicBrainz</Button>
-		</Cluster>
-	</form>
+	/>
 	{#key searches}
 		{#if searched}<MetadataResults query={searched} {actions} />{/if}
 	{/key}

@@ -5,7 +5,9 @@
 	import { Button, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import { session, type Profile } from '#lib/state/session.svelte.ts';
 
-	let { children }: { children: Snippet<[Profile]> } = $props();
+	type Props = { purpose?: string; children: Snippet<[Profile]> };
+
+	let { purpose = 'see this', children }: Props = $props();
 
 	const next = $derived(encodeURIComponent(page.url.pathname + page.url.search));
 </script>
@@ -20,5 +22,5 @@
 		<div><Button onclick={session.start}>Try again</Button></div>
 	</Stack>
 {:else}
-	<p><a href="{resolve('/sign-in')}?next={next}">Sign in</a> to see this.</p>
+	<p><a href="{resolve('/sign-in')}?next={next}">Sign in</a> to {purpose}.</p>
 {/if}

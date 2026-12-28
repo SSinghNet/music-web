@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Button, ConfirmDialog, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Button, Cluster, ConfirmDialog, Message, Stack } from '#lib/components/ui/index.ts';
 	import { Action } from '#lib/state/action.svelte.ts';
 	import ActionError from './ActionError.svelte';
 
@@ -12,11 +12,21 @@
 		waiting?: string;
 		doneMessage?: string;
 		fields?: Record<string, string>;
+		actions?: Snippet;
 		children: Snippet;
 	};
 
-	let { label, submitLabel, action, question, waiting, doneMessage, fields, children }: Props =
-		$props();
+	let {
+		label,
+		submitLabel,
+		action,
+		question,
+		waiting,
+		doneMessage,
+		fields,
+		actions,
+		children
+	}: Props = $props();
 
 	const submission = new Action(() => action());
 
@@ -34,7 +44,10 @@
 >
 	<Stack>
 		{@render children()}
-		<div><Button type="submit" busy={submission.busy}>{submitLabel}</Button></div>
+		<Cluster>
+			<Button type="submit" kind="primary" busy={submission.busy}>{submitLabel}</Button>
+			{@render actions?.()}
+		</Cluster>
 		<Message>
 			{#if submission.busy && waiting}
 				<span class="spinner" aria-hidden="true"></span>{waiting}

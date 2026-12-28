@@ -3,6 +3,7 @@ export { default as ExportData } from './ExportData.svelte';
 export { default as Feed } from './Feed.svelte';
 export { default as FollowButton } from './FollowButton.svelte';
 export { default as ProfileFollows } from './ProfileFollows.svelte';
+export { default as ProfileHeader } from './ProfileHeader.svelte';
 export { default as RankedReviews } from './RankedReviews.svelte';
 export { default as StatisticsTable } from './StatisticsTable.svelte';
 export { default as UserCard } from './UserCard.svelte';

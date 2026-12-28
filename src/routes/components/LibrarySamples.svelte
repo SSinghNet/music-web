@@ -1,16 +1,21 @@
 <script lang="ts">
 	import type { ListItem } from '#lib/api/library.ts';
 	import {
+		EditReview,
 		ListCard,
+		ListCovers,
 		ListEditor,
+		ListHeader,
 		ListItems,
 		Listened,
 		MyRelease,
 		PlainText,
 		ReleaseActivity,
 		ReleaseDetails,
-		ReviewCard,
+		ReviewEntry,
+		ReviewHeader,
 		ReviewText,
+		ToListen,
 		UserCharts,
 		UserLink,
 		UserLists,
@@ -18,11 +23,14 @@
 	} from '#lib/components/library/index.ts';
 	import ChartEntries from '#lib/components/library/ChartEntries.svelte';
 	import ListItemControls from '#lib/components/library/ListItemControls.svelte';
+	import Place from '#lib/components/library/Place.svelte';
 	import ReleaseLists from '#lib/components/library/ReleaseLists.svelte';
 	import ReviewDates from '#lib/components/library/ReviewDates.svelte';
+	import MarkdownEditor from '#lib/components/library/MarkdownEditor.svelte';
 	import ReviewEditor from '#lib/components/library/ReviewEditor.svelte';
+	import { Collection } from '#lib/components/ui/index.ts';
 	import { nothing, pagerOf, succeed } from './fakes.ts';
-	import { emptyId, failingId, markedId, waitingId } from './sample-answers.ts';
+	import { emptyId, failingId, markedId, savedId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
@@ -45,6 +53,15 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="EditReview">
+	<State label="No review yet">
+		<EditReview releaseId="sample-new" onchange={succeed} />
+	</State>
+	<State label="With a review">
+		<EditReview releaseId="sample-release" review={edited} onchange={succeed} />
+	</State>
+</Sample>
+
 <Sample {folder} name="ListCard">
 	<States of={data.lists}>
 		{#snippet show(list)}<ListCard {list} />{/snippet}
@@ -52,12 +69,32 @@
 	<State label="On its owner's page"><ListCard list={data.list} owned /></State>
 </Sample>
 
+<Sample {folder} name="ListCovers">
+	<Collection items={[0, 1, 2, 3, 4]} key={String} label="Covers by number">
+		{#snippet item(count)}<ListCovers covers={data.list.cover_urls.slice(0, count)} />{/snippet}
+	</Collection>
+</Sample>
+
 <Sample {folder} name="ListEditor">
-	<ListEditor list={data.list} onupdate={nothing} ondelete={succeed} />
+	<State label="New"><ListEditor onsave={nothing} /></State>
+	<State label="Existing">
+		<ListEditor list={data.list} onsave={nothing} ondelete={succeed} />
+	</State>
 </Sample>
 
 <Sample {folder} name="Listened">
 	<Listened />
+</Sample>
+
+<Sample {folder} name="ListHeader">
+	<States of={data.lists}>
+		{#snippet show(list)}<ListHeader {list} />{/snippet}
+	</States>
+	<State label="On your own list">
+		<ListHeader list={data.list}>
+			<ListEditor list={data.list} onsave={nothing} ondelete={succeed} />
+		</ListHeader>
+	</State>
 </Sample>
 
 <Sample {folder} name="ListItemControls">
@@ -99,12 +136,24 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="MarkdownEditor">
+	<MarkdownEditor label="Text" name="markdown" value={data.markdown} />
+</Sample>
+
 <Sample {folder} name="MyRelease">
 	<State label="Reviewed"><MyRelease releaseId="sample-release" onreviewchange={succeed} /></State>
 	<State label="Reviewed and marked">
 		<MyRelease releaseId={markedId} onreviewchange={succeed} />
 	</State>
+	<State label="On the list to listen to">
+		<MyRelease releaseId={savedId} onreviewchange={succeed} />
+	</State>
 	<State label="Nothing yet"><MyRelease releaseId="sample-new" onreviewchange={succeed} /></State>
+</Sample>
+
+<Sample {folder} name="Place">
+	<State label="Rank"><Place term="Rank" value={1} /></State>
+	<State label="Large position"><Place term="Position" value={1200} /></State>
 </Sample>
 
 <Sample {folder} name="PlainText">
@@ -113,12 +162,6 @@
 
 <Sample {folder} name="ReleaseLists">
 	<ReleaseLists releaseId="sample-release" />
-</Sample>
-
-<Sample {folder} name="ReviewCard">
-	<States of={data.reviews}>
-		{#snippet show(review)}<ReviewCard {review} />{/snippet}
-	</States>
 </Sample>
 
 <Sample {folder} name="ReviewDates">
@@ -149,8 +192,27 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="ReviewEntry">
+	<Collection items={Object.values(data.reviews)} key={({ id }) => id} label="Review entries" rows>
+		{#snippet item(review)}<ReviewEntry {review} />{/snippet}
+	</Collection>
+	<States of={data.reviews}>
+		{#snippet show(review)}<ReviewEntry {review} full />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="ReviewHeader">
+	<States of={data.releases}>
+		{#snippet show(release)}<ReviewHeader {release} />{/snippet}
+	</States>
+</Sample>
+
 <Sample {folder} name="ReviewText">
 	<ReviewText markdown={data.markdown} />
+</Sample>
+
+<Sample {folder} name="ToListen">
+	<ToListen />
 </Sample>
 
 <Sample {folder} name="UserCharts">

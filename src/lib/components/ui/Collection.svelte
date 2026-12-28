@@ -6,13 +6,14 @@
 		key: (item: T) => string;
 		item: Snippet<[T]>;
 		label?: string;
+		rows?: boolean;
 		element?: HTMLElement;
 	};
 
-	let { items, key, item, label, element = $bindable() }: Props = $props();
+	let { items, key, item, label, rows = false, element = $bindable() }: Props = $props();
 </script>
 
-<ul bind:this={element} class="collection" role="list" aria-label={label}>
+<ul bind:this={element} class={['collection', { rows }]} role="list" aria-label={label}>
 	{#each items as entry (key(entry))}
 		<li>{@render item(entry)}</li>
 	{/each}
@@ -25,6 +26,28 @@
 		gap: var(--space-medium);
 		padding: 0;
 		list-style: none;
+	}
+
+	.collection.rows {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+		margin: 0;
+	}
+
+	.rows > li {
+		padding-block: var(--entry-padding);
+	}
+
+	.rows > li:first-child {
+		padding-block-start: 0;
+	}
+
+	.rows > li:last-child {
+		padding-block-end: 0;
+	}
+
+	.rows > li + li {
+		border-block-start: var(--row-border);
 	}
 
 	.collection > li {

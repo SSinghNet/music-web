@@ -1,5 +1,9 @@
 <script lang="ts">
-	import { Button, Cluster, TextField } from '#lib/components/ui/index.ts';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import Hash from '@lucide/svelte/icons/hash';
+	import X from '@lucide/svelte/icons/x';
+	import { Button, Dialog, IconButton, Stack, TextField } from '#lib/components/ui/index.ts';
 
 	type Props = {
 		id: string;
@@ -12,40 +16,67 @@
 
 	let { id, title, position, last, onmove, onremove }: Props = $props();
 
+	let moving = $state(false);
 	let wanted = $derived<number | null>(position);
+
+	const mover = $derived(`${id}-position`);
+
+	function open() {
+		wanted = position;
+		moving = true;
+	}
 </script>
 
-<div {id}>
-	<Cluster>
-		<Button
-			id="{id}-up"
-			aria-label="Move {title} up"
-			disabled={position <= 1}
-			onclick={() => onmove(position - 1, `${id}-up`)}
-		>
-			Up
-		</Button>
-		<Button
-			id="{id}-down"
-			aria-label="Move {title} down"
-			disabled={position >= last}
-			onclick={() => onmove(position + 1, `${id}-down`)}
-		>
-			Down
-		</Button>
-		<Button id="{id}-remove" aria-label="Remove {title}" onclick={onremove}>Remove</Button>
-	</Cluster>
+<div {id} class="controls">
+	<IconButton
+		id="{id}-up"
+		icon={ArrowUp}
+		label="Move {title} up"
+		hint="Move up"
+		kind="quiet"
+		disabled={position <= 1}
+		onclick={() => onmove(position - 1, `${id}-up`)}
+	/>
+	<IconButton
+		id="{id}-down"
+		icon={ArrowDown}
+		label="Move {title} down"
+		hint="Move down"
+		kind="quiet"
+		disabled={position >= last}
+		onclick={() => onmove(position + 1, `${id}-down`)}
+	/>
+	<IconButton
+		id={mover}
+		icon={Hash}
+		label="Move {title} to a position"
+		hint="Move to a position"
+		kind="quiet"
+		disabled={last <= 1}
+		onclick={open}
+	/>
+	<IconButton
+		id="{id}-remove"
+		icon={X}
+		label="Remove {title}"
+		hint="Remove"
+		kind="quiet"
+		onclick={onremove}
+	/>
+</div>
+<Dialog title="Move {title}" bind:open={moving} returnFocus={() => document.getElementById(mover)}>
 	<form
 		aria-label="Move {title}"
 		onsubmit={(event) => {
 			event.preventDefault();
-			if (wanted !== null) onmove(wanted, `${id}-position`);
+			if (wanted === null) return;
+			moving = false;
+			if (wanted !== position) onmove(wanted, mover);
 		}}
 	>
-		<Cluster>
+		<Stack>
 			<TextField
-				id="{id}-position"
-				label="Move to position"
+				label="Position, 1 to {last}"
 				name="position"
 				type="number"
 				min={1}
@@ -54,7 +85,14 @@
 				required
 				bind:value={wanted}
 			/>
-			<Button type="submit" aria-label="Move {title} to this position">Move</Button>
-		</Cluster>
+			<div><Button type="submit" kind="primary">Move</Button></div>
+		</Stack>
 	</form>
-</div>
+</Dialog>
+
+<style>
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+	}
+</style>

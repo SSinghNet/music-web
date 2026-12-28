@@ -4,9 +4,10 @@
 
 	let { review }: { review: Review } = $props();
 
-	const edited = $derived(review.updated_at !== review.created_at);
+	const written = $derived(formatLocalDay(review.created_at));
+	const edited = $derived(formatLocalDay(review.updated_at));
 </script>
 
 <div>
-	{formatLocalDay(review.created_at)}{#if edited}, edited {formatLocalDay(review.updated_at)}{/if}
+	{written}{#if edited !== written}, edited {edited}{/if}
 </div>

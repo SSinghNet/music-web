@@ -1,5 +1,9 @@
 export type NavLink = {
 	href: string;
 	name: string;
-	current: boolean;
+	current: boolean | 'section';
 };
+
+export function placeIn(path: string, href: string): NavLink['current'] {
+	return path === href || (path.startsWith(`${href}/`) && 'section');
+}

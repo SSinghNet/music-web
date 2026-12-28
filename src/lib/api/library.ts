@@ -19,21 +19,23 @@ export type ListenedRelease = {
 	marked: boolean;
 };
 
+export type ToListenRelease = { id: string; release: ReleaseSummary; savedAt?: string };
+
 export type TagSort = Exclude<Schemas['TagSort'], 'TAG_SORT_UNSPECIFIED'>;
 
 const largestPage = 100;
 
-export async function listReleaseReviews(
-	releaseId: string,
-	token: string,
-	size?: number
-): Promise<Page<Review>> {
+export async function listReleaseReviews(releaseId: string, token: string): Promise<Page<Review>> {
 	const found = await read(
 		client.GET('/v1/releases/{release_id}/reviews', {
-			params: { path: { release_id: releaseId }, query: { page_token: token, page_size: size } }
+			params: { path: { release_id: releaseId }, query: { page_token: token } }
 		})
 	);
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
+}
+
+export async function getReview(id: string): Promise<Review> {
+	return present((await read(client.GET('/v1/reviews/{id}', { params: { path: { id } } }))).review);
 }
 
 export async function listReleaseStates(releaseIds: string[]): Promise<ReleaseState[]> {
@@ -85,9 +87,9 @@ export function unmarkListened(releaseId: string): Promise<void> {
 	);
 }
 
-export async function listListened(token: string, size?: number): Promise<Page<ListenedRelease>> {
+export async function listListened(token: string): Promise<Page<ListenedRelease>> {
 	const found = await read(
-		client.GET('/v1/me/listened', { params: { query: { page_token: token, page_size: size } } })
+		client.GET('/v1/me/listened', { params: { query: { page_token: token } } })
 	);
 	return {
 		items: found.releases.flatMap(({ release, marked_at, reviewed, marked }) =>
@@ -102,6 +104,37 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 						}
 					]
 				: []
+		),
+		next: found.next_page_token,
+		total: found.total_size
+	};
+}
+
+export async function saveToListen(releaseId: string): Promise<void> {
+	await read(
+		client.PUT('/v1/releases/{release_id}/to-listen', {
+			params: { path: { release_id: releaseId } }
+		})
+	);
+}
+
+export function removeToListen(releaseId: string): Promise<void> {
+	return removed(
+		read(
+			client.DELETE('/v1/releases/{release_id}/to-listen', {
+				params: { path: { release_id: releaseId } }
+			})
+		)
+	);
+}
+
+export async function listToListen(token: string): Promise<Page<ToListenRelease>> {
+	const found = await read(
+		client.GET('/v1/me/to-listen', { params: { query: { page_token: token } } })
+	);
+	return {
+		items: found.releases.flatMap(({ release, saved_at }) =>
+			release ? [{ id: release.id, release, savedAt: saved_at }] : []
 		),
 		next: found.next_page_token,
 		total: found.total_size
@@ -153,14 +186,10 @@ export async function listChart(
 	};
 }
 
-export async function listUserLists(
-	userId: string,
-	token: string,
-	size?: number
-): Promise<Page<List>> {
+export async function listUserLists(userId: string, token: string): Promise<Page<List>> {
 	const found = await read(
 		client.GET('/v1/users/{user_id}/lists', {
-			params: { path: { user_id: userId }, query: { page_token: token, page_size: size } }
+			params: { path: { user_id: userId }, query: { page_token: token } }
 		})
 	);
 	return { items: found.lists, next: found.next_page_token, total: found.total_size };
@@ -202,14 +231,10 @@ export function deleteList(id: string): Promise<void> {
 	return removed(read(client.DELETE('/v1/lists/{id}', { params: { path: { id } } })));
 }
 
-export async function listListItems(
-	listId: string,
-	token: string,
-	size?: number
-): Promise<Page<ListItem>> {
+export async function listListItems(listId: string, token: string): Promise<Page<ListItem>> {
 	const found = await read(
 		client.GET('/v1/lists/{list_id}/items', {
-			params: { path: { list_id: listId }, query: { page_token: token, page_size: size } }
+			params: { path: { list_id: listId }, query: { page_token: token } }
 		})
 	);
 	return { items: found.items, next: found.next_page_token, total: found.total_size };

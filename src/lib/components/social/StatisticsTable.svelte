@@ -32,3 +32,56 @@
 		</tbody>
 	</table>
 {/if}
+
+<style>
+	.table {
+		inline-size: 100%;
+		border-collapse: collapse;
+		font-size: var(--font-size-small);
+		font-variant-numeric: tabular-nums;
+	}
+
+	caption {
+		padding-block-end: var(--space-small);
+		font-size: var(--font-size-title);
+		font-weight: var(--font-weight-strong);
+		text-align: start;
+	}
+
+	th,
+	td {
+		border-block-start: var(--row-border);
+		padding-block: var(--table-row-padding);
+		padding-inline: var(--space-medium) 0;
+		text-align: end;
+	}
+
+	th:first-child {
+		padding-inline-start: 0;
+		text-align: start;
+		overflow-wrap: anywhere;
+	}
+
+	thead th {
+		color: var(--color-text-muted);
+		font-weight: normal;
+		vertical-align: bottom;
+	}
+
+	tbody th {
+		font-weight: normal;
+	}
+
+	tbody :global(a) {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	tbody :global(a:hover) {
+		text-decoration: underline;
+	}
+
+	tbody :global(a:focus-visible) {
+		outline-color: var(--color-text);
+	}
+</style>

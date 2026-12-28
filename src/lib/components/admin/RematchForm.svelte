@@ -33,7 +33,7 @@
 		one:
 	</p>
 	<ul>
-		<li>every user's review and listened mark</li>
+		<li>every user's review, listened mark and listen list entry</li>
 		<li>its places in lists</li>
 		<li>its new music entries</li>
 		<li>its tags added by hand</li>

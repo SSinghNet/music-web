@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { UserSummary } from '#lib/api/library.ts';
 	import type { Activity } from '#lib/api/social.ts';
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { ListCard, UserLink } from '#lib/components/library/index.ts';
@@ -7,13 +8,36 @@
 	let { activity }: { activity: Activity } = $props();
 </script>
 
+{#snippet event(user: UserSummary | undefined, what: string)}
+	<div class="who">
+		{#if user}<UserLink {user} />{/if}
+		{what}
+	</div>
+	<div class="when">{formatLocalDay(activity.happened_at)}</div>
+{/snippet}
+
 {#if activity.review?.release}
-	<ReleaseCard release={activity.review.release} review={activity.review}>
-		{#if activity.review.user}<UserLink user={activity.review.user} />{/if}
-		{activity.review.text_markdown.trim() ? 'reviewed this' : 'scored this'}
-		<div>{formatLocalDay(activity.happened_at)}</div>
+	{const review = $derived(activity.review)}
+	<ReleaseCard release={activity.review.release} {review}>
+		{@render event(review.user, review.text_markdown.trim() ? 'reviewed this' : 'scored this')}
 	</ReleaseCard>
 {:else if activity.list}
-	<div>{formatLocalDay(activity.happened_at)}</div>
-	<ListCard list={activity.list} />
+	<ListCard list={activity.list} owned>
+		{@render event(activity.list.user, 'made this list')}
+	</ListCard>
 {/if}
+
+<style>
+	.who :global(a) {
+		font-weight: var(--font-weight-strong);
+		text-decoration: none;
+	}
+
+	.who :global(a:hover) {
+		text-decoration: underline;
+	}
+
+	.when {
+		color: var(--card-text-muted);
+	}
+</style>

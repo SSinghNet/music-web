@@ -24,6 +24,21 @@ const list = {
 	cover_urls: []
 };
 
+const yearEnd = (query: URLSearchParams) => ({
+	releases: [
+		{
+			...releases[0],
+			release_date: {
+				year: query.get('sort') === 'RELEASE_SORT_OLDEST' ? 1964 : 2026,
+				month: 1,
+				day: 1
+			}
+		}
+	],
+	next_page_token: '',
+	total_size: 3
+});
+
 const answers: Record<string, (query: URLSearchParams) => object> = {
 	'/v1/new-music': (query) => ({
 		items: [
@@ -44,9 +59,11 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 		special_labels: ['Best New Album']
 	}),
 	'/v1/releases': (query) =>
-		query.get('page_token')
-			? { releases: releases.slice(2), next_page_token: '', total_size: 3 }
-			: { releases: releases.slice(0, 2), next_page_token: 'more', total_size: 3 },
+		query.get('page_size') === '1'
+			? yearEnd(query)
+			: query.get('page_token')
+				? { releases: releases.slice(2), next_page_token: '', total_size: 3 }
+				: { releases: releases.slice(0, 2), next_page_token: 'more', total_size: 3 },
 	'/v1/releases/release-1': () => ({
 		release: {
 			...releases[0],
@@ -83,6 +100,15 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 				}
 			],
 			other_editions: [],
+			new_music: [
+				{
+					id: 'mention-1',
+					source: 'Pitchfork',
+					link: 'https://example.com/review',
+					publish_date: '2026-12-01T00:00:00Z',
+					special_label: 'Best New Album'
+				}
+			],
 			musicbrainz: { release_group_id: '', edition_id: '', recording_id: '' }
 		}
 	}),
@@ -155,25 +181,26 @@ test('the start page shows new music and filters it', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 2, name: 'Tracks' })).toHaveCount(0);
 	await expect(page.getByRole('article').getByText('Best New Album')).toBeVisible();
 	await page.getByLabel('Pitchfork').check();
-	await page.getByLabel('Track', { exact: true }).check();
+	await expect(page).toHaveURL('/new-music?source=Pitchfork');
 	const request = asked(page, '/v1/new-music');
-	await page.getByRole('button', { name: 'Apply' }).click();
+	await page.getByLabel('Track', { exact: true }).press('Space');
 	const query = new URL((await request).url()).searchParams;
 	expect(query.getAll('sources')).toEqual(['Pitchfork']);
 	expect(query.getAll('types')).toEqual(['RELEASE_TYPE_TRACK']);
 	await expect(page).toHaveURL('/new-music?source=Pitchfork&type=track');
 	await expect(page.getByLabel('Pitchfork')).toBeChecked();
 	await page.goBack();
-	await expect(page.getByLabel('Pitchfork')).not.toBeChecked();
+	await expect(page.getByLabel('Track', { exact: true })).not.toBeChecked();
+	await expect(page.getByLabel('Pitchfork')).toBeChecked();
 });
 
-test('releases load more and sort', async ({ page }) => {
+test('releases have pages and sort', async ({ page }) => {
 	await page.goto('/releases?sort=title&from=1990');
 	await expect(page.getByLabel('Sort by')).toHaveText('Title');
-	await expect(page.getByText('Showing 2 of 3')).toBeVisible();
-	await page.getByRole('button', { name: 'Load more' }).click();
-	await expect(page.getByText('Showing 3 of 3')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden();
+	await expect(page.getByText('Showing 1 to 2 of 3')).toBeVisible();
+	await page.getByRole('button', { name: 'Next page' }).click();
+	await expect(page.getByText('Showing 3 to 3 of 3')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
 	const request = asked(page, '/v1/releases');
 	const sort = page.getByRole('combobox', { name: 'Sort by' });
 	await sort.press('Enter');
@@ -192,7 +219,6 @@ test('releases load more and sort', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(sort).toHaveText('Highest score');
 	await expect(sort).toBeFocused();
-	await page.getByRole('button', { name: 'Apply' }).click();
 	const query = new URL((await request).url()).searchParams;
 	expect(query.get('sort')).toBe('RELEASE_SORT_HIGHEST_SCORE');
 	expect(query.get('released_from.year')).toBe('1990');
@@ -203,13 +229,21 @@ test('a release opens from a direct link and leads to its artist and tag', async
 	await expect(page).toHaveTitle('Release 1');
 	await expect(page.getByText('Album, Live')).toBeVisible();
 	await expect(page.getByText('4:15')).toBeVisible();
+	const newMusic = page.getByRole('list', { name: 'New music' });
+	await expect(newMusic.getByRole('link', { name: 'Pitchfork' })).toHaveAttribute(
+		'href',
+		'https://example.com/review'
+	);
+	await expect(newMusic.getByText('Best New Album')).toBeVisible();
+	await expect(newMusic.getByText('Dec 1')).toBeVisible();
 	await expect(page.locator('a[href^="javascript"]')).toHaveCount(0);
 	await page.getByRole('link', { name: 'trip hop' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('trip hop');
 	await page.getByRole('link', { name: 'Björk' }).first().click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Björk');
 	await expect(page.getByRole('link', { name: 'A Photographer' })).toBeVisible();
-	await expect(page.getByText('No image').first()).toBeVisible();
+	await expect(page.locator('.artist-header .artist-picture svg')).toBeVisible();
+	await expect(page.getByText('Iceland')).toBeVisible();
 });
 
 test('tags are sorted by name or by most releases', async ({ page }) => {
@@ -221,7 +255,6 @@ test('tags are sorted by name or by most releases', async ({ page }) => {
 	await sort.press('Enter');
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');
-	await page.getByRole('button', { name: 'Apply' }).press('Enter');
 	await expect(page).toHaveURL('/tags?sort=releases');
 	await expect(tags).toHaveText(['zouk', 'trip hop']);
 	await expect(sort).toHaveText('Most releases');
@@ -239,7 +272,54 @@ test('search shows each kind of result', async ({ page }) => {
 	await expect(page.getByRole('list', { name: 'Artists' }).getByRole('article')).toHaveCount(1);
 	await expect(page.getByRole('list', { name: 'Lists' }).getByRole('article')).toHaveCount(1);
 	await expect(page.getByRole('link', { name: 'Winter' })).toHaveAttribute('href', '/lists/list-1');
-	await expect(page.getByText('Nothing found.')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Tags' })).toHaveCount(0);
+	await expect(page.getByText('Nothing found.')).toBeHidden();
+	await page.route('**/v1/search?*', (route) =>
+		route.fulfill({
+			json: {
+				releases: [],
+				artists: [],
+				tags: [],
+				lists: [],
+				next_page_token: '',
+				total_releases: 0,
+				total_artists: 0,
+				total_tags: 0,
+				total_lists: 0
+			}
+		})
+	);
+	await page.goto('/search?q=nobody');
+	await expect(page.getByText('Nothing found.')).toHaveCount(1);
+	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(0);
+});
+
+test('a long list of links opens and closes', async ({ page }) => {
+	await page.route('**/v1/artists/artist-1', (route) =>
+		route.fulfill({
+			json: {
+				artist: {
+					...artist,
+					country: '',
+					ended: false,
+					image_url: '',
+					links: Array.from({ length: 12 }, (_, index) => ({
+						type: 'other',
+						url: `https://site-${index}.example.com`
+					}))
+				}
+			}
+		})
+	);
+	await page.goto('/artists/artist-1');
+	const links = page.getByRole('region', { name: 'Links' }).getByRole('link');
+	await expect(links).toHaveCount(8);
+	const toggle = page.getByRole('button', { name: /^Show (all|fewer)/ });
+	await expect(toggle).toHaveText('Show all 12 links');
+	await toggle.press('Enter');
+	await expect(links).toHaveCount(12);
+	await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+	await expect(toggle).toBeFocused();
 });
 
 test('a failed request can be tried again', async ({ page }) => {
@@ -267,7 +347,6 @@ test('a closed select changes by typing', async ({ page }) => {
 	await expect(sort).toHaveText('Newest');
 	await sort.press('r');
 	await expect(sort).toHaveText('Recently added');
-	await page.getByRole('button', { name: 'Apply' }).click();
 	await expect(page).toHaveURL(/[?&]sort=added/);
 });
 
@@ -293,6 +372,7 @@ async function serveMany(page: Page) {
 	const calls: string[] = [];
 	await page.route('**/v1/**', async (route) => {
 		const url = new URL(route.request().url());
+		if (url.searchParams.get('page_size') === '1') return route.fallback();
 		calls.push(url.pathname);
 		if (!/^\/v1\/(artists\/artist-1\/)?releases$/.test(url.pathname)) return route.fallback();
 		const from = Number(url.searchParams.get('page_token') ?? 0);
@@ -310,45 +390,49 @@ async function serveMany(page: Page) {
 test('going back returns to the same place in a long list', async ({ page }) => {
 	const calls = await serveMany(page);
 	await page.goto('/releases');
-	await page.getByRole('button', { name: 'Load more' }).click();
-	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
-	const link = page.getByRole('link', { name: 'Release 1', exact: true });
+	await page.getByRole('button', { name: 'Next page' }).click();
+	await expect(page.getByText('Showing 26 to 50 of 60')).toBeVisible();
+	const link = page.getByRole('link', { name: 'Release 26', exact: true });
 	await page.evaluate(() => scrollTo(0, 400));
 	const place = await page.evaluate(() => scrollY);
 	expect(place).toBeGreaterThan(0);
 	await link.evaluate((element: HTMLElement) => element.click());
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Release 1');
+	await expect(page).toHaveURL('/releases/release-26');
 	await page.goBack();
-	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
+	await expect(page.getByText('Showing 26 to 50 of 60')).toBeVisible();
 	expect(await page.evaluate(() => scrollY)).toBe(place);
 	expect(calls.filter((path) => path === '/v1/releases')).toHaveLength(2);
 
 	await page.getByRole('link', { name: 'Releases', exact: true }).click();
 	await page.getByRole('link', { name: 'Artists', exact: true }).click();
 	await page.getByRole('link', { name: 'Releases', exact: true }).click();
-	await expect(page.getByText('Showing 25 of 60')).toBeVisible();
+	await expect(page.getByText('Showing 1 to 25 of 60')).toBeVisible();
 });
 
-test('loading more with the keyboard keeps the focus', async ({ page }) => {
+test('turning pages with the keyboard goes to the start of the list', async ({ page }) => {
 	await serveMany(page);
 	await page.goto('/releases');
-	const more = page.getByRole('button', { name: 'Load more' });
-	await more.press('Enter');
-	await expect(page.getByText('Showing 50 of 60')).toBeVisible();
-	await expect(more).toBeFocused();
-	await page.keyboard.press('Enter');
-	await expect(page.getByText('Showing 60 of 60')).toBeVisible();
-	await expect(more).toBeHidden();
-	await expect(page.getByRole('list', { name: 'Releases' }).locator('> li').nth(50)).toBeFocused();
+	const next = page.getByRole('button', { name: 'Next page' });
+	await next.press('Enter');
+	await expect(page.getByText('Showing 26 to 50 of 60')).toBeVisible();
+	const list = page.getByRole('list', { name: 'Releases', exact: true });
+	await expect(list).toBeFocused();
+	await expect(list).toBeInViewport();
+	await next.press('Enter');
+	await expect(page.getByText('Showing 51 to 60 of 60')).toBeVisible();
+	await expect(next).toBeDisabled();
+	await page.getByRole('button', { name: 'Previous page' }).press('Enter');
+	await expect(page.getByText('Page 2 of 3')).toBeVisible();
+	await page.getByRole('button', { name: 'First page' }).press('Enter');
+	await expect(page.getByText('Page 1 of 3')).toBeVisible();
 });
 
 test('filtering the releases of an artist does not load the artist again', async ({ page }) => {
 	const calls = await serveMany(page);
 	await page.goto('/artists/artist-1');
 	await page.getByLabel('Album').check();
-	await page.getByRole('button', { name: 'Apply' }).click();
 	await expect(page).toHaveURL(/type=album/);
-	await expect(page.getByText('Showing 25 of 60')).toBeVisible();
+	await expect(page.getByText('Showing 1 to 25 of 60')).toBeVisible();
 	expect(calls.filter((path) => path === '/v1/artists/artist-1')).toHaveLength(1);
 	expect(calls.filter((path) => path === '/v1/artists/artist-1/releases')).toHaveLength(2);
 });
@@ -391,4 +475,79 @@ test('a script that was put into the page does not run', async ({ page }) => {
 		return document.title === 'ran';
 	});
 	expect(ran).toBe(false);
+});
+
+test('a narrow screen shows the first tracks until all are asked for', async ({ page }) => {
+	const tracks = Array.from({ length: 8 }, (_, index) => ({
+		position: index + 1,
+		number: '',
+		title: `Track ${index + 1}`,
+		artist_credits: [credit],
+		recording_id: ''
+	}));
+	await page.route('**/v1/releases/release-1', (route) =>
+		route.fulfill({
+			json: {
+				release: {
+					...releases[0],
+					secondary_types: [],
+					tags: [],
+					links: [],
+					new_music: [],
+					other_editions: [],
+					media: [{ position: 1, format: 'CD', title: '', tracks }]
+				}
+			}
+		})
+	);
+	await page.goto('/releases/release-1');
+	const shown = page.getByRole('region', { name: 'Tracks' }).getByRole('listitem');
+	const toggle = page.getByRole('button', { name: /^Show (all|fewer)/ });
+	await expect(shown).toHaveCount(8);
+	await expect(toggle).toBeHidden();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(shown).toHaveCount(6);
+	await toggle.press('Enter');
+	await expect(shown).toHaveCount(8);
+	await expect(toggle).toHaveText('Show fewer tracks');
+	await expect(toggle).toBeFocused();
+});
+
+test('filters apply by themselves and can be cleared', async ({ page }) => {
+	await page.goto('/releases');
+	const album = page.getByRole('checkbox', { name: 'Album' });
+	await album.press('Space');
+	await expect(page).toHaveURL('/releases?type=album');
+	await expect(album).toBeFocused();
+	const from = page.getByRole('slider', { name: 'From year' });
+	const first = Number(await from.getAttribute('aria-valuemin'));
+	await from.press('ArrowRight');
+	await from.press('ArrowRight');
+	await expect(page).toHaveURL(`/releases?type=album&from=${first + 2}`);
+	await expect(from).toBeFocused();
+	await page.getByRole('combobox', { name: 'Sort by' }).press('t');
+	await expect(page).toHaveURL(`/releases?type=album&from=${first + 2}&sort=title`);
+	await page.getByRole('link', { name: 'Clear filters' }).click();
+	await expect(page).toHaveURL('/releases?sort=title');
+	await expect(album).not.toBeChecked();
+	await expect(from).toHaveAttribute('aria-valuenow', String(first));
+	await page.goBack();
+	await expect(album).toBeChecked();
+	await expect(from).toHaveAttribute('aria-valuenow', String(first + 2));
+});
+
+test('on a phone the filters open from a button and stay open', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/releases');
+	const album = page.getByRole('checkbox', { name: 'Album' });
+	const toggle = page.getByRole('button', { name: /^Filters/ });
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	await expect(album).toBeHidden();
+	await toggle.press('Enter');
+	await album.press('Space');
+	await expect(page).toHaveURL(/type=album/);
+	await expect(toggle).toHaveText('Filters (1)');
+	await expect(album).toBeFocused();
+	await toggle.click();
+	await expect(album).toBeHidden();
 });

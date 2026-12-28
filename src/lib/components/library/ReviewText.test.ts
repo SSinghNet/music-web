@@ -35,7 +35,8 @@ it.each([
 	expect(
 		container.querySelectorAll('img, script, svg, iframe, form, input, style, math')
 	).toHaveLength(0);
-	for (const element of container.querySelectorAll('div *')) {
+	expect(container.querySelectorAll('.review-text')).toHaveLength(1);
+	for (const element of container.querySelectorAll('.review-text *')) {
 		expect(element.getAttributeNames().filter((name) => name !== 'rel')).toEqual([]);
 	}
 });

@@ -7,6 +7,8 @@
 	import { session } from '#lib/state/session.svelte.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 
+	import Place from './Place.svelte';
+
 	let { userId, kind, year }: { userId: string; kind: ChartKind; year: number } = $props();
 
 	const entries = keep(
@@ -21,7 +23,7 @@
 	{#snippet item(entry)}
 		{#if entry.release}
 			<ReleaseCard release={entry.release} theirScore={own ? undefined : entry.score}>
-				<div>Rank: {entry.rank}</div>
+				<Place term="Rank" value={entry.rank} />
 			</ReleaseCard>
 		{/if}
 	{/snippet}

@@ -253,8 +253,8 @@ test('sessions are listed and ended with the keyboard', async ({ page }) => {
 	await expect(rows).toHaveCount(4);
 	await expect(rows.nth(1).getByText('This session')).toBeVisible();
 	await expect(page.getByText('This session', { exact: true })).toHaveCount(1);
-	await expect(rows.nth(0)).toContainText('Started: Dec 1, 2026');
-	await expect(rows.nth(0)).toContainText('Last used: Dec 11, 2026');
+	await expect(rows.nth(0)).toContainText('Started Dec 1, 2026');
+	await expect(rows.nth(0)).toContainText('Last used Dec 11, 2026');
 
 	const dialog = page.getByRole('alertdialog');
 	await others.nth(1).press('Enter');
@@ -316,6 +316,7 @@ test('the account menu works with a keyboard on a small screen', async ({ page }
 	await expect(page.getByRole('menuitem')).toHaveText([
 		'Profile',
 		'Feed',
+		'To listen',
 		'Listened',
 		'Spotify',
 		'Settings',

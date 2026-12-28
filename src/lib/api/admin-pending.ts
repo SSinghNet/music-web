@@ -20,8 +20,7 @@ const mostDismissed = 100;
 
 export async function listPending(
 	filters: PendingFilters,
-	token: string,
-	size?: number
+	token: string
 ): Promise<Page<PendingItem>> {
 	const found = await read(
 		client.GET('/v1/admin/pending', {
@@ -37,8 +36,7 @@ export async function listPending(
 					'created_to.year': filters.to?.year,
 					'created_to.month': filters.to?.month,
 					'created_to.day': filters.to?.day,
-					page_token: token,
-					page_size: size
+					page_token: token
 				}
 			}
 		})

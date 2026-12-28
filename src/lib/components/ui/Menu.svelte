@@ -7,7 +7,7 @@
 
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger class="button menu-trigger">
-		{label}<span class="select-mark" aria-hidden="true"></span>
+		<span class="menu-label">{label}</span><span class="select-mark" aria-hidden="true"></span>
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Portal>
 		<DropdownMenu.Content class="popup menu" align="start">

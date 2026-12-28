@@ -14,6 +14,7 @@
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import { busyMessage, lookupWaiting } from './reference.ts';
+	import Table from './Table.svelte';
 
 	type Props = { releaseId: string; onapplied: (release: Release) => void };
 
@@ -59,7 +60,7 @@
 		<LookedUp latest={diff} waiting={lookupWaiting} busy={busyMessage}>
 			{#snippet children(differences)}
 				{#if differences.length > 0}
-					<table>
+					<Table>
 						<thead>
 							<tr>
 								<th scope="col">Field</th>
@@ -77,7 +78,7 @@
 								</tr>
 							{/each}
 						</tbody>
-					</table>
+					</Table>
 					<ActionForm
 						label="Apply chosen fields"
 						submitLabel="Apply chosen fields"

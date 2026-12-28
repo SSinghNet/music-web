@@ -4,12 +4,14 @@
 
 	type Props = Omit<HTMLButtonAttributes, 'type' | 'children'> & {
 		type?: 'button' | 'submit' | 'reset';
+		kind?: 'normal' | 'primary' | 'quiet';
 		busy?: boolean;
 		children: Snippet;
 	};
 
 	let {
 		type = 'button',
+		kind = 'normal',
 		busy = false,
 		class: className,
 		onclick,
@@ -24,10 +26,11 @@
 	aria-disabled={busy || undefined}
 	{...rest}
 	{type}
-	class={['button', className]}
+	class={['button', kind, { busy }, className]}
 	onclick={busy ? ignore : onclick}
 >
-	{@render children()}
+	<span class="button-label">{@render children()}</span>
+	{#if busy}<span class="spinner" aria-hidden="true"></span>{/if}
 </button>
 
 <style>

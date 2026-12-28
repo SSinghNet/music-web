@@ -14,6 +14,7 @@ import type {
 	ArtistSummary,
 	Medium,
 	NewMusicItem,
+	NewMusicMention,
 	Release,
 	ReleaseSummary,
 	Tag
@@ -25,6 +26,7 @@ import type { SpotifyTrack } from '#lib/api/spotify.ts';
 
 type Session = Schemas['Session'];
 type ListenedRelease = Schemas['ListenedRelease'];
+type ToListenRelease = Schemas['ToListenRelease'];
 
 const drawing = (width: number, height: number, text: string) =>
 	`data:image/svg+xml,${encodeURIComponent(
@@ -216,6 +218,23 @@ export const imageCredit = {
 	source_url: 'https://example.com/photo'
 };
 
+export const newMusicMentions: NewMusicMention[] = [
+	{
+		id: 'sample-mention-1',
+		source: 'Pitchfork',
+		link: 'https://example.com/review',
+		publish_date: day,
+		special_label: 'Best New Album'
+	},
+	{
+		id: 'sample-mention-2',
+		source: 'Sample Magazine',
+		link: 'https://example.com/other-review',
+		publish_date: undefined,
+		special_label: ''
+	}
+];
+
 export const fullRelease: Release = {
 	...release,
 	secondary_types: ['Live', 'Compilation'],
@@ -231,7 +250,7 @@ export const fullRelease: Release = {
 	links: links.slice(0, 2),
 	description,
 	media: [medium],
-	new_music: [],
+	new_music: newMusicMentions,
 	other_editions: [],
 	musicbrainz: {
 		release_group_id: '11111111-1111-4111-8111-111111111111',
@@ -250,6 +269,7 @@ export const bareRelease: Release = {
 	tags: [],
 	links: [],
 	description: undefined,
+	new_music: [],
 	media: []
 };
 
@@ -591,6 +611,11 @@ export const sessions: Session[] = [
 export const manySpotifyPlays = Array.from({ length: 24 }, (_, index) => ({
 	track: { ...spotifyTrack, title: `Sample Track ${index + 1}` },
 	played_at: new Date(Date.parse(day) - index * 240_000).toISOString()
+}));
+
+export const toListenReleases: ToListenRelease[] = manyReleases.slice(0, 8).map((entry, index) => ({
+	release: { ...entry, id: `sample-to-listen-${index + 1}` },
+	saved_at: day
 }));
 
 export const listenedReleases: ListenedRelease[] = manyReleases.map((entry, index) => ({

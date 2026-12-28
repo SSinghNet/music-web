@@ -18,7 +18,7 @@ async function open(page: Page) {
 	await expect(page.getByRole('heading', { level: 1, name: 'Components' })).toBeVisible({
 		timeout: 20_000
 	});
-	await expect(page.locator('#admin-Users')).toBeAttached();
+	await expect(page.locator('#admin-Users')).toBeAttached({ timeout: 20_000 });
 }
 
 async function signInAsAdmin(page: Page) {
@@ -138,8 +138,8 @@ for (const width of [390, 1280]) {
 
 test('an address with a component opens at it, also when signed in', async ({ page }) => {
 	await signInAsAdmin(page);
-	await page.goto('/components#library-ReviewCard');
-	await expect(page.locator('#library-ReviewCard')).toBeInViewport();
+	await page.goto('/components#library-ReviewEntry');
+	await expect(page.locator('#library-ReviewEntry')).toBeInViewport({ timeout: 20_000 });
 });
 
 test('every link in the contents leads to a sample', async ({ page }) => {
@@ -153,9 +153,9 @@ test('every link in the contents leads to a sample', async ({ page }) => {
 				.filter((id) => !document.getElementById(id))
 		);
 	expect(missing).toEqual([]);
-	await page.getByRole('link', { name: 'ReviewCard', exact: true }).click();
-	await expect(page).toHaveURL(/#library-ReviewCard$/);
-	await expect(page.locator('#library-ReviewCard')).toBeInViewport();
+	await page.getByRole('link', { name: 'ReviewEntry', exact: true }).click();
+	await expect(page).toHaveURL(/#library-ReviewEntry$/);
+	await expect(page.locator('#library-ReviewEntry')).toBeInViewport();
 });
 
 test('sends nothing when every control is used', async ({ page }) => {
@@ -183,7 +183,7 @@ test('sends nothing but the start of the session when the admin uses it', async 
 		'POST /v1/auth/refresh',
 		'GET /v1/me'
 	]);
-	await expect(page.getByRole('button', { name: 'Root', exact: true })).toBeVisible();
+	await expect(page.getByRole('banner').getByRole('button', { name: 'Root' })).toBeVisible();
 });
 
 test('the account menu at the top works', async ({ page }) => {
@@ -193,13 +193,13 @@ test('the account menu at the top works', async ({ page }) => {
 		route.fulfill({ json: { releases: [], next_page_token: '', total_size: 0 } })
 	);
 	await open(page);
-	await page.getByRole('button', { name: 'Root', exact: true }).click();
+	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();
 	await page.getByRole('menuitem', { name: 'Listened' }).click();
 	await expect(page).toHaveURL(/\/listened$/);
-	await expect(page.getByText('Nothing found.')).toBeVisible();
+	await expect(page.getByText('Nothing here yet.')).toBeVisible();
 
 	await open(page);
-	await page.getByRole('button', { name: 'Root', exact: true }).click();
+	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();
 	await page.getByRole('menuitem', { name: 'Sign out' }).click();
 	await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
 });
@@ -232,7 +232,7 @@ test('the rest of the site still loads after leaving', async ({ page }) => {
 		})
 	);
 	await open(page);
-	const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tags' });
+	const link = page.getByRole('banner').getByRole('link', { name: 'Tags' });
 	await link.hover();
 	await link.click();
 	await expect(page.getByRole('link', { name: 'real rock' })).toBeVisible();

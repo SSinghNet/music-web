@@ -8,9 +8,9 @@
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
-	import { ReloadablePager } from './reloadable-pager.svelte.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 
-	const releases = keep('listened', () => new ReloadablePager(listListened));
+	const releases = keep('listened', () => new Pager(listListened));
 	const total = keep('listened count', () => new Resource(getListenedCount));
 
 	let region = $state<HTMLElement>();
@@ -30,14 +30,14 @@
 	<Stack>
 		<Loaded resource={total}>
 			{#snippet children(count)}
-				<p>
+				<p class="count">
 					You have listened to {formatNumber(count)}
 					{count === 1 ? 'release' : 'releases'}, counting those you reviewed.
 				</p>
 			{/snippet}
 		</Loaded>
 		<Message>{message}</Message>
-		<PagedCollection pager={releases} label="Listened releases">
+		<PagedCollection pager={releases} label="Listened releases" counted={false}>
 			{#snippet item(entry)}
 				<ReleaseCard
 					release={entry.release}
@@ -46,6 +46,14 @@
 					onchange={() => refresh(entry)}
 				/>
 			{/snippet}
+			{#snippet empty()}<p class="count">Nothing here yet.</p>{/snippet}
 		</PagedCollection>
 	</Stack>
 </section>
+
+<style>
+	.count {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

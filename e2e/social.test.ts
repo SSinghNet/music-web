@@ -219,14 +219,14 @@ test('follows are public and paged', async ({ page }) => {
 	const api = await open(page, '/users/bob');
 	await page.getByRole('link', { name: '2 following' }).click();
 	await expect(page).toHaveURL('/users/bob/following');
-	await expect(page.getByText('Showing 1 of 2')).toBeVisible();
-	await page.getByRole('button', { name: 'Load more' }).click();
+	await expect(page.getByText('Showing 1 to 1 of 2')).toBeVisible();
+	await page.getByRole('button', { name: 'Next page' }).click();
 	await page.getByRole('list', { name: 'Following' }).getByRole('link', { name: 'Cat' }).waitFor();
 	await expect(page.getByRole('button', { name: 'Follow', exact: true })).toHaveCount(0);
 	expect(api.calls.filter((call) => call.includes('/v1/me'))).toEqual([]);
 });
 
-test('the feed shows reviews and lists, and loads more', async ({ page }) => {
+test('the feed shows reviews and lists, one page at a time', async ({ page }) => {
 	const api = await open(page, '/', { signedIn: true });
 	api.activities = [
 		{ id: 'review-1', happened_at: at, review: review(1, 60) },
@@ -237,16 +237,18 @@ test('the feed shows reviews and lists, and loads more', async ({ page }) => {
 	const feed = page.getByRole('list', { name: 'Feed' });
 	await expect(feed.getByRole('link', { name: 'Release 1' })).toBeVisible();
 	await feed.getByRole('button', { name: 'Reviewed: details of Release 1' }).click();
-	await expect(page.getByRole('dialog').getByText('Score: 60')).toBeVisible();
+	await expect(page.getByRole('dialog').getByRole('article')).toContainText('Score 60');
+	await expect(page.getByRole('dialog').getByRole('link', { name: 'Open review' })).toBeVisible();
 	await expect(page.getByRole('dialog').getByText('Words about 1')).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(feed.getByText('reviewed this').first()).toBeVisible();
 	await expect(feed.getByText('Words about 1')).toHaveCount(0);
 	await expect(page.getByText(/^Showing/)).toHaveCount(0);
-	await page.getByRole('button', { name: 'Load more' }).click();
+	await page.getByRole('button', { name: 'Next page' }).click();
 	await expect(feed.getByRole('link', { name: 'Winter' })).toBeVisible();
-	await expect(feed.getByText('December 1, 2026')).toHaveCount(2);
-	await expect(page.getByRole('button', { name: 'Load more' })).toHaveCount(0);
+	await expect(feed.getByText('made this list')).toBeVisible();
+	await expect(feed.getByText('December 1, 2026')).toHaveCount(1);
+	await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
 });
 
 test('an empty feed says how to find people', async ({ page }) => {
@@ -278,12 +280,19 @@ test('statistics cover all time or one year', async ({ page }) => {
 	await expect(page.getByRole('list', { name: 'Highest scores' })).toContainText('Release 1');
 	await expect(page.getByRole('list', { name: 'Lowest scores' })).toContainText('Release 2');
 
-	await page.getByRole('link', { name: '2024' }).click();
+	const period = page.getByLabel('Period', { exact: true });
+	await expect(period).toHaveText('All time');
+	await period.press('Enter');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await expect(page.getByRole('option', { name: '2024' })).toHaveAttribute('data-highlighted', '');
+	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL('/users/bob/statistics?year=2024');
 	await expect(page.getByRole('heading', { name: 'Year in review: 2024' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'December 2024 2 72.5' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'January 2024 0 None' })).toBeVisible();
-	await expect(page.getByRole('link', { name: '2024' })).toHaveAttribute('aria-current', 'page');
+	await expect(period).toHaveText('2024');
+	await expect(period).toBeFocused();
 	await page.goBack();
 	await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible();
 	expect(api.calls.filter((call) => call.includes('statistics'))).toEqual([

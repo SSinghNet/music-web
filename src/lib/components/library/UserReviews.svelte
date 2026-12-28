@@ -4,13 +4,13 @@
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { keep } from '#lib/state/kept.ts';
-	import { ReloadablePager } from './reloadable-pager.svelte.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 
 	let { userId }: { userId: string } = $props();
 
 	const reviews = keep(
 		untrack(() => `user reviews ${userId}`),
-		() => new ReloadablePager((token) => listUserReviews(userId, token))
+		() => new Pager((token) => listUserReviews(userId, token))
 	);
 </script>
 

@@ -5,6 +5,7 @@ export type ReleaseSummary = Schemas['ReleaseSummary'];
 export type ReleaseType = Schemas['ReleaseType'];
 export type ReleaseSort = Schemas['ReleaseSort'];
 export type NewMusicItem = Schemas['NewMusicItem'];
+export type NewMusicMention = Schemas['NewMusicMention'];
 export type Artist = Schemas['Artist'];
 export type ArtistSummary = Schemas['ArtistSummary'];
 export type ArtistCredit = Schemas['ArtistCredit'];
@@ -14,6 +15,8 @@ export type Link = Schemas['Link'];
 export type SourcedText = Schemas['SourcedText'];
 export type ImageCredit = Schemas['ImageCredit'];
 export type PartialDate = Schemas['Date'];
+
+const fullRows = 24;
 
 export type Page<T> = { items: T[]; next: string; total: number };
 
@@ -62,12 +65,27 @@ export async function listReleases(
 					sort: filters.sort,
 					'released_from.year': filters.fromYear,
 					'released_to.year': filters.toYear,
+					page_size: fullRows,
 					page_token: token
 				}
 			}
 		})
 	);
 	return { items: found.releases, next: found.next_page_token, total: found.total_size };
+}
+
+export type ReleaseYears = { first: number; last: number };
+
+export async function getReleaseYears(): Promise<ReleaseYears> {
+	const [first, last] = await Promise.all(
+		(['RELEASE_SORT_OLDEST', 'RELEASE_SORT_NEWEST'] as const).map(async (sort) => {
+			const found = await read(
+				client.GET('/v1/releases', { params: { query: { sort, page_size: 1 } } })
+			);
+			return found.releases[0]?.release_date?.year ?? 0;
+		})
+	);
+	return { first, last };
 }
 
 export async function getRelease(id: string): Promise<Release> {
@@ -94,7 +112,7 @@ export async function listArtistReleases(
 		client.GET('/v1/artists/{id}/releases', {
 			params: {
 				path: { id },
-				query: { types: filters.types, sort: filters.sort, page_token: token }
+				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page_token: token }
 			}
 		})
 	);
@@ -119,7 +137,7 @@ export async function listTagReleases(
 		client.GET('/v1/tags/{id}/releases', {
 			params: {
 				path: { id },
-				query: { types: filters.types, sort: filters.sort, page_token: token }
+				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page_token: token }
 			}
 		})
 	);

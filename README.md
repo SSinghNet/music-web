@@ -28,29 +28,31 @@ To try Spotify locally, open `http://127.0.0.1:8000` instead of `localhost`, bec
 
 ## Theming
 
-The release card is designed, and the rest of the app is not yet. To style it, change the values in `src/lib/theme/tokens.css`. Every colour, size, border, font and mark is a CSS variable there, set on `:root`, so popups and dialogs at the end of the page get them too. What is not designed yet keeps the browser's own look.
+Every colour, size, border, font and mark is a CSS variable in `src/lib/theme/tokens.css`, set on `:root`, so popups and dialogs at the end of the page get them too. Colours are pairs for light and dark mode, chosen by the device. The font is a placeholder.
 
 - `tokens.css`: the values
-- `base.css`: page, links and form controls
-- `components.css`: layout of the parts built on [Bits UI](https://bits-ui.com), using the values
+- `base.css`: page and links
+- `components.css`: buttons, fields and the parts built on [Bits UI](https://bits-ui.com), using the values
 
-`--control-*` covers buttons, fields, selects and checkboxes, `--popup-*` and `--option-*` covers lists and menus, and `--dialog-*` and `--overlay-background` covers dialogs. The waiting mark is hidden until `--spinner-display` is set, for example to `inline-block`, with `--spinner-animation: spin 1s linear infinite`.
+`--button-*`, `--field-*` and `--checkbox-*` cover the controls, `--popup-*` and `--option-*` cover lists and menus, and `--dialog-*` and `--overlay-background` cover dialogs. Other component styles are in the component's own file, and take their values from the same variables.
 
-For anything more, use these class names:
+Icons come from [Lucide](https://lucide.dev) (ISC license). Import each from its own file, such as `@lucide/svelte/icons/check`. A button that shows only an icon is `IconButton`, which has a name for screen readers and a tooltip.
 
-| Part              | Classes                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| Buttons and links | `button`, `external-link`, `nav`, `nav-link`                                                                 |
-| Fields            | `field`, `field-label`, `field-control`, `field-status`, `group`, `group-label`                              |
-| Checkbox          | `checkbox-field`, `checkbox`, `checkbox-mark`, `checkbox-label`                                              |
-| Select, combobox  | `select`, `select-mark`, `combobox`, `combobox-trigger`, `popup`, `popup-list`, `option`                     |
-| Menu              | `menu-trigger`, `popup menu`, `menu-item`, `menu-separator`                                                  |
-| Dialogs           | `dialog-overlay`, `dialog`, `dialog-title`, `dialog-actions`                                                 |
-| Folding part      | `disclosure`, `disclosure-trigger`, `disclosure-mark`, `disclosure-content`                                  |
-| Content           | `heading`, `badge`, `image`, `avatar`, `avatar-image`, `avatar-fallback`, `facts`, `fact-term`, `fact-value` |
-| Messages          | `message` with `status` or `error`, `spinner`                                                                |
-| Statistics        | `table`                                                                                                      |
-| Layout            | `stack`, `cluster`, `collection`                                                                             |
+Shared class names:
+
+| Part              | Classes                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Buttons and links | `button`, `icon-button`, `tooltip`, `external-link`, `nav`, `nav-link`                                                  |
+| Fields            | `field`, `field-label`, `field-control`, `field-status`, `group`, `group-label`                                         |
+| Checkbox          | `checkbox-field`, `checkbox`, `checkbox-mark`, `checkbox-label`                                                         |
+| Select, combobox  | `select`, `select-mark`, `combobox`, `combobox-trigger`, `popup`, `popup-list`, `option`                                |
+| Menu              | `menu-trigger`, `popup menu`, `menu-item`, `menu-separator`                                                             |
+| Dialogs           | `dialog-overlay`, `dialog`, `dialog-title`, `dialog-actions`                                                            |
+| Folding part      | `disclosure`, `disclosure-trigger`, `disclosure-content`                                                                |
+| Content           | `heading`, `badge`, `image`, `avatar`, `avatar-image`, `avatar-fallback`, `figures`, `facts`, `fact-term`, `fact-value` |
+| Messages          | `message` with `status` or `error`, `spinner`                                                                           |
+| Statistics        | `table`                                                                                                                 |
+| Layout            | `stack`, `cluster`, `collection`                                                                                        |
 
 States are attributes: `[data-state='open']`, `[data-state='checked']`, `[data-highlighted]`, `[data-selected]`, `[data-disabled]` and `[aria-current='page']`. Popups and dialogs also have `[data-starting-style]` and `[data-ending-style]` for transitions. Animations and transitions are cut short for people who ask for reduced motion.
 

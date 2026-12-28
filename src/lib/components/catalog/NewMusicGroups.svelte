@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { PagedCollection } from '#lib/components/shared/index.ts';
-	import { Heading, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
+	import { Message, Section, Waiting } from '#lib/components/ui/index.ts';
 	import NewMusicCard from './NewMusicCard.svelte';
 	import type { NewMusicGroup } from './new-music-groups.ts';
 
@@ -10,15 +10,22 @@
 	const waiting = $derived(groups.some(({ pager }) => !pager.started && !pager.error));
 </script>
 
-<Stack>
+<div class="groups">
 	{#each shown as { name, pager } (name)}
-		<section>
-			<Heading level={2}>{name}</Heading>
+		<Section title={name}>
 			<PagedCollection {pager} label={name}>
 				{#snippet item(entry)}<NewMusicCard item={entry} />{/snippet}
 			</PagedCollection>
-		</section>
+		</Section>
 	{/each}
 	<Waiting active={waiting} />
 	{#if !waiting && shown.length === 0}<Message>Nothing found.</Message>{/if}
-</Stack>
+</div>
+
+<style>
+	.groups {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--section-gap);
+	}
+</style>

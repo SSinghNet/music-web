@@ -1,30 +1,50 @@
 <script lang="ts">
-	import type { ReleaseType } from '#lib/api/catalog.ts';
+	import type { ArtistSummary, ReleaseSummary, ReleaseType, Tag } from '#lib/api/catalog.ts';
+	import type { List } from '#lib/api/library.ts';
 	import {
 		ArtistCard,
+		ArtistCollection,
 		ArtistCredits,
+		ArtistHeader,
 		CardTags,
+		FilteredReleases,
 		ImageCredit,
 		LinkList,
 		NewMusicCard,
 		NewMusicGroups,
+		NewMusicMentions,
 		ReleaseCard,
 		ReleaseCover,
 		ReleaseFilterForm,
+		ReleaseHeader,
+		ReleaseSortForm,
+		ReleaseTracks,
 		Scores,
+		SearchResults,
 		SourcedText,
+		TagCollection,
 		TagItem,
 		TagLink,
-		TrackList
+		YearRange
 	} from '#lib/components/catalog/index.ts';
-	import { Collection } from '#lib/components/ui/index.ts';
+	import ArtistPicture from '#lib/components/catalog/ArtistPicture.svelte';
+	import CoverTint from '#lib/components/catalog/CoverTint.svelte';
+	import { Collection, Heading } from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
+	import { Resource } from '#lib/state/resource.svelte.ts';
+	import { MyRelease } from '#lib/components/library/index.ts';
+	import { pagerOf, succeed } from './fakes.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
 	import States from './States.svelte';
 
 	const folder = 'catalog';
+	const years = new Resource(async () => ({ first: 1964, last: 2026 }));
+	const sampleChoices = { types: [], sort: 'newest', from: '', to: '' };
+
+	let yearFrom = $state('1980');
+	let yearTo = $state('');
 	const newMusicGroups = ['Albums', 'EPs'].map((name) => ({
 		name,
 		pager: new Pager(async () => ({
@@ -53,14 +73,58 @@
 	</States>
 </Sample>
 
+<Sample {folder} name="ArtistCollection">
+	<ArtistCollection
+		pager={pagerOf(
+			Array.from({ length: 6 }, (_, index) => ({
+				...data.artist,
+				id: `sample-artist-${index}`,
+				image_url: index % 3 === 2 ? '' : data.artist.image_url
+			}))
+		)}
+	/>
+</Sample>
+
 <Sample {folder} name="ArtistCredits">
 	<State label="One"><p><ArtistCredits credits={data.oneArtist} /></p></State>
 	<State label="Many"><p><ArtistCredits credits={data.manyArtists} /></p></State>
 </Sample>
 
+<Sample {folder} name="ArtistHeader">
+	<State label="Normal"><ArtistHeader artist={data.fullArtist} /></State>
+	<State label="No photo"><ArtistHeader artist={data.bareArtist} /></State>
+	<State label="Long text, tall photo">
+		<ArtistHeader
+			artist={{
+				...data.fullArtist,
+				...data.artists['Long text'],
+				image_url: data.artists['Note, tall image'].image_url
+			}}
+		/>
+	</State>
+</Sample>
+
+<Sample {folder} name="ArtistPicture">
+	<div class="tinted"><ArtistPicture src="" /></div>
+</Sample>
+
 <Sample {folder} name="CardTags">
 	<State label="Few"><CardTags tags={cardTags.slice(0, 2)} /></State>
 	<State label="Many"><CardTags tags={cardTags} /></State>
+</Sample>
+
+<Sample {folder} name="CoverTint">
+	<div class="tinted"><CoverTint src={data.squareImage} /></div>
+</Sample>
+
+<Sample {folder} name="FilteredReleases">
+	<FilteredReleases
+		choices={{ types: ['album'], sort: 'newest', from: '', to: '' }}
+		pager={new Pager(async () => ({ items: data.manyReleases.slice(0, 6), next: '', total: 6 }))}
+		{years}
+	>
+		{#snippet heading()}<Heading level={3}>Releases</Heading>{/snippet}
+	</FilteredReleases>
 </Sample>
 
 <Sample {folder} name="ImageCredit">
@@ -71,7 +135,8 @@
 </Sample>
 
 <Sample {folder} name="LinkList">
-	<LinkList links={data.links} />
+	<State label="All"><LinkList links={data.links} /></State>
+	<State label="Shortened"><LinkList links={data.links} most={2} /></State>
 </Sample>
 
 <Sample {folder} name="NewMusicCard">
@@ -83,6 +148,10 @@
 <Sample {folder} name="NewMusicGroups">
 	<State label="Normal"><NewMusicGroups groups={newMusicGroups} /></State>
 	<State label="Empty"><NewMusicGroups groups={[]} /></State>
+</Sample>
+
+<Sample {folder} name="NewMusicMentions">
+	<NewMusicMentions mentions={data.newMusicMentions} />
 </Sample>
 
 <Sample {folder} name="ReleaseCard">
@@ -120,9 +189,57 @@
 	</State>
 	<State label="With years and choices">
 		<ReleaseFilterForm
-			years
+			{years}
 			choices={{ types: ['album', 'ep'], sort: 'score', from: '1999', to: '2026' }}
 		/>
+	</State>
+</Sample>
+
+<Sample {folder} name="ReleaseHeader">
+	<State label="Full">
+		<ReleaseHeader
+			release={{
+				...data.fullRelease,
+				edition_note: 'Deluxe edition',
+				duration: '4210s',
+				stats: {
+					review_count: 12,
+					average_score: 84.5,
+					listen_count: '0',
+					listener_count: '0',
+					musicbrainz_votes: 0
+				}
+			}}
+		>
+			{#snippet activity()}
+				<MyRelease releaseId="sample-release" onreviewchange={succeed} />
+			{/snippet}
+		</ReleaseHeader>
+	</State>
+	<State label="Missing image, nothing known">
+		<ReleaseHeader release={{ ...data.bareRelease, cover_url: '' }} />
+	</State>
+	<State label="Long text">
+		<ReleaseHeader
+			release={{
+				...data.fullRelease,
+				title: `${data.longText} ${data.longWord}`,
+				disambiguation: data.longText
+			}}
+		/>
+	</State>
+</Sample>
+
+<Sample {folder} name="ReleaseSortForm">
+	<ReleaseSortForm choices={sampleChoices} />
+</Sample>
+
+<Sample {folder} name="ReleaseTracks">
+	<State label="Discs with names, one without tracks">
+		<ReleaseTracks media={[data.medium, data.vinyl, data.emptyMedium]} />
+	</State>
+	<State label="By the artist of the release">
+		<ReleaseTracks media={[data.medium]} releaseCredits={data.oneArtist} />
 	</State>
 </Sample>
 
@@ -132,12 +249,37 @@
 	<State label="Only the average"><Scores average={0} /></State>
 </Sample>
 
+<Sample {folder} name="SearchResults">
+	<State label="Something found">
+		<SearchResults
+			results={{
+				releases: pagerOf(data.manyReleases.slice(0, 3)),
+				artists: pagerOf([data.artist]),
+				tags: pagerOf(data.tags.slice(0, 4)),
+				lists: pagerOf([data.list])
+			}}
+		/>
+	</State>
+	<State label="Nothing found">
+		<SearchResults
+			results={{
+				releases: pagerOf<ReleaseSummary>([]),
+				artists: pagerOf<ArtistSummary>([]),
+				tags: pagerOf<Tag>([]),
+				lists: pagerOf<List>([])
+			}}
+		/>
+	</State>
+</Sample>
+
 <Sample {folder} name="SourcedText">
 	<State label="With a source"><SourcedText content={data.description} /></State>
 	<State label="Without a source">
 		<SourcedText content={{ text: 'Only text.', source_url: '', license: '' }} />
 	</State>
 </Sample>
+
+<Sample {folder} name="TagCollection"><TagCollection pager={pagerOf(data.tags)} /></Sample>
 
 <Sample {folder} name="TagItem">
 	<State label="Normal"><TagItem tag={data.tag} /></State>
@@ -153,8 +295,21 @@
 	<TagLink tag={data.tag} />
 </Sample>
 
-<Sample {folder} name="TrackList">
-	<State label="With a name"><TrackList medium={data.medium} named /></State>
-	<State label="Vinyl numbers, no name"><TrackList medium={data.vinyl} named={false} /></State>
-	<State label="No tracks"><TrackList medium={data.emptyMedium} named /></State>
+<Sample {folder} name="YearRange">
+	<YearRange
+		years={{ first: 1964, last: 2026 }}
+		bind:from={yearFrom}
+		bind:to={yearTo}
+		onchange={() => {}}
+	/>
 </Sample>
+
+<style>
+	.tinted {
+		position: relative;
+		isolation: isolate;
+		inline-size: var(--review-cover-size);
+		aspect-ratio: 1;
+		overflow: hidden;
+	}
+</style>

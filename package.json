@@ -42,6 +42,7 @@
 	},
 	"dependencies": {
 		"@internationalized/date": "^3.12.4",
+		"@lucide/svelte": "^1.96.0",
 		"bits-ui": "^2.24.3",
 		"dompurify": "^3.5.2",
 		"marked": "^18.4.4",

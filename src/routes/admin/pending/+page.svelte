@@ -9,5 +9,5 @@
 
 <Stack>
 	<PageTitle title="Pending items" />
-	{#key data.choices}<PendingQueue choices={data.choices} />{/key}
+	<PendingQueue choices={data.choices} />
 </Stack>

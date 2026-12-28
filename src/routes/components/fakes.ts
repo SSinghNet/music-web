@@ -1,7 +1,7 @@
 import type { Page } from '#lib/api/catalog.ts';
 import { ApiError } from '#lib/api/errors.ts';
 import { Latest } from '#lib/components/admin/latest.svelte.ts';
-import { ReloadablePager } from '#lib/components/library/index.ts';
+import { Pager } from '#lib/state/pager.svelte.ts';
 import { Resource } from '#lib/state/resource.svelte.ts';
 
 export const unavailable = new ApiError(503, 'The server could not answer. Try again in a moment.');
@@ -22,7 +22,7 @@ export const resourceOf = <T>(value: T) => new Resource<T>(async () => value);
 export const latestOf = <T>(value: T) => new Latest<T>(async () => value);
 
 export function pagerOf<T extends { id: string }>(items: T[], first = items.length) {
-	return new ReloadablePager<T>(async (token): Promise<Page<T>> => {
+	return new Pager<T>(async (token): Promise<Page<T>> => {
 		const start = Number(token);
 		const end = start + first;
 		return {
@@ -34,10 +34,10 @@ export function pagerOf<T extends { id: string }>(items: T[], first = items.leng
 }
 
 export function pagerThatFailsAfter<T extends { id: string }>(items: T[]) {
-	const pager = new ReloadablePager<T>(async (token) => {
+	const pager = new Pager<T>(async (token) => {
 		if (token) throw unavailable;
 		return { items, next: 'more', total: items.length * 2 };
 	});
-	void pager.reload().then(pager.load);
+	void pager.reload().then(() => pager.show(2));
 	return pager;
 }

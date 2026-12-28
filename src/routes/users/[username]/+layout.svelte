@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { PlainText } from '#lib/components/library/index.ts';
-	import { Loaded, PageTitle } from '#lib/components/shared/index.ts';
-	import { ProfileFollows } from '#lib/components/social/index.ts';
-	import { Avatar, NavLinks, Stack } from '#lib/components/ui/index.ts';
+	import { Loaded } from '#lib/components/shared/index.ts';
+	import { ProfileHeader } from '#lib/components/social/index.ts';
+	import { NavLinks, Stack } from '#lib/components/ui/index.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import type { LayoutProps } from './$types';
 
@@ -26,12 +25,8 @@
 
 <Loaded resource={data.profile} title="Profile">
 	{#snippet children(profile)}
-		{const name = $derived(profile.display_name || profile.username)}
 		<Stack>
-			<PageTitle title={name} />
-			<Avatar src={profile.picture_url} alt="Picture of {name}" {name} />
-			{#if profile.bio}<PlainText text={profile.bio} />{/if}
-			<ProfileFollows {profile} onchange={data.profile.load} />
+			<ProfileHeader {profile} onchange={data.profile.load} />
 			<NavLinks
 				label="Profile"
 				links={sections.map((section) => ({

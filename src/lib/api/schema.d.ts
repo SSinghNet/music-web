@@ -991,6 +991,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/to-listen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LibraryService_ListToListen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/new-music": {
         parameters: {
             query?: never;
@@ -1098,6 +1114,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/releases/{release_id}/to-listen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["LibraryService_SaveToListen"];
+        post?: never;
+        delete: operations["LibraryService_RemoveToListen"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1813,6 +1845,12 @@ export interface components {
             /** Format: int32 */
             total_size: number;
         };
+        ListToListenResponse: {
+            releases: components["schemas"]["ToListenRelease"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
         ListUserChartYearsResponse: {
             years: number[];
         };
@@ -2062,6 +2100,8 @@ export interface components {
             listened_at?: string;
             review?: components["schemas"]["Review"];
             marked: boolean;
+            /** Format: date-time */
+            to_listen_at?: string;
         };
         ReleaseStats: {
             /** Format: int32 */
@@ -2108,6 +2148,7 @@ export interface components {
         };
         RemoveListItemResponse: Record<string, never>;
         RemoveReleaseTagResponse: Record<string, never>;
+        RemoveToListenResponse: Record<string, never>;
         ResetArtistFieldsBody: {
             fields?: components["schemas"]["ArtistField"][];
         };
@@ -2154,6 +2195,7 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
         };
+        SaveToListenResponse: Record<string, never>;
         ScoreCount: {
             /** Format: int32 */
             lowest_score: number;
@@ -2309,6 +2351,11 @@ export interface components {
             review_count: number;
             /** Format: double */
             average_score: number;
+        };
+        ToListenRelease: {
+            release?: components["schemas"]["ReleaseSummary"];
+            /** Format: date-time */
+            saved_at?: string;
         };
         Tokens: {
             access_token: string;
@@ -4967,6 +5014,38 @@ export interface operations {
             };
         };
     };
+    LibraryService_ListToListen: {
+        parameters: {
+            query?: {
+                page_size?: number;
+                page_token?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListToListenResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     CatalogService_ListNewMusic: {
         parameters: {
             query?: {
@@ -5312,6 +5391,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListReleaseReviewsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    LibraryService_SaveToListen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                release_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveToListenResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    LibraryService_RemoveToListen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                release_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemoveToListenResponse"];
                 };
             };
             /** @description An unexpected error response. */

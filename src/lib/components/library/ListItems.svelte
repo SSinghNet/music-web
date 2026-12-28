@@ -3,13 +3,14 @@
 	import { moveListItem, removeListItem, type ListItem } from '#lib/api/library.ts';
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { ActionError, PagedCollection } from '#lib/components/shared/index.ts';
-	import { Heading, Message } from '#lib/components/ui/index.ts';
+	import { Message, Stack } from '#lib/components/ui/index.ts';
 	import { Action } from '#lib/state/action.svelte.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
 	import ListItemControls from './ListItemControls.svelte';
-	import type { ReloadablePager } from './reloadable-pager.svelte.ts';
+	import Place from './Place.svelte';
+	import type { Pager } from '#lib/state/pager.svelte.ts';
 
-	type Props = { listId: string; pager: ReloadablePager<ListItem>; editable: boolean };
+	type Props = { listId: string; pager: Pager<ListItem>; editable: boolean };
 
 	let { listId, pager, editable }: Props = $props();
 
@@ -60,27 +61,43 @@
 {/snippet}
 
 <section bind:this={region} tabindex="-1" aria-label="Releases in this list">
-	<Heading level={2}>Releases</Heading>
-	<Message>{message}</Message>
-	{#if change.error && !changedIsShown}{@render problem(change.error)}{/if}
-	<PagedCollection {pager} label="Releases">
-		{#snippet item(entry)}
-			{#if entry.release}
-				<ReleaseCard release={entry.release}>
-					<div>Position: {entry.position}</div>
-					{#if editable}
-						<ListItemControls
-							id={entry.id}
-							title={entry.release.title}
-							position={entry.position}
-							last={pager.total}
-							onmove={(position, control) => move(entry, position, control)}
-							onremove={() => remove(entry)}
-						/>
+	<Stack>
+		<Message>{message}</Message>
+		{#if change.error && !changedIsShown}{@render problem(change.error)}{/if}
+		<PagedCollection {pager} label="Releases">
+			{#snippet item(entry)}
+				{#if entry.release}
+					<ReleaseCard release={entry.release}>
+						<div class="controls">
+							<Place term="Position" value={entry.position} />
+							{#if editable}
+								<ListItemControls
+									id={entry.id}
+									title={entry.release.title}
+									position={entry.position}
+									last={pager.total}
+									onmove={(position, control) => move(entry, position, control)}
+									onremove={() => remove(entry)}
+								/>
+							{/if}
+						</div>
 						{#if change.error && changed === entry.id}{@render problem(change.error)}{/if}
-					{/if}
-				</ReleaseCard>
-			{/if}
-		{/snippet}
-	</PagedCollection>
+					</ReleaseCard>
+				{/if}
+			{/snippet}
+		</PagedCollection>
+	</Stack>
 </section>
+
+<style>
+	.controls {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.controls:has(> :global(:last-child:not(:first-child))) {
+		margin-block: calc(-1 * var(--space-small));
+	}
+</style>

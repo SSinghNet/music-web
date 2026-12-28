@@ -10,6 +10,7 @@
 	import { session } from '#lib/state/session.svelte.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
 	import CardTags from './CardTags.svelte';
+	import CoverTint from './CoverTint.svelte';
 	import Scores from './Scores.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 
@@ -60,7 +61,7 @@
 
 <article class="release-card">
 	<div class="panel">
-		{#if release.cover_url}<img class="tint" src={release.cover_url} alt="" loading="lazy" />{/if}
+		<CoverTint src={release.cover_url} lazy />
 	</div>
 	{#if top}<div class="top">{@render top()}</div>{/if}
 	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
@@ -126,17 +127,6 @@
 
 	.release-card :global(:focus-visible) {
 		outline-color: var(--color-text);
-	}
-
-	.tint {
-		position: absolute;
-		inset: 0;
-		inline-size: 100%;
-		block-size: 100%;
-		object-fit: cover;
-		filter: var(--card-tint-filter);
-		opacity: var(--card-tint-strength);
-		scale: 1.5;
 	}
 
 	.top {

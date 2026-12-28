@@ -4,15 +4,19 @@
 		ActionButton,
 		ActionError,
 		ActionForm,
+		Filtered,
 		FilterForm,
 		Loaded,
 		PagedCollection,
+		PagerNav,
 		PageTitle,
 		SearchPicker,
-		SignedIn
+		SignedIn,
+		TitleBar
 	} from '#lib/components/shared/index.ts';
 	import {
 		Button,
+		Heading,
 		Message,
 		Stack,
 		TextArea,
@@ -61,7 +65,7 @@
 	];
 	const pagers = [
 		{ label: 'All items', pager: pagerOf(data.manyReleases.slice(0, 3)) },
-		{ label: 'More to load', pager: pagerOf(data.manyReleases, 6) },
+		{ label: 'More pages', pager: pagerOf(data.manyReleases, 6) },
 		{ label: 'Empty', pager: pagerOf<ReleaseSummary>([]) },
 		{ label: 'Loading', pager: new Pager<ReleaseSummary>(wait) },
 		{ label: 'Error', pager: new Pager<ReleaseSummary>(fail) },
@@ -124,8 +128,19 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="Filtered">
+	<Filtered chosen={2}>
+		{#snippet filters()}
+			<FilterForm label="Sample sidebar">
+				<TextField label="Name" name="name" value="" />
+			</FilterForm>
+		{/snippet}
+		<p>Results</p>
+	</Filtered>
+</Sample>
+
 <Sample {folder} name="FilterForm">
-	<FilterForm label="Sample filter">
+	<FilterForm label="Sample filter" clearable>
 		<TextField label="Name" name="name" value="" />
 		<TextField label="Year" name="year" value="2026" />
 	</FilterForm>
@@ -166,6 +181,18 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="PagerNav">
+	<State label="First page">
+		<PagerNav pager={pagerOf(data.manyReleases, 3)} label="Sample releases" />
+	</State>
+	<State label="Without a count">
+		<PagerNav pager={pagerOf(data.manyReleases, 3)} label="Sample activity" counted={false} />
+	</State>
+	<State label="Error">
+		<PagerNav pager={new Pager<ReleaseSummary>(fail)} label="Sample errors" />
+	</State>
+</Sample>
+
 <Sample {folder} name="PageTitle">
 	<PageTitle title="A page title" />
 </Sample>
@@ -201,4 +228,11 @@
 			<div><Button>Try again</Button></div>
 		</Stack>
 	</State>
+</Sample>
+
+<Sample {folder} name="TitleBar">
+	<TitleBar>
+		{#snippet aside()}<Button>Action</Button>{/snippet}
+		<Heading level={3}>Title</Heading>
+	</TitleBar>
 </Sample>

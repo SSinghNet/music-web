@@ -7,9 +7,10 @@
 		Avatar,
 		Badge,
 		Cluster,
+		Columns,
 		Fact,
 		FactList,
-		Heading,
+		Section,
 		Stack,
 		TextArea,
 		TextField
@@ -17,10 +18,16 @@
 	import { formatMoment, formatNumber } from '#lib/format.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 
+	import EditorHeader from './EditorHeader.svelte';
+
 	type Props = { user: User; onchange: (user: User) => void };
 
 	let { user, onchange }: Props = $props();
 
+	const parents = [
+		{ name: 'Admin', href: resolve('/admin') },
+		{ name: 'Users', href: resolve('/admin/users') }
+	];
 	const own = $derived(session.profile?.id === user.id);
 	const storedUsername = $derived(user.profile.username);
 	const storedName = $derived(user.profile.display_name);
@@ -59,116 +66,127 @@
 
 <div bind:this={region} tabindex="-1" role="group" aria-label="Account of {storedUsername}">
 	<Stack as="article">
-		<Heading level={2}>{storedName}</Heading>
-		{#if user.admin || user.disabled}
-			<Cluster>
-				{#if user.admin}<Badge>Admin</Badge>{/if}
-				{#if user.disabled}<Badge>Disabled</Badge>{/if}
-			</Cluster>
-		{/if}
-		<p>
+		<EditorHeader kind="Edit user" title={storedName} {parents}>
+			{#snippet image()}
+				<Avatar
+					src={user.profile.picture_url}
+					alt="Profile picture of {storedName}"
+					name={storedName}
+				/>
+			{/snippet}
+			{#if user.admin}<Badge>Admin</Badge>{/if}
+			{#if user.disabled}<Badge>Disabled</Badge>{/if}
 			<a href={resolve('/users/[username]', { username: storedUsername })}>
 				See the public profile
 			</a>
-		</p>
-		<FactList>
-			<Fact term="Username">{storedUsername}</Fact>
-			{#if user.created_at}<Fact term="Created">{formatMoment(user.created_at)}</Fact>{/if}
-			<Fact term="Reviews">{formatNumber(user.profile.review_count)}</Fact>
-			<Fact term="Lists">{formatNumber(user.profile.list_count)}</Fact>
-			{#if user.login_blocked_until}
-				<Fact term="Sign-in blocked until">{formatMoment(user.login_blocked_until)}</Fact>
-			{/if}
-		</FactList>
-		{#if user.login_blocked_until}
-			<p>There were too many failed sign-ins.</p>
-			<div>
-				<ActionButton label="Lift the block of {storedUsername}" action={liftBlock}>
-					Lift the block
-				</ActionButton>
-			</div>
-		{/if}
-		<Avatar
-			src={user.profile.picture_url}
-			alt="Profile picture of {storedName}"
-			name={storedName}
-		/>
-		{#if user.profile.picture_url}
-			<div>
-				<ActionButton
-					label="Remove the picture of {storedUsername}"
-					question="Remove the picture of {storedUsername}? This cannot be undone."
-					action={removePicture}
+		</EditorHeader>
+		<Columns>
+			<Section title="Profile">
+				<ActionForm
+					label="Edit {storedUsername}"
+					submitLabel="Save"
+					action={save}
+					doneMessage="User saved."
+					fields={{ username: 'Username', display_name: 'Display name', bio: 'Bio' }}
 				>
-					Remove picture
-				</ActionButton>
-			</div>
-		{/if}
-		<ActionForm
-			label="Edit {storedUsername}"
-			submitLabel="Save"
-			action={save}
-			doneMessage="User saved."
-			fields={{ username: 'Username', display_name: 'Display name', bio: 'Bio' }}
-		>
-			<TextField
-				label="Username"
-				name="username"
-				autocomplete="off"
-				autocapitalize="none"
-				spellcheck={false}
-				required
-				bind:value={username}
-			/>
-			<TextField
-				label="Display name"
-				name="display_name"
-				autocomplete="off"
-				required
-				bind:value={displayName}
-			/>
-			<TextArea label="Bio" name="bio" bind:value={bio} />
-		</ActionForm>
-		{#if own}
-			<p>
-				This is your account. Change your password in <a href={resolve('/settings')}>Settings</a>.
-			</p>
-		{:else}
-			<ActionForm
-				label="Reset password of {storedUsername}"
-				submitLabel="Reset password"
-				action={resetPassword}
-				question="Reset the password of {storedUsername}? This signs them out on every device."
-				doneMessage="Password reset."
-				fields={{ password: 'New password' }}
-			>
-				<TextField
-					label="New password"
-					name="password"
-					type="password"
-					autocomplete="new-password"
-					required
-					bind:value={password}
-				/>
-			</ActionForm>
-			<div>
-				{#if user.disabled}
-					<ActionButton
-						label="Enable {storedUsername}"
-						action={async () => onchange(await updateUser(user.id, { disabled: false }))}
-					>
-						Enable
-					</ActionButton>
+					<TextField
+						label="Username"
+						name="username"
+						autocomplete="off"
+						autocapitalize="none"
+						spellcheck={false}
+						required
+						bind:value={username}
+					/>
+					<TextField
+						label="Display name"
+						name="display_name"
+						autocomplete="off"
+						required
+						bind:value={displayName}
+					/>
+					<TextArea label="Bio" name="bio" bind:value={bio} />
+				</ActionForm>
+			</Section>
+			<Section title="Password">
+				{#if own}
+					<p>
+						This is your account. Change your password in <a href={resolve('/settings')}>
+							Settings
+						</a>.
+					</p>
 				{:else}
-					<ActionButton
-						label="Disable {storedUsername}"
-						question="Disable {storedUsername}? They are signed out and cannot sign in."
-						action={async () => onchange(await updateUser(user.id, { disabled: true }))}
+					<ActionForm
+						label="Reset password of {storedUsername}"
+						submitLabel="Reset password"
+						action={resetPassword}
+						question="Reset the password of {storedUsername}? This signs them out on every device."
+						doneMessage="Password reset."
+						fields={{ password: 'New password' }}
 					>
-						Disable
-					</ActionButton>
+						<TextField
+							label="New password"
+							name="password"
+							type="password"
+							autocomplete="new-password"
+							required
+							bind:value={password}
+						/>
+					</ActionForm>
 				{/if}
-			</div>
-		{/if}
+			</Section>
+			{#snippet side()}
+				<Section title="Account">
+					<Stack>
+						<FactList>
+							<Fact term="Username">{storedUsername}</Fact>
+							{#if user.created_at}<Fact term="Created">{formatMoment(user.created_at)}</Fact>{/if}
+							<Fact term="Reviews">{formatNumber(user.profile.review_count)}</Fact>
+							<Fact term="Lists">{formatNumber(user.profile.list_count)}</Fact>
+							{#if user.login_blocked_until}
+								<Fact term="Sign-in blocked until">{formatMoment(user.login_blocked_until)}</Fact>
+							{/if}
+						</FactList>
+						{#if user.login_blocked_until}
+							<p>There were too many failed sign-ins.</p>
+						{/if}
+						<Cluster>
+							{#if user.login_blocked_until}
+								<ActionButton label="Lift the block of {storedUsername}" action={liftBlock}>
+									Lift the block
+								</ActionButton>
+							{/if}
+							{#if user.profile.picture_url}
+								<ActionButton
+									label="Remove picture of {storedUsername}"
+									question="Remove the picture of {storedUsername}? This cannot be undone."
+									action={removePicture}
+								>
+									Remove picture
+								</ActionButton>
+							{/if}
+							{#if !own}
+								{#if user.disabled}
+									<ActionButton
+										label="Enable {storedUsername}"
+										action={async () => onchange(await updateUser(user.id, { disabled: false }))}
+									>
+										Enable
+									</ActionButton>
+								{:else}
+									<ActionButton
+										label="Disable {storedUsername}"
+										question="Disable {storedUsername}? They are signed out and cannot sign in."
+										action={async () => onchange(await updateUser(user.id, { disabled: true }))}
+									>
+										Disable
+									</ActionButton>
+								{/if}
+							{/if}
+						</Cluster>
+					</Stack>
+				</Section>
+			{/snippet}
+		</Columns>
 	</Stack>
 </div>
