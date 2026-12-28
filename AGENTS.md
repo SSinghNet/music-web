@@ -21,7 +21,7 @@ SvelteKit is configured in `vite.config.ts`. There is no `svelte.config.js`.
 
 ## Rules
 
-- The design is made with the owner, in the real app. New parts follow the release and review pages: sections open on the page with a thin line, the cover's tint only in cards and page headers, icon buttons with tooltips, and colors only from the tokens. The font is Instrument Sans. Ask the owner before changing the look.
+- The design is made with the owner, in the real app. New parts follow the release and review pages: sections open on the page with a thin line, the cover's tint only in cards and page headers, icon buttons with tooltips, and colors only from the tokens. The font is Instrument Sans. Read ADR 5, and ask the owner before changing the look.
 - Build pages from the components in `src/lib/components`. Put visual values only in `src/lib/theme/tokens.css`.
 - Never store a token or put one in an address. Read ADR 2 before changing sign-in.
 - Show text written by users as plain text or through `src/lib/markdown.ts`, never with `{@html}` directly.
