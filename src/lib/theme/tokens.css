@@ -37,6 +37,8 @@
 	--card-shadow-raised: 0 6px 20px light-dark(rgb(24 26 28 / 0.3), rgb(0 0 0 / 0.8));
 	--card-lift: -3px;
 	--card-transition: 150ms ease-out;
+	--found-padding: 0.25rem;
+	--found-font-size: 0.75rem;
 	--card-text-muted: light-dark(#45494d, #c4c8c3);
 	--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.5) brightness(0.6);
 	--card-tint-strength: 0.5;

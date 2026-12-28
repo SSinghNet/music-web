@@ -30,9 +30,9 @@
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 0 var(--space-small);
-		padding: var(--space-small) var(--card-padding);
-		border-block-end: var(--card-border);
-		font-size: var(--font-size-small);
+		padding: var(--found-padding) var(--card-padding);
+		color: var(--card-text-muted);
+		font-size: var(--found-font-size);
 	}
 
 	.source :global(a) {

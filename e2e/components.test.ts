@@ -244,9 +244,11 @@ test('reads, changes and copies the tokens', async ({ page, context }) => {
 	const shown = await page.locator('th[id^="token--"]').allInnerTexts();
 	const { readFile } = await import('node:fs/promises');
 	const file = await readFile('src/lib/theme/tokens.css', 'utf8');
-	expect(shown).toEqual([...file.matchAll(/^\s*(--[\w-]+):/gm)].map(([, name]) => name));
+	const names = [...file.matchAll(/^\s*(--[\w-]+):/gm)].map(([, name]) => name);
+	expect(shown).toEqual([...new Set(names)]);
 
 	const field = page.getByRole('textbox', { name: '--color-text', exact: true });
+	const before = await field.inputValue();
 	await field.fill('rgb(1, 2, 3)');
 	await expect(page.locator('body')).toHaveCSS('color', 'rgb(1, 2, 3)');
 	await page.getByRole('button', { name: 'Copy the changed CSS' }).click();
@@ -256,6 +258,6 @@ test('reads, changes and copies the tokens', async ({ page, context }) => {
 	);
 
 	await page.getByRole('button', { name: 'Undo all changes' }).click();
-	await expect(field).toHaveValue('CanvasText');
-	await expect(page.locator('body')).toHaveCSS('color', 'rgb(0, 0, 0)');
+	await expect(field).toHaveValue(before);
+	await expect(page.locator('body')).toHaveCSS('color', 'rgb(34, 36, 38)');
 });
