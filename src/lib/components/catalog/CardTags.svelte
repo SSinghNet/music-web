@@ -3,34 +3,31 @@
 
 	let { tags }: { tags: { id: string; name: string }[] } = $props();
 
-	const most = 3;
-	const shown = $derived(tags.slice(0, most));
-	const hidden = $derived(tags.slice(most));
+	const shown = $derived(tags.slice(0, 2));
 </script>
 
 {#if tags.length > 0}
 	<ul class="card-tags">
 		{#each shown as tag (tag.id)}<li><TagLink {tag} /></li>{/each}
-		{#if hidden.length > 0}
-			<li title={hidden.map(({ name }) => name).join(', ')}>{hidden.length} more</li>
-		{/if}
 	</ul>
 {/if}
 
 <style>
 	.card-tags {
 		display: flex;
-		flex-wrap: wrap;
+		gap: var(--space-small);
 		margin: 0;
-		padding: calc(var(--space-small) / 2) 0 0;
+		padding: 0;
 		color: var(--card-text-muted);
 		font-size: var(--card-tags-font-size);
 		list-style: none;
 	}
 
-	li:not(:last-child)::after {
-		content: ',';
-		margin-inline-end: 0.35em;
+	li {
+		min-inline-size: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	li :global(a) {
@@ -40,5 +37,9 @@
 
 	li :global(a:hover) {
 		text-decoration: underline;
+	}
+
+	li :global(a:focus-visible) {
+		outline-offset: -2px;
 	}
 </style>

@@ -69,7 +69,6 @@
 			<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
 			<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
 			{#if edition}<div class="edition">{edition}</div>{/if}
-			<CardTags tags={release.tags ?? []} />
 		</div>
 		{#if reviewed || listened || mine?.listened_at}
 			<ReleaseActivity id={checkId} {release} {review} {reviewed} onchange={change} />
@@ -79,6 +78,7 @@
 		<span>{formatDate(release.release_date, 'short')}</span>
 		{#if type}<span class="type">{type}</span>{/if}
 	</div>
+	{#if release.tags?.length}<div class="tags"><CardTags tags={release.tags} /></div>{/if}
 	{#if children}<div class="more">{@render children()}</div>{/if}
 	{#if yours !== undefined || theirs !== undefined || release.average_score !== undefined}
 		<div class="scores"><Scores {yours} {theirs} average={release.average_score} /></div>
@@ -102,7 +102,7 @@
 	.panel {
 		position: relative;
 		z-index: -1;
-		grid-area: 2 / 1 / 7 / 2;
+		grid-area: 2 / 1 / 8 / 2;
 		border: var(--card-border);
 		border-radius: var(--card-radius);
 		background: var(--card-background);
@@ -217,8 +217,15 @@
 		font-size: var(--font-size-small);
 	}
 
-	.more {
+	.tags {
 		grid-row: 5;
+		grid-column: 1;
+		margin-block-start: calc(var(--space-small) / 2 - var(--card-padding));
+		padding: 0 var(--card-padding) var(--card-padding);
+	}
+
+	.more {
+		grid-row: 6;
 		grid-column: 1;
 		border-block-start: var(--card-border);
 		padding: var(--card-padding);
@@ -226,7 +233,7 @@
 	}
 
 	.scores {
-		grid-row: 6;
+		grid-row: 7;
 		grid-column: 1;
 		margin: 0 1px 1px;
 		border-radius: 0 0 var(--card-radius) var(--card-radius);
