@@ -2,7 +2,7 @@
 	import { getReleaseState, markListened, unmarkListened } from '#lib/api/library.ts';
 	import { ActionButton, Loaded } from '#lib/components/shared/index.ts';
 	import { Cluster, Stack } from '#lib/components/ui/index.ts';
-	import { formatDay } from '#lib/format.ts';
+	import { formatLocalDay } from '#lib/format.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import ReleaseLists from './ReleaseLists.svelte';
 	import ReviewEditor from './ReviewEditor.svelte';
@@ -30,7 +30,9 @@
 	<Loaded resource={mine}>
 		{#snippet children(state)}
 			<Cluster>
-				{#if state.listened_at}<span>Listened, marked {formatDay(state.listened_at)}</span>{/if}
+				{#if state.listened_at}<span>
+						Listened, marked {formatLocalDay(state.listened_at)}
+					</span>{/if}
 				<ActionButton action={state.listened_at ? unmark : mark}>
 					{state.listened_at ? 'Unmark as listened' : 'Mark as listened'}
 				</ActionButton>

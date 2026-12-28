@@ -2,7 +2,7 @@
 	import { listListened, unmarkListened } from '#lib/api/library.ts';
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { ActionButton, PagedCollection } from '#lib/components/shared/index.ts';
-	import { formatDay } from '#lib/format.ts';
+	import { formatLocalDay } from '#lib/format.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
 	import { ReloadablePager } from './reloadable-pager.svelte.ts';
 
@@ -22,7 +22,7 @@
 	<PagedCollection pager={releases} label="Listened releases">
 		{#snippet item({ id, release, markedAt })}
 			<ReleaseCard {release}>
-				<div>Marked {formatDay(markedAt)}</div>
+				<div>Marked {formatLocalDay(markedAt)}</div>
 				<div {id}>
 					<ActionButton label="Unmark {release.title} as listened" action={() => unmark(id)}>
 						Unmark

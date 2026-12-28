@@ -62,7 +62,8 @@
 				{#if release.duration}<Fact term="Length">{formatDuration(release.duration)}</Fact>{/if}
 				{#if stats?.average_score !== undefined}
 					<Fact term="Average score">
-						{formatNumber(stats.average_score)} from {formatNumber(stats.review_count)} reviews
+						{formatNumber(stats.average_score)} from {formatNumber(stats.review_count)}
+						{stats.review_count === 1 ? 'review' : 'reviews'}
 					</Fact>
 				{/if}
 				{#if stats?.musicbrainz_rating !== undefined}

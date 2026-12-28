@@ -263,7 +263,7 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 	const form = page.getByRole('form', { name: 'Your review' });
 	const score = form.getByLabel('Score, 0 to 100');
 	const reviews = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
-	await expect(page.getByText('60 from 1 reviews')).toBeVisible();
+	await expect(page.getByText('60 from 1 review')).toBeVisible();
 
 	await form.getByRole('button', { name: 'Save review' }).click();
 	expect(await score.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
@@ -289,7 +289,7 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 
 	page.on('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: 'Delete review' }).press('Enter');
-	await expect(page.getByText('60 from 1 reviews')).toBeVisible();
+	await expect(page.getByText('60 from 1 review')).toBeVisible();
 	await expect(reviews).toHaveCount(1);
 	await expect(page.getByText('Review saved.')).toBeHidden();
 	await expect(score).toHaveValue('');

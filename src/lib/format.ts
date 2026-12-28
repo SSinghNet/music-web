@@ -21,6 +21,11 @@ export function formatDay(timestamp: string | undefined): string {
 	);
 }
 
+export function formatLocalDay(timestamp: string | undefined): string {
+	if (!timestamp) return '';
+	return new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date(timestamp));
+}
+
 export function formatDuration(duration: string | undefined): string {
 	const total = Math.round(Number.parseFloat(duration ?? ''));
 	if (!(total > 0)) return '';

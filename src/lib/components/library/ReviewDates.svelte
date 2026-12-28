@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Review } from '#lib/api/library.ts';
-	import { formatDay } from '#lib/format.ts';
+	import { formatLocalDay } from '#lib/format.ts';
 
 	let { review }: { review: Review } = $props();
 
@@ -8,5 +8,5 @@
 </script>
 
 <div>
-	{formatDay(review.created_at)}{#if edited}, edited {formatDay(review.updated_at)}{/if}
+	{formatLocalDay(review.created_at)}{#if edited}, edited {formatLocalDay(review.updated_at)}{/if}
 </div>

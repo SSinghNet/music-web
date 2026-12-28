@@ -2,7 +2,7 @@
 	import { deleteLink, getLink } from '#lib/api/spotify.ts';
 	import { ActionButton, Loaded } from '#lib/components/shared/index.ts';
 	import { Message, Stack } from '#lib/components/ui/index.ts';
-	import { formatDay } from '#lib/format.ts';
+	import { formatLocalDay } from '#lib/format.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import LinkSpotify from './LinkSpotify.svelte';
 	import SpotifyPlays from './SpotifyPlays.svelte';
@@ -26,7 +26,7 @@
 			</Stack>
 		{:else}
 			<Stack>
-				<p>Spotify is linked{linked_at ? ` since ${formatDay(linked_at)}` : ''}.</p>
+				<p>Spotify is linked{linked_at ? ` since ${formatLocalDay(linked_at)}` : ''}.</p>
 				<div>
 					<ActionButton action={unlink} question="Unlink Spotify?">Unlink Spotify</ActionButton>
 				</div>
