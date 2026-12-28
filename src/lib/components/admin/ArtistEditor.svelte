@@ -3,8 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { listArtistEdits } from '#lib/api/admin-artists.ts';
 	import { getArtist, type Artist } from '#lib/api/catalog.ts';
-	import { PageTitle } from '#lib/components/shared/index.ts';
-	import { Columns, Section } from '#lib/components/ui/index.ts';
+	import { Heading, Columns, Section } from '#lib/components/ui/index.ts';
 	import ArtistEdits from './ArtistEdits.svelte';
 	import ArtistForm from './ArtistForm.svelte';
 	import ArtistPhoto from './ArtistPhoto.svelte';
@@ -28,7 +27,7 @@
 	}
 </script>
 
-{#if !artist.value}<PageTitle title="Edit artist" />{/if}
+{#if !artist.value}<Heading level={1}>Edit artist</Heading>{/if}
 <LookedUp latest={artist}>
 	{#snippet children(current)}
 		<EditorHeader kind="Edit artist" title={current.name} note={current.disambiguation} {parents}>

@@ -5,4 +5,8 @@
 	let { params }: PageProps = $props();
 </script>
 
+<svelte:head>
+	<title>Edit user</title>
+</svelte:head>
+
 {#key params.id}<UserEditor id={params.id} />{/key}

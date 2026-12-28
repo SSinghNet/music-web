@@ -6,8 +6,9 @@
 	import { getRelease, type Release } from '#lib/api/catalog.ts';
 	import { ReleaseCover } from '#lib/components/catalog/index.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
-	import { ActionButton, PageTitle } from '#lib/components/shared/index.ts';
+	import { ActionButton } from '#lib/components/shared/index.ts';
 	import {
+		Heading,
 		Columns,
 		Disclosure,
 		Fact,
@@ -67,7 +68,7 @@
 </script>
 
 <div bind:this={region} tabindex="-1">
-	{#if moved || !release.value}<PageTitle title="Edit release" />{/if}
+	{#if moved || !release.value}<Heading level={1}>Edit release</Heading>{/if}
 	{#if moved}
 		<Message>
 			Everything moved to <a href={resolve('/admin/releases/[id]', { id: moved.id })}>

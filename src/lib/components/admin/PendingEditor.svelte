@@ -11,7 +11,7 @@
 	} from '#lib/api/admin-pending.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
 	import { PlainText } from '#lib/components/library/index.ts';
-	import { ActionButton, PageTitle } from '#lib/components/shared/index.ts';
+	import { ActionButton } from '#lib/components/shared/index.ts';
 	import {
 		Columns,
 		ExternalLink,
@@ -58,7 +58,7 @@
 </script>
 
 <section bind:this={region} tabindex="-1" aria-label="Pending item">
-	{#if !pending.value}<PageTitle title="Pending item" />{/if}
+	{#if !pending.value}<Heading level={1}>Pending item</Heading>{/if}
 	<LookedUp latest={pending}>
 		{#snippet children(detail)}
 			{const item = $derived(detail.item)}

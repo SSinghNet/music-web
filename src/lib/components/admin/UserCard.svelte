@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { resolve } from '$app/paths';
 	import { deleteUserPicture, liftLoginBlock, updateUser, type User } from '#lib/api/admin.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
@@ -159,9 +158,7 @@
 							{/if}
 							{#if user.profile.picture_url}
 								<ActionButton
-									icon={Trash2}
-									hint="Remove picture"
-									label="Remove the picture of {storedUsername}"
+									label="Remove picture of {storedUsername}"
 									question="Remove the picture of {storedUsername}? This cannot be undone."
 									action={removePicture}
 								>

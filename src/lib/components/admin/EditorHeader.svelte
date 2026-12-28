@@ -1,7 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { PageTitle } from '#lib/components/shared/index.ts';
-	import { Breadcrumbs, type Breadcrumb } from '#lib/components/ui/index.ts';
+	import { Breadcrumbs, Heading, type Breadcrumb } from '#lib/components/ui/index.ts';
 
 	type Props = {
 		kind: string;
@@ -22,7 +21,7 @@
 		{#if image}<div class="image">{@render image()}</div>{/if}
 		<div class="about">
 			<div class="muted">{kind}</div>
-			<PageTitle title="{kind}: {title}">{title}</PageTitle>
+			<Heading level={1}>{title}</Heading>
 			{#if note}<div>{note}</div>{/if}
 			{#if children}<div class="facts">{@render children()}</div>{/if}
 		</div>

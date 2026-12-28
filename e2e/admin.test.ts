@@ -776,7 +776,6 @@ test('tags are sorted by name or by most releases', async ({ page }) => {
 	await expect(page.getByRole('link', { name: 'rock' })).toBeVisible();
 	await page.getByLabel('Sort by').click();
 	await page.getByRole('option', { name: 'Most releases' }).click();
-	await page.getByRole('button', { name: 'Sort' }).click();
 	await expect(page).toHaveURL('/admin/tags?sort=releases');
 	await expect(page.getByLabel('Sort by')).toHaveText('Most releases');
 	const sorts = () =>
@@ -1084,7 +1083,7 @@ test('one account is edited, reset, unblocked, disabled and enabled', async ({ p
 	await page.getByRole('button', { name: 'Lift the block of ann' }).click();
 	await expect(blocked).toBeHidden();
 	await expect(group).toBeFocused();
-	const removal = page.getByRole('button', { name: 'Remove the picture of ann' });
+	const removal = page.getByRole('button', { name: 'Remove picture of ann' });
 	await removal.click();
 	await answerQuestion(page, 'Remove picture');
 	await expect(removal).toBeHidden();
