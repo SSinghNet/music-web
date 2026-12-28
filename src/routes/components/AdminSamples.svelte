@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import type { MetadataCandidate } from '#lib/api/admin.ts';
 	import AddRelease from '#lib/components/admin/AddRelease.svelte';
+	import ArtistEdits from '#lib/components/admin/ArtistEdits.svelte';
 	import ArtistForm from '#lib/components/admin/ArtistForm.svelte';
 	import ArtistPhoto from '#lib/components/admin/ArtistPhoto.svelte';
 	import CandidateCard from '#lib/components/admin/CandidateCard.svelte';
@@ -111,6 +112,19 @@
 
 <Sample {folder} name="ArtistEditor">
 	<ArtistEditor id="sample-1" />
+</Sample>
+
+<Sample {folder} name="ArtistEdits">
+	<State label="Edited by hand">
+		<ArtistEdits
+			artistId="sample-1"
+			fields={['ARTIST_FIELD_NAME', 'ARTIST_FIELD_BIO', 'ARTIST_FIELD_IMAGE']}
+			onreset={nothing}
+		/>
+	</State>
+	<State label="Not edited">
+		<ArtistEdits artistId="sample-1" fields={[]} onreset={nothing} />
+	</State>
 </Sample>
 
 <Sample {folder} name="ArtistForm">
