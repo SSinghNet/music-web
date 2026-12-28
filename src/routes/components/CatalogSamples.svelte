@@ -1,0 +1,100 @@
+<script lang="ts">
+	import {
+		ArtistCard,
+		ArtistCredits,
+		ImageCredit,
+		LinkList,
+		NewMusicCard,
+		ReleaseCard,
+		ReleaseFilterForm,
+		SourcedText,
+		TagItem,
+		TagLink,
+		TrackList
+	} from '#lib/components/catalog/index.ts';
+	import { Collection } from '#lib/components/ui/index.ts';
+	import * as data from './sample-data.ts';
+	import Sample from './Sample.svelte';
+	import State from './State.svelte';
+	import States from './States.svelte';
+
+	const folder = 'catalog';
+</script>
+
+<Sample {folder} name="ArtistCard">
+	<States of={data.artists}>
+		{#snippet show(artist)}<ArtistCard {artist} />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="ArtistCredits">
+	<State label="One"><p><ArtistCredits credits={data.oneArtist} /></p></State>
+	<State label="Many"><p><ArtistCredits credits={data.manyArtists} /></p></State>
+</Sample>
+
+<Sample {folder} name="ImageCredit">
+	<State label="Normal"><ImageCredit credit={data.imageCredit} /></State>
+	<State label="Unknown author">
+		<ImageCredit credit={{ ...data.imageCredit, author: '' }} />
+	</State>
+</Sample>
+
+<Sample {folder} name="LinkList">
+	<LinkList links={data.links} />
+</Sample>
+
+<Sample {folder} name="NewMusicCard">
+	<States of={data.newMusic}>
+		{#snippet show(item)}<NewMusicCard {item} />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="ReleaseCard">
+	<States of={data.releases}>
+		{#snippet show(release)}<ReleaseCard {release} />{/snippet}
+	</States>
+	<State label="Many items">
+		<Collection items={data.manyReleases} key={(release) => release.id} label="Many releases">
+			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
+		</Collection>
+	</State>
+</Sample>
+
+<Sample {folder} name="ReleaseFilterForm">
+	<State label="Nothing chosen">
+		<ReleaseFilterForm choices={{ types: [], sort: 'newest', from: '', to: '' }} />
+	</State>
+	<State label="With years and choices">
+		<ReleaseFilterForm
+			years
+			choices={{ types: ['album', 'ep'], sort: 'score', from: '1999', to: '2026' }}
+		/>
+	</State>
+</Sample>
+
+<Sample {folder} name="SourcedText">
+	<State label="With a source"><SourcedText content={data.description} /></State>
+	<State label="Without a source">
+		<SourcedText content={{ text: 'Only text.', source_url: '', license: '' }} />
+	</State>
+</Sample>
+
+<Sample {folder} name="TagItem">
+	<State label="Normal"><TagItem tag={data.tag} /></State>
+	<State label="Long text, no releases"><TagItem tag={data.longTag} /></State>
+	<State label="Many items">
+		<Collection items={data.tags} key={(tag) => tag.id} label="Many tags">
+			{#snippet item(tag)}<TagItem {tag} />{/snippet}
+		</Collection>
+	</State>
+</Sample>
+
+<Sample {folder} name="TagLink">
+	<TagLink tag={data.tag} />
+</Sample>
+
+<Sample {folder} name="TrackList">
+	<State label="With a name"><TrackList medium={data.medium} named /></State>
+	<State label="Vinyl numbers, no name"><TrackList medium={data.vinyl} named={false} /></State>
+	<State label="No tracks"><TrackList medium={data.emptyMedium} named /></State>
+</Sample>

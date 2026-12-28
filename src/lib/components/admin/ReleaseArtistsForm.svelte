@@ -7,9 +7,8 @@
 		type Release
 	} from '#lib/api/catalog.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
-	import { ActionForm } from '#lib/components/shared/index.ts';
+	import { ActionForm, SearchPicker } from '#lib/components/shared/index.ts';
 	import { Button, Stack, TextField } from '#lib/components/ui/index.ts';
-	import SearchPicker from './SearchPicker.svelte';
 
 	type Props = { release: Release; onsaved: (release: Release) => void };
 
@@ -22,6 +21,8 @@
 		const copy = $state(JSON.parse(stored) as ArtistCredit[]);
 		return copy;
 	});
+
+	let found = $state.raw<ArtistSummary>();
 
 	const fields = $derived({
 		artist_credits: 'Artists',
@@ -42,8 +43,11 @@
 		onsaved(await updateRelease(release.id, { artist_credits: { values: credits } }));
 	}
 
-	function add(artist: ArtistSummary) {
-		credits.push({ artist_id: artist.id, name: artist.name, join_phrase: '' });
+	function add(event: SubmitEvent) {
+		event.preventDefault();
+		if (!found) return;
+		credits.push({ artist_id: found.id, name: found.name, join_phrase: '' });
+		found = undefined;
 	}
 </script>
 
@@ -75,14 +79,16 @@
 			</fieldset>
 		{/each}
 	</ActionForm>
-	<SearchPicker
-		label="Find an artist in the catalog"
-		results="Artists found"
-		search={searchArtists}
-	>
-		{#snippet item(artist)}
-			<div>{artist.name} {artist.disambiguation}</div>
-			<Button aria-label="Add {artist.name}" onclick={() => add(artist)}>Add</Button>
-		{/snippet}
-	</SearchPicker>
+	<form aria-label="Add an artist" onsubmit={add}>
+		<Stack>
+			<SearchPicker
+				label="Find an artist in the catalog"
+				search={searchArtists}
+				describe={({ name, disambiguation }) =>
+					disambiguation ? `${name} (${disambiguation})` : name}
+				bind:chosen={found}
+			/>
+			<div><Button type="submit">Add artist</Button></div>
+		</Stack>
+	</form>
 </Stack>

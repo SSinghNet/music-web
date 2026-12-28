@@ -9,10 +9,10 @@
 		type CoverImage
 	} from '#lib/api/admin-releases.ts';
 	import { imageTypes, uploadImage } from '#lib/api/uploads.ts';
-	import { ActionButton } from '#lib/components/shared/index.ts';
+	import { ActionButton, ActionForm } from '#lib/components/shared/index.ts';
 	import {
 		Badge,
-		CheckboxGroup,
+		Checkbox,
 		Cluster,
 		Collection,
 		FileField,
@@ -20,7 +20,6 @@
 		Stack,
 		TextField
 	} from '#lib/components/ui/index.ts';
-	import AdminForm from './AdminForm.svelte';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import { formatMoment } from './moment.ts';
@@ -36,12 +35,11 @@
 		COVER_SOURCE_COVER_ART_ARCHIVE: 'From the Cover Art Archive',
 		COVER_SOURCE_ADMIN: 'Added by an admin'
 	};
-	const showOptions = [{ value: 'shown', label: 'Show this cover' }];
 
 	let files = $state<FileList>();
 	let url = $state('');
-	let showUpload = $state(['shown']);
-	let showUrl = $state(['shown']);
+	let showUpload = $state(true);
+	let showUrl = $state(true);
 	let uploads = $state(0);
 
 	async function refresh() {
@@ -54,7 +52,7 @@
 	}
 
 	async function upload() {
-		await add({ upload_id: await uploadImage(files?.[0]) }, showUpload.length > 0);
+		await add({ upload_id: await uploadImage(files?.[0]) }, showUpload);
 		files = undefined;
 		uploads++;
 	}
@@ -109,7 +107,7 @@
 			{/if}
 		{/snippet}
 	</LookedUp>
-	<AdminForm
+	<ActionForm
 		label="Upload a cover"
 		submitLabel="Upload cover"
 		action={upload}
@@ -131,18 +129,13 @@
 			/>
 		{/key}
 		<p>JPEG, PNG, WebP or GIF, at most 20 MB.</p>
-		<CheckboxGroup
-			legend="After uploading"
-			name="show_upload"
-			options={showOptions}
-			bind:values={showUpload}
-		/>
-	</AdminForm>
-	<AdminForm
+		<Checkbox label="Show this cover" name="show_upload" bind:checked={showUpload} />
+	</ActionForm>
+	<ActionForm
 		label="Add a cover from an address"
 		submitLabel="Add cover"
 		action={async () => {
-			await add({ url }, showUrl.length > 0);
+			await add({ url }, showUrl);
 			url = '';
 		}}
 		waiting="Fetching the image…"
@@ -150,11 +143,6 @@
 		fields={{ url: 'The image address' }}
 	>
 		<TextField label="Image address" name="url" type="url" required bind:value={url} />
-		<CheckboxGroup
-			legend="After adding"
-			name="show_url"
-			options={showOptions}
-			bind:values={showUrl}
-		/>
-	</AdminForm>
+		<Checkbox label="Show this cover" name="show_url" bind:checked={showUrl} />
+	</ActionForm>
 </Stack>

@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Button, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Button, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import { session, type Profile } from '#lib/state/session.svelte.ts';
 
 	let { children }: { children: Snippet<[Profile]> } = $props();
@@ -13,7 +13,7 @@
 {#if session.profile}
 	{@render children(session.profile)}
 {:else if session.starting}
-	<Message>Loading…</Message>
+	<Waiting />
 {:else if session.error}
 	<Stack>
 		<Message kind="error">{session.error.message}</Message>

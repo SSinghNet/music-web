@@ -224,6 +224,15 @@ async function open(page: Page, path: string, { signedIn = true, api = new Api()
 
 const titles = (page: Page) =>
 	page.getByRole('list', { name: 'Releases' }).getByRole('link', { name: /^Release/ });
+const listPicker = (page: Page) => page.getByRole('combobox', { name: 'List', exact: true });
+
+async function expectLists(page: Page, names: string[]) {
+	await listPicker(page).press('ArrowDown');
+	await expect(page.getByRole('option')).toHaveText(names);
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('option')).toHaveCount(0);
+}
+
 const position = (page: Page, n: number) =>
 	page
 		.getByRole('listitem')
@@ -294,8 +303,8 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 	await expect(page.getByText('70 from 2 reviews')).toBeVisible();
 	await expect(reviews.first().getByText('Better now')).toBeVisible();
 
-	page.on('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: 'Delete review' }).press('Enter');
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete review' }).press('Enter');
 	await expect(page.getByText('60 from 1 review')).toBeVisible();
 	await expect(reviews).toHaveCount(1);
 	await expect(page.getByText('Review saved.')).toBeHidden();
@@ -310,15 +319,14 @@ test('a release is added to and removed from your lists', async ({ page }) => {
 	await open(page, '/releases/release-1', { api });
 	const holding = page.getByRole('list', { name: 'Your lists with this release' });
 	const form = page.getByRole('form', { name: 'Add to a list' });
-	const offered = form.getByLabel('List', { exact: true }).getByRole('option');
 	await expect(holding.getByRole('link')).toHaveText(['Winter']);
-	await expect(offered).toHaveText(['New list', 'Summer']);
+	await expectLists(page, ['New list', 'Summer']);
 
 	await form.getByLabel('Name').fill('Spring');
 	await form.getByRole('button', { name: 'Add' }).click();
 	await expect(page.getByText('Added to Spring.')).toBeVisible();
 	await expect(holding.getByRole('link')).toHaveText(['Spring', 'Winter']);
-	await expect(offered).toHaveText(['New list', 'Summer']);
+	await expectLists(page, ['New list', 'Summer']);
 
 	await page.getByRole('button', { name: 'Remove from Spring' }).press('Enter');
 	await expect(page.getByText('Removed from Spring.')).toBeVisible();
@@ -327,7 +335,7 @@ test('a release is added to and removed from your lists', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(holding).toBeHidden();
 	await expect(page.getByRole('region', { name: 'Your lists' })).toBeFocused();
-	await expect(offered).toHaveText(['New list', 'Spring', 'Winter', 'Summer']);
+	await expectLists(page, ['New list', 'Spring', 'Winter', 'Summer']);
 	expect(api.holding).toEqual({});
 });
 
@@ -336,12 +344,21 @@ test('a list that gained the release elsewhere is explained and moved over', asy
 	api.holding = {};
 	await open(page, '/releases/release-1', { api });
 	const form = page.getByRole('form', { name: 'Add to a list' });
-	await form.getByLabel('List', { exact: true }).selectOption('Winter');
+	await listPicker(page).fill('nothing');
+	await expect(form.getByText('Nothing found.')).toBeVisible();
+	await listPicker(page).fill('wint');
+	await expect(page.getByRole('option')).toHaveText(['Winter']);
+	await page.keyboard.press('Enter');
+	await expect(listPicker(page)).toHaveValue('Winter');
+	await expect(form.getByLabel('Name')).toBeHidden();
+	await listPicker(page).fill('not a list');
+	await page.keyboard.press('Tab');
+	await expect(listPicker(page)).toHaveValue('Winter');
 	api.holding = { 'list-1': 'held-1' };
 	await form.getByRole('button', { name: 'Add' }).click();
 	await expect(form.getByRole('alert')).toHaveText('Release is already in the list.');
 	await expect(page.getByRole('button', { name: 'Remove from Winter' })).toBeVisible();
-	await expect(form.getByRole('option')).toHaveText(['New list']);
+	await expectLists(page, ['New list']);
 });
 
 test('a new list is not created twice when adding to it fails', async ({ page }) => {
@@ -354,7 +371,7 @@ test('a new list is not created twice when adding to it fails', async ({ page })
 	await form.getByLabel('Name').fill('Spring');
 	await form.getByRole('button', { name: 'Add' }).click();
 	await expect(form.getByRole('alert')).toBeVisible();
-	await expect(form.getByLabel('List', { exact: true })).toHaveValue('list-2');
+	await expect(listPicker(page)).toHaveValue('Spring');
 	failing = false;
 	await form.getByRole('button', { name: 'Add' }).click();
 	await expect(page.getByText('Added to Spring.')).toBeVisible();
@@ -406,8 +423,8 @@ test('the owner edits and deletes a list', async ({ page }) => {
 	await form.getByLabel('Name').fill('Autumn');
 	await form.getByRole('button', { name: 'Save list' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Autumn');
-	page.on('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: 'Delete list' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete list' }).click();
 	await expect(page).toHaveURL('/users/ann/lists');
 	await expect(page.getByText('Nothing found.')).toBeVisible();
 });
@@ -435,8 +452,9 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await sections.getByRole('link', { name: 'Charts' }).click();
 	const ranks = page.getByRole('list', { name: 'Chart' }).getByText(/^Rank:/);
 	await expect(ranks).toHaveText(['Rank: 1', 'Rank: 1', 'Rank: 3']);
-	await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2020');
-	await page.getByLabel('Year', { exact: true }).selectOption('1997');
+	await expect(page.getByLabel('Year', { exact: true })).toHaveText('2020');
+	await page.getByLabel('Year', { exact: true }).click();
+	await page.getByRole('option', { name: '1997' }).click();
 	await page.getByRole('button', { name: 'Apply' }).click();
 	await expect(page).toHaveURL('/users/ann/charts?kind=album&year=1997');
 	await expect(page.getByRole('link', { name: '1997 no. 1' })).toBeVisible();
@@ -444,7 +462,7 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await expect(page).toHaveURL('/users/ann/charts?kind=track');
 	await expect(page.getByRole('link', { name: '2001 no. 1' })).toBeVisible();
 	await page.goBack();
-	await expect(page.getByLabel('Year', { exact: true })).toHaveValue('1997');
+	await expect(page.getByLabel('Year', { exact: true })).toHaveText('1997');
 });
 
 test('visitors cannot create lists, and unknown users are not found', async ({ page }) => {

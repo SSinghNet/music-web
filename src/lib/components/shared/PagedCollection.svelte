@@ -1,6 +1,6 @@
 <script lang="ts" generics="T extends { id: string }">
 	import type { Snippet } from 'svelte';
-	import { Button, Collection, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Button, Collection, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import type { Pager } from '#lib/state/pager.svelte.ts';
 
 	type Props = { pager: Pager<T>; label: string; item: Snippet<[T]> };
@@ -18,7 +18,7 @@
 		{/if}
 	{/if}
 	{#if pager.loading}
-		<Message>Loading…</Message>
+		<Waiting />
 	{:else if pager.error}
 		<Message kind="error">{pager.error.message}</Message>
 		<div><Button onclick={pager.load}>Try again</Button></div>

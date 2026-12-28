@@ -1,10 +1,12 @@
 @import './tokens.css';
+@import './components.css';
 
 body {
 	max-inline-size: var(--content-max-width);
 	background-color: var(--color-background);
 	color: var(--color-text);
 	font-family: var(--font-family-body);
+	overflow-wrap: anywhere;
 }
 
 a:link {
@@ -36,4 +38,15 @@ fieldset {
 
 :focus-visible {
 	outline-color: var(--color-focus, revert);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::before,
+	::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
 }

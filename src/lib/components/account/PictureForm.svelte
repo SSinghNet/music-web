@@ -2,7 +2,7 @@
 	import { deletePicture, setPicture } from '#lib/api/account.ts';
 	import { imageTypes, uploadImage } from '#lib/api/uploads.ts';
 	import { ActionButton, ActionForm } from '#lib/components/shared/index.ts';
-	import { FileField, Image, Stack } from '#lib/components/ui/index.ts';
+	import { Avatar, FileField, Stack } from '#lib/components/ui/index.ts';
 	import { session, type Profile } from '#lib/state/session.svelte.ts';
 
 	let { profile }: { profile: Profile } = $props();
@@ -20,7 +20,7 @@
 </script>
 
 <Stack>
-	<Image src={profile.picture_url} alt="Your profile picture" size="artist" />
+	<Avatar src={profile.picture_url} alt="Your profile picture" name={profile.display_name} />
 	{#if profile.picture_url}
 		<div>
 			<ActionButton action={remove} question="Remove your profile picture?">

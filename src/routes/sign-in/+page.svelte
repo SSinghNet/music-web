@@ -3,7 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ActionForm, PageTitle } from '#lib/components/shared/index.ts';
-	import { Message, Stack, TextField } from '#lib/components/ui/index.ts';
+	import { Message, Stack, TextField, Waiting } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import { targetAfterSignIn } from './target.ts';
 
@@ -20,7 +20,7 @@
 <Stack>
 	<PageTitle title="Sign in" />
 	{#if session.starting || session.profile}
-		<Message>Loading…</Message>
+		<Waiting />
 	{:else}
 		{#if page.url.searchParams.get('reason') === 'password-changed'}
 			<Message>Your password is changed. Sign in again with the new one.</Message>

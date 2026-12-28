@@ -4,6 +4,7 @@
 	import type { MetadataCandidate } from '#lib/api/admin.ts';
 	import { referenceKey } from '#lib/api/admin.ts';
 	import type { Release } from '#lib/api/catalog.ts';
+	import { ActionForm } from '#lib/components/shared/index.ts';
 	import {
 		Button,
 		Collection,
@@ -12,7 +13,6 @@
 		Stack,
 		TextField
 	} from '#lib/components/ui/index.ts';
-	import AdminForm from './AdminForm.svelte';
 	import CandidateCard from './CandidateCard.svelte';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
@@ -104,7 +104,7 @@
 	{/if}
 	<section>
 		<Heading level={3}>Resolve</Heading>
-		<AdminForm
+		<ActionForm
 			label="Resolve"
 			submitLabel="Resolve"
 			action={save}
@@ -133,6 +133,6 @@
 					bind:value={score}
 				/>
 			{/if}
-		</AdminForm>
+		</ActionForm>
 	</section>
 </Stack>

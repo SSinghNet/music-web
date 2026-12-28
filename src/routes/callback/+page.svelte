@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import { completeLink } from '#lib/api/spotify.ts';
 	import { ActionError, PageTitle } from '#lib/components/shared/index.ts';
-	import { Button, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Button, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import { Action } from '#lib/state/action.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import { readAnswer } from './answer.ts';
@@ -46,7 +46,7 @@
 		<ActionError error={completing.error} />
 		{@render back()}
 	{:else if session.profile || session.starting}
-		<Message>Linking Spotify…</Message>
+		<Waiting>Linking Spotify…</Waiting>
 	{:else if session.error}
 		<Message kind="error">{session.error.message}</Message>
 		<div><Button onclick={session.start}>Try again</Button></div>

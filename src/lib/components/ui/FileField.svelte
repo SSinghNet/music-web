@@ -13,7 +13,7 @@
 	let { label, name, files = $bindable(), id = uid, ...rest }: Props = $props();
 </script>
 
-<Cluster>
-	<label for={id}>{label}</label>
-	<input {...rest} {id} {name} type="file" bind:files />
+<Cluster class="field">
+	<label class="field-label" for={id}>{label}</label>
+	<input {...rest} class={['field-control', rest.class]} {id} {name} type="file" bind:files />
 </Cluster>

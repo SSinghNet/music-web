@@ -13,7 +13,8 @@
 		ExternalLink,
 		Heading,
 		Message,
-		Stack
+		Stack,
+		Waiting
 	} from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 	import CandidateCard from './CandidateCard.svelte';
@@ -45,7 +46,7 @@
 		<Message>No releases found.</Message>
 	{/if}
 	{#if found.loading}
-		<Message>Searching MusicBrainz. This can take 30 seconds.</Message>
+		<Waiting>Searching MusicBrainz. This can take 30 seconds.</Waiting>
 	{:else if found.error}
 		<ActionError error={found.error} />
 		<p>MusicBrainz is often busy.</p>

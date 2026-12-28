@@ -2,7 +2,15 @@
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { getRelease, type Release } from '#lib/api/catalog.ts';
-	import { Cluster, Fact, FactList, Heading, Message, Stack } from '#lib/components/ui/index.ts';
+	import {
+		Cluster,
+		Disclosure,
+		Fact,
+		FactList,
+		Heading,
+		Message,
+		Stack
+	} from '#lib/components/ui/index.ts';
 	import { creditText } from '#lib/api/admin.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
@@ -72,28 +80,23 @@
 			<section>
 				<Heading level={2}>Edit by hand</Heading>
 				<Stack>
-					<section>
-						<Heading level={3}>Details</Heading>
+					<Disclosure title="Details" level={3}>
 						<ReleaseDetailsForm release={current} onsaved={showEdit} />
-					</section>
-					<section>
-						<Heading level={3}>Artists</Heading>
+					</Disclosure>
+					<Disclosure title="Artists" level={3}>
 						<ReleaseArtistsForm release={current} onsaved={showEdit} />
-					</section>
-					<section>
-						<Heading level={3}>Links</Heading>
+					</Disclosure>
+					<Disclosure title="Links" level={3}>
 						<ReleaseLinksForm release={current} onsaved={showEdit} />
-					</section>
-					<section>
-						<Heading level={3}>Description</Heading>
+					</Disclosure>
+					<Disclosure title="Description" level={3}>
 						<ReleaseDescriptionForm release={current} onsaved={showEdit} />
-					</section>
+					</Disclosure>
 				</Stack>
 			</section>
-			<section>
-				<Heading level={2}>Fix a wrong match</Heading>
+			<Disclosure title="Fix a wrong match" level={2}>
 				<RematchForm release={current} onmoved={(release) => (moved = release)} />
-			</section>
+			</Disclosure>
 		{/snippet}
 	</LookedUp>
 {/if}

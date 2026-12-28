@@ -7,13 +7,13 @@
 		children: Snippet;
 	};
 
-	let { type = 'button', children, ...rest }: Props = $props();
+	let { type = 'button', class: className, children, ...rest }: Props = $props();
 </script>
 
-<button {...rest} {type}>{@render children()}</button>
+<button {...rest} {type} class={['button', className]}>{@render children()}</button>
 
 <style>
-	button {
+	.button {
 		justify-self: start;
 	}
 </style>

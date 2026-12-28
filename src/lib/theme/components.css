@@ -1,0 +1,188 @@
+.field,
+.checkbox-field {
+	position: relative;
+}
+
+.checkbox-field {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-small);
+}
+
+.checkbox {
+	display: inline-grid;
+	flex: none;
+	place-content: center;
+	box-sizing: border-box;
+	inline-size: var(--checkbox-size);
+	block-size: var(--checkbox-size);
+	padding: 0;
+}
+
+.checkbox-mark {
+	visibility: hidden;
+}
+
+.checkbox-mark::before {
+	content: var(--checkbox-mark);
+}
+
+.checkbox[data-state='checked'] > .checkbox-mark {
+	visibility: visible;
+}
+
+.select-mark::before {
+	content: var(--select-mark);
+}
+
+.select > .select-mark,
+.menu-trigger > .select-mark {
+	margin-inline-start: var(--space-small);
+}
+
+.popup {
+	max-inline-size: calc(100vw - 2 * var(--popup-padding));
+	max-block-size: var(--popup-max-height);
+	border: var(--popup-border);
+	border-radius: var(--popup-radius);
+	padding: var(--popup-padding);
+	background: var(--popup-background);
+	box-shadow: var(--popup-shadow);
+	color: var(--popup-text);
+	overflow-wrap: anywhere;
+}
+
+.popup[data-select-content] {
+	min-inline-size: var(--bits-select-anchor-width);
+	max-block-size: min(var(--popup-max-height), var(--bits-select-content-available-height));
+}
+
+.popup[data-combobox-content] {
+	min-inline-size: var(--bits-combobox-anchor-width);
+	max-block-size: min(var(--popup-max-height), var(--bits-combobox-content-available-height));
+}
+
+.popup.menu {
+	max-block-size: var(--bits-dropdown-menu-content-available-height);
+	overflow-y: auto;
+}
+
+.popup > .popup-list {
+	min-block-size: 0;
+	scrollbar-width: thin !important;
+}
+
+.option,
+.menu-item {
+	display: block;
+	padding: var(--option-padding);
+	cursor: default;
+}
+
+.menu-item:any-link {
+	color: inherit;
+	cursor: pointer;
+}
+
+.option[data-highlighted],
+.menu-item[data-highlighted] {
+	background: var(--option-highlighted-background);
+	color: var(--option-highlighted-text);
+}
+
+.option[data-selected] {
+	font-weight: var(--option-selected-font-weight);
+}
+
+.option[data-disabled],
+.menu-item[data-disabled] {
+	color: var(--option-disabled-text);
+}
+
+.menu-separator {
+	margin-block: var(--popup-padding);
+	border-block-start: var(--separator);
+}
+
+.dialog-overlay {
+	position: fixed;
+	inset: 0;
+	background: var(--overlay-background);
+}
+
+.dialog {
+	position: fixed;
+	inset: 0;
+	box-sizing: border-box;
+	inline-size: fit-content;
+	block-size: fit-content;
+	max-inline-size: min(var(--dialog-max-width), 100% - 2 * var(--dialog-margin));
+	max-block-size: calc(100% - 2 * var(--dialog-margin));
+	margin: auto;
+	border: var(--dialog-border);
+	border-radius: var(--dialog-radius);
+	padding: var(--dialog-padding);
+	background: var(--dialog-background);
+	box-shadow: var(--dialog-shadow);
+	color: var(--dialog-text);
+	overflow: auto;
+	overflow-wrap: anywhere;
+}
+
+.dialog-title {
+	font-family: var(--font-family-heading);
+}
+
+.dialog-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-small);
+}
+
+.disclosure-mark {
+	margin-inline-end: var(--space-small);
+}
+
+.disclosure-mark::before {
+	content: var(--disclosure-mark-closed);
+}
+
+.disclosure-trigger[data-state='open'] > .disclosure-mark::before {
+	content: var(--disclosure-mark-open);
+}
+
+.avatar {
+	display: grid;
+	place-content: center;
+	box-sizing: border-box;
+	inline-size: var(--avatar-size);
+	block-size: var(--avatar-size);
+	max-inline-size: 100%;
+	border: var(--border-width) var(--border-style) var(--color-border);
+	border-radius: var(--radius);
+	color: var(--color-text-muted);
+	overflow: hidden;
+}
+
+.avatar-image {
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.spinner {
+	display: var(--spinner-display);
+	box-sizing: border-box;
+	inline-size: var(--spinner-size);
+	block-size: var(--spinner-size);
+	border: var(--spinner-border);
+	border-block-start-color: transparent;
+	border-radius: var(--spinner-radius);
+	animation: var(--spinner-animation);
+}
+
+@keyframes spin {
+	to {
+		rotate: 1turn;
+	}
+}

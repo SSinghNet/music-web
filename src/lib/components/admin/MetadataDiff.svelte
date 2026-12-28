@@ -8,8 +8,8 @@
 	import type { Release } from '#lib/api/catalog.ts';
 	import { ApiError } from '#lib/api/errors.ts';
 	import { PlainText } from '#lib/components/library/index.ts';
+	import { ActionForm } from '#lib/components/shared/index.ts';
 	import { Button, CheckboxGroup, Message, Stack } from '#lib/components/ui/index.ts';
-	import AdminForm from './AdminForm.svelte';
 	import { describeDifference, fieldLabel } from './difference.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
@@ -78,7 +78,7 @@
 							{/each}
 						</tbody>
 					</table>
-					<AdminForm
+					<ActionForm
 						label="Apply chosen fields"
 						submitLabel="Apply chosen fields"
 						action={applyChosen}
@@ -92,8 +92,8 @@
 							options={differences.map(({ field }) => ({ value: field, label: fieldLabel(field) }))}
 							bind:values={chosen}
 						/>
-					</AdminForm>
-					<AdminForm
+					</ActionForm>
+					<ActionForm
 						label="Apply everything"
 						submitLabel="Apply all"
 						action={() => apply([])}
@@ -101,7 +101,7 @@
 						waiting={lookupWaiting}
 					>
 						<p>Or apply every difference.</p>
-					</AdminForm>
+					</ActionForm>
 				{:else if !applied}
 					<p>No differences.</p>
 				{/if}

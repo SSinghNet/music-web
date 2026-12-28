@@ -130,7 +130,7 @@ test('the profile is saved and shown everywhere', async ({ page }) => {
 	expect((await request).postDataJSON()).toEqual({ display_name: '  Samuel ', bio: '' });
 	await expect(page.getByText('Your profile is saved.')).toBeVisible();
 	await expect(page.getByLabel('Display name')).toHaveValue('Samuel');
-	await expect(page.getByRole('link', { name: 'Samuel' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Samuel' })).toBeVisible();
 });
 
 test('changing the password signs out and says why', async ({ page }) => {
@@ -176,7 +176,7 @@ test('a picture is uploaded without credentials, then removed', async ({ page })
 		})
 	);
 	await page.goto('/settings');
-	await expect(page.getByText('No image')).toBeVisible();
+	await expect(page.getByRole('main').getByText('S', { exact: true })).toBeVisible();
 	await page.getByLabel('Picture file').setInputFiles(file);
 	const created = page.waitForRequest('**/v1/uploads');
 	const stored = page.waitForRequest((request) => request.url() === uploadUrl);
@@ -196,9 +196,10 @@ test('a picture is uploaded without credentials, then removed', async ({ page })
 	);
 	await expect(page.getByText('Your picture is saved.')).toBeVisible();
 
-	page.once('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: 'Remove picture' }).click();
-	await expect(page.getByText('No image')).toBeVisible();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Remove picture' }).click();
+	await expect(page.getByRole('main').getByText('S', { exact: true })).toBeVisible();
+	await expect(page.getByRole('img', { name: 'Your profile picture' })).toBeHidden();
 	await expect(page.getByText('Your picture is saved.')).toBeHidden();
 	await expect(page.getByRole('button', { name: 'Remove picture' })).toBeHidden();
 });
@@ -212,4 +213,42 @@ test('a file that is not a picture is refused before uploading', async ({ page }
 		.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
 	await page.getByRole('button', { name: 'Upload' }).click();
 	await expect(alert(page)).toHaveText('The file must be a JPEG, PNG, WebP or GIF image.');
+});
+
+test('the account menu works with a keyboard on a small screen', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 480 });
+	await startSignedIn(page);
+	await mock(page, { 'POST /v1/auth/logout': json({}) });
+	await page.goto('/settings');
+	const trigger = page.getByRole('navigation', { name: 'Account' }).getByRole('button');
+	const menu = page.getByRole('menu');
+	await trigger.press('Enter');
+	await expect(page.getByRole('menuitem')).toHaveText([
+		'Profile',
+		'Listened',
+		'Spotify',
+		'Settings',
+		'Sign out'
+	]);
+	await expect(page.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute(
+		'aria-current',
+		'page'
+	);
+	const box = await menu.boundingBox();
+	expect(box?.x).toBeGreaterThanOrEqual(0);
+	expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+	await page.keyboard.press('Escape');
+	await expect(menu).toBeHidden();
+	await expect(trigger).toBeFocused();
+
+	await page.keyboard.press('ArrowDown');
+	await expect(page.getByRole('menuitem', { name: 'Profile' })).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL('/listened');
+	await expect(menu).toBeHidden();
+
+	await trigger.click();
+	await page.getByRole('menuitem', { name: 'Sign out' }).click();
+	await expect(page.getByRole('navigation', { name: 'Account' })).toHaveText('Sign in');
 });

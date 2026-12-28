@@ -11,14 +11,14 @@
 	let { items, key, item, label }: Props = $props();
 </script>
 
-<ul role="list" aria-label={label}>
+<ul class="collection" role="list" aria-label={label}>
 	{#each items as entry (key(entry))}
 		<li>{@render item(entry)}</li>
 	{/each}
 </ul>
 
 <style>
-	ul {
+	.collection {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-item-size), 100%), 1fr));
 		gap: var(--space-medium);
@@ -26,7 +26,7 @@
 		list-style: none;
 	}
 
-	li {
+	.collection > li {
 		min-inline-size: 0;
 	}
 </style>

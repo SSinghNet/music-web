@@ -3,7 +3,7 @@
 	import { addRelease, type MusicBrainzReference } from '#lib/api/admin.ts';
 	import type { Release } from '#lib/api/catalog.ts';
 	import { ActionError } from '#lib/components/shared/index.ts';
-	import { Button, Message } from '#lib/components/ui/index.ts';
+	import { Button, Message, Waiting } from '#lib/components/ui/index.ts';
 	import { Action } from '#lib/state/action.svelte.ts';
 	import { lookupWaiting, referenceFields } from './reference.ts';
 
@@ -24,7 +24,7 @@
 {:else}
 	<Button aria-label="{label}: {title}" disabled={adding.busy} onclick={adding.run}>{label}</Button>
 	{#if adding.busy}
-		<Message>{lookupWaiting}</Message>
+		<Waiting>{lookupWaiting}</Waiting>
 	{:else if adding.error}
 		<ActionError error={adding.error} fields={referenceFields} />
 	{/if}

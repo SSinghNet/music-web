@@ -2,8 +2,15 @@
 	import '#lib/theme/base.css';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { ActionButton } from '#lib/components/shared/index.ts';
-	import { Button, Cluster, ExternalLink, Stack, TextField } from '#lib/components/ui/index.ts';
+	import { AccountMenu } from '#lib/components/account/index.ts';
+	import {
+		Button,
+		Cluster,
+		ExternalLink,
+		NavLinks,
+		Stack,
+		TextField
+	} from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -15,27 +22,14 @@
 
 	void session.start();
 
+	const at = (href: string) => page.url.pathname === href;
+
 	const sections = [
 		{ href: resolve('/new-music'), name: 'New music' },
 		{ href: resolve('/releases'), name: 'Releases' },
 		{ href: resolve('/artists'), name: 'Artists' },
 		{ href: resolve('/tags'), name: 'Tags' }
 	];
-
-	const personal = $derived(
-		session.profile
-			? [
-					{
-						href: resolve('/users/[username]', { username: session.profile.username }),
-						name: session.profile.display_name
-					},
-					{ href: resolve('/listened'), name: 'Listened' },
-					{ href: resolve('/spotify'), name: 'Spotify' },
-					{ href: resolve('/settings'), name: 'Settings' },
-					...(session.admin ? [{ href: resolve('/admin'), name: 'Admin' }] : [])
-				]
-			: [{ href: resolve('/sign-in'), name: 'Sign in' }]
-	);
 </script>
 
 <svelte:window onstorage={session.followOtherTabs} />
@@ -43,25 +37,18 @@
 <Stack>
 	<header>
 		<Cluster>
-			<nav aria-label="Main">
-				<Cluster>
-					{#each sections as { href, name } (href)}
-						<a {href} aria-current={page.url.pathname === href ? 'page' : undefined}>{name}</a>
-					{/each}
-				</Cluster>
-			</nav>
-			<nav aria-label="Account">
-				<Cluster>
-					{#if !session.starting}
-						{#each personal as { href, name } (href)}
-							<a {href} aria-current={page.url.pathname === href ? 'page' : undefined}>{name}</a>
-						{/each}
-					{/if}
-					{#if session.profile}
-						<ActionButton action={session.signOut}>Sign out</ActionButton>
-					{/if}
-				</Cluster>
-			</nav>
+			<NavLinks
+				label="Main"
+				links={sections.map((section) => ({ ...section, current: at(section.href) }))}
+			/>
+			{#if session.profile}
+				<AccountMenu profile={session.profile} />
+			{:else if !session.starting}
+				<NavLinks
+					label="Account"
+					links={[{ href: resolve('/sign-in'), name: 'Sign in', current: at(resolve('/sign-in')) }]}
+				/>
+			{/if}
 			<form role="search" action={resolve('/search')}>
 				<Cluster>
 					<TextField

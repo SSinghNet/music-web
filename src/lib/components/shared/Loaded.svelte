@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
 	import type { Snippet } from 'svelte';
-	import { Button, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Button, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import type { Resource } from '#lib/state/resource.svelte.ts';
 
 	let { resource, children }: { resource: Resource<T>; children: Snippet<[T]> } = $props();
@@ -14,5 +14,5 @@
 		<div><Button onclick={resource.load}>Try again</Button></div>
 	</Stack>
 {:else}
-	<Message>Loading…</Message>
+	<Waiting />
 {/if}
