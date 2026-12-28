@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disc3 from '@lucide/svelte/icons/disc-3';
 	import { albumPick } from '#lib/api/spotify.ts';
 	import AddRelease from '#lib/components/spotify/AddRelease.svelte';
 	import { SpotifyAccount, SpotifyMark, SpotifyPlays } from '#lib/components/spotify/index.ts';
@@ -14,7 +15,7 @@
 </script>
 
 <Sample {folder} name="AddRelease">
-	{#if picked}<AddRelease {picked} label="Add album" />{/if}
+	{#if picked}<AddRelease {picked} label="Add album" icon={Disc3} />{/if}
 </Sample>
 
 <Sample {folder} name="LinkSpotify">

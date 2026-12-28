@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LogOut from '@lucide/svelte/icons/log-out';
 	import {
 		endOtherSessions,
 		endSession,
@@ -40,23 +41,28 @@
 
 <section bind:this={region} tabindex="-1" aria-label="Your sessions">
 	<Stack>
-		<p>
+		<p class="note">
 			Each time you sign in, a session starts. Only its times are kept, not the device or place. A
 			session you end can still be used for up to 15 minutes.
 		</p>
 		<Message>{message}</Message>
-		<PagedCollection pager={sessions} label="Sessions">
+		<PagedCollection pager={sessions} label="Sessions" counted={false} rows>
 			{#snippet item(entry)}
 				{const started = $derived(formatMoment(entry.created_at))}
-				<Stack as="article">
-					<div>
-						{#if entry.current}<div><Badge>This session</Badge></div>{/if}
-						<div>Started: {started}</div>
-						<div>Last used: {formatMoment(entry.last_used_at)}</div>
+				<article class="session">
+					<div class="times">
+						<div class="used">
+							<span>Last used {formatMoment(entry.last_used_at)}</span>
+							{#if entry.current}<Badge>This session</Badge>{/if}
+						</div>
+						<div class="note">Started {started}</div>
 					</div>
 					<div id={entry.id}>
 						<ActionButton
+							icon={LogOut}
+							kind="quiet"
 							label={entry.current ? 'End this session' : `End the session started ${started}`}
+							hint={entry.current ? 'End this session' : 'End session'}
 							question={entry.current
 								? 'End this session? You will be signed out here.'
 								: `End the session started ${started}?`}
@@ -65,7 +71,7 @@
 							End session
 						</ActionButton>
 					</div>
-				</Stack>
+				</article>
 			{/snippet}
 		</PagedCollection>
 		{#if sessions.total > 1}
@@ -80,3 +86,32 @@
 		{/if}
 	</Stack>
 </section>
+
+<style>
+	.session {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-small);
+	}
+
+	.times {
+		min-inline-size: 0;
+	}
+
+	.used {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 var(--space-small);
+	}
+
+	.used :global(.badge) {
+		font-size: var(--type-font-size);
+	}
+
+	.note {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>
