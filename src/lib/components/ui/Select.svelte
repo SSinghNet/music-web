@@ -33,7 +33,7 @@
 			{shown}<span class="select-mark" aria-hidden="true"></span>
 		</Select.Trigger>
 		<Select.Portal>
-			<Select.Content class="popup" aria-label={label}>
+			<Select.Content class="popup" align="start" aria-label={label}>
 				<Select.Viewport class="popup-list">
 					{#each options as option (option.value)}
 						<Select.Item class="option" {...option}>{option.label}</Select.Item>

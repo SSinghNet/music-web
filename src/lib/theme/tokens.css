@@ -135,23 +135,28 @@
 
 	--checkbox-size: 1.25em;
 	--checkbox-mark: '\2713';
-	--select-mark: '\25be';
+	--select-mark-size: 0.5em;
+	--select-mark-weight: 1.5px;
+	--select-mark-line: solid currentColor;
 	--disclosure-mark-closed: '\25b8';
 	--disclosure-mark-open: '\25be';
 
-	--popup-background: var(--color-background);
+	--popup-background: light-dark(#fbfbfa, #2f3235);
 	--popup-text: var(--color-text);
-	--popup-border: solid;
-	--popup-radius: var(--radius);
-	--popup-shadow: none;
-	--popup-padding: 0.25em;
+	--popup-border: var(--card-border);
+	--popup-radius: 0.5rem;
+	--popup-shadow: 0 8px 24px light-dark(rgb(24 26 28 / 0.25), rgb(0 0 0 / 0.6));
+	--popup-padding: 0.25rem;
+	--popup-gap: 0.25rem;
 	--popup-max-height: 20rem;
-	--option-padding: 0.25em;
-	--option-highlighted-background: Highlight;
-	--option-highlighted-text: HighlightText;
-	--option-selected-font-weight: inherit;
-	--option-disabled-text: GrayText;
-	--separator: thin solid;
+	--option-padding: 0.375rem 0.625rem;
+	--option-radius: 0.25rem;
+	--option-highlighted-background: var(--button-hover-background);
+	--option-highlighted-text: var(--color-text);
+	--option-selected-font-weight: var(--font-weight-strong);
+	--option-selected-mark: '\2713' / '';
+	--option-disabled-text: var(--color-text-muted);
+	--separator: var(--card-border);
 
 	--text-area-size: 8rem;
 	--dialog-background: var(--color-surface);

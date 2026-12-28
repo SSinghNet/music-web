@@ -125,6 +125,7 @@
 		<Combobox.Portal>
 			<Combobox.Content
 				class="popup"
+				align="start"
 				aria-label={label}
 				onmousedown={(event) => event.preventDefault()}
 			>

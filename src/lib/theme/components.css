@@ -194,13 +194,50 @@
 	visibility: visible;
 }
 
-.select-mark::before {
-	content: var(--select-mark);
+.select-mark {
+	flex: none;
+	box-sizing: border-box;
+	inline-size: var(--select-mark-size);
+	block-size: var(--select-mark-size);
+	border: var(--select-mark-line);
+	border-width: 0 var(--select-mark-weight) var(--select-mark-weight) 0;
+	translate: 0 -25%;
+	rotate: 45deg;
+}
+
+.select {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	text-align: start;
+	cursor: pointer;
 }
 
 .select > .select-mark,
 .menu-trigger > .select-mark {
-	margin-inline-start: var(--space-small);
+	margin-inline-start: 0.75em;
+}
+
+.combobox {
+	grid-area: 2 / 1 / 3 / -1;
+	padding-inline-end: var(--button-size);
+}
+
+.combobox-trigger {
+	display: grid;
+	grid-area: 2 / 2;
+	place-items: center;
+	inline-size: var(--button-size);
+	border: 0;
+	padding: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.combobox-trigger:disabled {
+	opacity: var(--button-disabled-opacity);
+	cursor: not-allowed;
 }
 
 .popup {
@@ -208,6 +245,7 @@
 	max-block-size: var(--popup-max-height);
 	border: var(--popup-border);
 	border-radius: var(--popup-radius);
+	margin-block: var(--popup-gap);
 	padding: var(--popup-padding);
 	background: var(--popup-background);
 	box-shadow: var(--popup-shadow);
@@ -230,6 +268,11 @@
 	overflow-y: auto;
 }
 
+.field-status {
+	color: var(--color-text-muted);
+	font-size: var(--font-size-small);
+}
+
 .popup > .popup-list {
 	min-block-size: 0;
 	scrollbar-width: thin !important;
@@ -237,14 +280,18 @@
 
 .option,
 .menu-item {
-	display: block;
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-medium);
+	border-radius: var(--option-radius);
 	padding: var(--option-padding);
-	cursor: default;
+	cursor: pointer;
 }
 
 .menu-item:any-link {
 	color: inherit;
-	cursor: pointer;
+	text-decoration: none;
 }
 
 .option[data-highlighted],
@@ -257,9 +304,14 @@
 	font-weight: var(--option-selected-font-weight);
 }
 
+.option[data-selected]::after {
+	content: var(--option-selected-mark);
+}
+
 .option[data-disabled],
 .menu-item[data-disabled] {
 	color: var(--option-disabled-text);
+	cursor: not-allowed;
 }
 
 .menu-separator {
