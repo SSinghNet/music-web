@@ -1,18 +1,36 @@
 <script lang="ts">
 	import type { Link } from '#lib/api/catalog.ts';
-	import { ExternalLink } from '#lib/components/ui/index.ts';
+	import { Button, ExternalLink } from '#lib/components/ui/index.ts';
 	import { siteName } from './site-name.ts';
 
-	let { links }: { links: Link[] } = $props();
+	let { links, most = Infinity }: { links: Link[]; most?: number } = $props();
+
+	let open = $state(false);
+
+	const shown = $derived(open ? links : links.slice(0, most));
 </script>
 
-<ul class="links" role="list">
-	{#each links as link, index (index)}
-		<li><ExternalLink href={link.url}>{siteName(link)}</ExternalLink></li>
-	{/each}
-</ul>
+<div class="link-list">
+	<ul class="links" role="list">
+		{#each shown as link, index (index)}
+			<li><ExternalLink href={link.url}>{siteName(link)}</ExternalLink></li>
+		{/each}
+	</ul>
+	{#if links.length > most}
+		<div>
+			<Button aria-expanded={open} onclick={() => (open = !open)}>
+				{open ? 'Show fewer links' : `Show all ${links.length} links`}
+			</Button>
+		</div>
+	{/if}
+</div>
 
 <style>
+	.link-list {
+		display: grid;
+		gap: var(--space-small);
+	}
+
 	.links {
 		display: flex;
 		flex-wrap: wrap;
