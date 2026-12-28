@@ -6,14 +6,14 @@
 	import ArtistCredits from './ArtistCredits.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 
-	type Props = { release: ReleaseSummary; top?: Snippet; children?: Snippet };
+	type Props = { release: ReleaseSummary; ribbon?: string; top?: Snippet; children?: Snippet };
 
-	let { release, top, children }: Props = $props();
+	let { release, ribbon, top, children }: Props = $props();
 </script>
 
 <article class="release-card">
 	{@render top?.()}
-	<ReleaseCover src={release.cover_url} type={release.type} />
+	<ReleaseCover src={release.cover_url} type={release.type} {ribbon} />
 	<div class="about">
 		<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
 		<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>

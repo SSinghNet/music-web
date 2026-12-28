@@ -74,6 +74,13 @@
 	<Collection items={coverTypes} key={(type) => type} label="Covers by type">
 		{#snippet item(type)}<ReleaseCover src={data.squareImage} {type} />{/snippet}
 	</Collection>
+	<State label="With a ribbon">
+		<Collection items={coverTypes} key={(type) => type} label="Covers with a ribbon">
+			{#snippet item(type)}
+				<ReleaseCover src={data.squareImage} {type} ribbon="Best New Reissue" />
+			{/snippet}
+		</Collection>
+	</State>
 	<State label="Without a cover">
 		<Collection items={coverTypes} key={(type) => type} label="Empty covers by type">
 			{#snippet item(type)}<ReleaseCover src="" {type} />{/snippet}

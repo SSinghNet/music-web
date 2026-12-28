@@ -8,13 +8,12 @@
 </script>
 
 {#if item.release}
-	<ReleaseCard release={item.release}>
+	<ReleaseCard release={item.release} ribbon={item.special_label}>
 		{#snippet top()}
-			<div class={['found', { special: item.special_label }]}>
+			<div class="found">
 				<span class="source">
 					<ExternalLink href={item.link}>{item.source}</ExternalLink>
 				</span>
-				{#if item.special_label}<strong>{item.special_label}</strong>{/if}
 				{#if item.publish_date}
 					<time datetime={item.publish_date} title={formatDay(item.publish_date)}>
 						{formatShortDay(item.publish_date)}
@@ -34,16 +33,6 @@
 		padding: var(--space-small) var(--card-padding);
 		border-block-end: var(--card-border);
 		font-size: var(--font-size-small);
-	}
-
-	.special {
-		border-block-end-color: var(--badge-background);
-		background: var(--badge-background);
-		color: var(--badge-text);
-	}
-
-	.found strong {
-		font-weight: var(--font-weight-strong);
 	}
 
 	.source :global(a) {

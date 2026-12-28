@@ -3,7 +3,9 @@
 	import { Image } from '#lib/components/ui/index.ts';
 	import { typeLabel } from '#lib/filters.ts';
 
-	let { src, type }: { src: string; type: ReleaseType } = $props();
+	type Props = { src: string; type: ReleaseType; ribbon?: string };
+
+	let { src, type, ribbon }: Props = $props();
 
 	const shapes: Partial<Record<ReleaseType, string>> = {
 		RELEASE_TYPE_EP: 'ep',
@@ -22,6 +24,7 @@
 		<span class="record"></span>
 	{/if}
 	<div class="sleeve"><Image {src} alt="" size="cover" /></div>
+	{#if ribbon}<strong class="ribbon">{ribbon}</strong>{/if}
 	{#if label}<span class="type">{label}</span>{/if}
 </div>
 
@@ -93,6 +96,23 @@
 		object-fit: cover;
 		filter: blur(1.25rem);
 		scale: 1.25;
+	}
+
+	.ribbon {
+		position: absolute;
+		inset: var(--ribbon-offset) var(--ribbon-offset) auto auto;
+		inline-size: calc(4 * var(--ribbon-offset));
+		padding-block: 0.25em;
+		translate: 50% -50%;
+		rotate: 45deg;
+		background: var(--badge-background);
+		box-shadow: var(--sleeve-shadow);
+		color: var(--badge-text);
+		font-size: var(--font-size-ribbon);
+		font-weight: var(--font-weight-strong);
+		line-height: 1.25;
+		text-align: center;
+		white-space: nowrap;
 	}
 
 	.type {

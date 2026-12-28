@@ -16,6 +16,7 @@
 	--font-family-heading: inherit;
 
 	--font-size-small: 0.875rem;
+	--font-size-ribbon: 0.8125rem;
 	--font-size-title: 1.0625rem;
 	--font-weight-strong: 650;
 
@@ -48,6 +49,8 @@
 		#181a1c 87% 99%,
 		transparent
 	);
+
+	--ribbon-offset: 3rem;
 
 	--badge-background: #f2545b;
 	--badge-text: #181a1c;
