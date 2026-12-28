@@ -1,4 +1,5 @@
 import { searchArtists, searchLists, searchReleases, searchTags } from '#lib/api/catalog.ts';
+import { keep } from '#lib/state/kept.ts';
 import { Pager } from '#lib/state/pager.svelte.ts';
 import type { PageLoad } from './$types';
 
@@ -8,10 +9,16 @@ export const load: PageLoad = ({ url }) => {
 	return {
 		query,
 		results: {
-			releases: new Pager((token) => searchReleases(query, token)),
-			artists: new Pager((token) => searchArtists(query, token)),
-			tags: new Pager((token) => searchTags(query, token)),
-			lists: new Pager((token) => searchLists(query, token))
+			releases: keep(
+				`releases found ${query}`,
+				() => new Pager((token) => searchReleases(query, token))
+			),
+			artists: keep(
+				`artists found ${query}`,
+				() => new Pager((token) => searchArtists(query, token))
+			),
+			tags: keep(`tags found ${query}`, () => new Pager((token) => searchTags(query, token))),
+			lists: keep(`lists found ${query}`, () => new Pager((token) => searchLists(query, token)))
 		}
 	};
 };

@@ -1,7 +1,7 @@
-import { getTag, listTagReleases } from '#lib/api/catalog.ts';
+import { listTagReleases } from '#lib/api/catalog.ts';
 import { releaseChoices, releaseFilters } from '#lib/filters.ts';
+import { keep } from '#lib/state/kept.ts';
 import { Pager } from '#lib/state/pager.svelte.ts';
-import { Resource } from '#lib/state/resource.svelte.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = ({ params, url }) => {
@@ -9,7 +9,9 @@ export const load: PageLoad = ({ params, url }) => {
 	const filters = releaseFilters(choices);
 	return {
 		choices,
-		tag: new Resource(() => getTag(params.id)),
-		releases: new Pager((token) => listTagReleases(params.id, filters, token))
+		releases: keep(
+			`tag releases ${params.id} ${JSON.stringify(choices)}`,
+			() => new Pager((token) => listTagReleases(params.id, filters, token))
+		)
 	};
 };

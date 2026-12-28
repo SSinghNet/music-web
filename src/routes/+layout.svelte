@@ -1,8 +1,9 @@
 <script lang="ts">
 	import '#lib/theme/base.css';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { AccountMenu } from '#lib/components/account/index.ts';
+	import AccountMenu from '#lib/components/account/AccountMenu.svelte';
 	import {
 		Button,
 		Cluster,
@@ -11,6 +12,7 @@
 		Stack,
 		TextField
 	} from '#lib/components/ui/index.ts';
+	import { expectReturn } from '#lib/state/kept.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -22,6 +24,9 @@
 
 	void session.start();
 
+	beforeNavigate(({ type }) => expectReturn(type === 'popstate'));
+	afterNavigate(() => expectReturn(false));
+
 	const at = (href: string) => page.url.pathname === href;
 
 	const sections = [
@@ -32,7 +37,7 @@
 	];
 </script>
 
-<svelte:window onstorage={session.followOtherTabs} />
+<svelte:window onstorage={session.followOtherTabs} onpageshow={session.followAfterReturn} />
 
 <Stack>
 	<header>

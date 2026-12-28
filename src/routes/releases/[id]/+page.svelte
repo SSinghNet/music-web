@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { AdminReleaseLink, RemoveReview } from '#lib/components/admin/index.ts';
+	import AdminReleaseLink from '#lib/components/admin/AdminReleaseLink.svelte';
+	import RemoveReview from '#lib/components/admin/RemoveReview.svelte';
 	import {
 		ArtistCredits,
 		LinkList,
@@ -41,7 +42,7 @@
 	}
 </script>
 
-<Loaded resource={data.release}>
+<Loaded resource={data.release} title="Release">
 	{#snippet children(release)}
 		{const released = $derived(formatDate(release.release_date))}
 		{const firstReleased = $derived(formatDate(release.first_release_date))}

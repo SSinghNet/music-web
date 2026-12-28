@@ -10,7 +10,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<Loaded resource={data.list}>
+<Loaded resource={data.list} title="List">
 	{#snippet children(list)}
 		{const owner = $derived(
 			session.profile && session.profile.id === list.user?.id ? session.profile : undefined
