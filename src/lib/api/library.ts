@@ -36,11 +36,15 @@ export async function listReleaseReviews(
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
 }
 
-export async function getReleaseState(releaseId: string): Promise<ReleaseState> {
+export async function listReleaseStates(releaseIds: string[]): Promise<ReleaseState[]> {
 	const found = await read(
-		client.GET('/v1/me/release-states', { params: { query: { release_ids: [releaseId] } } })
+		client.GET('/v1/me/release-states', { params: { query: { release_ids: releaseIds } } })
 	);
-	return present(found.states[0]);
+	return found.states;
+}
+
+export async function getReleaseState(releaseId: string): Promise<ReleaseState> {
+	return present((await listReleaseStates([releaseId]))[0]);
 }
 
 export async function putReview(releaseId: string, score: number, text: string): Promise<Review> {
@@ -87,7 +91,17 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 	);
 	return {
 		items: found.releases.flatMap(({ release, marked_at, reviewed, marked }) =>
-			release ? [{ id: release.id, release, markedAt: marked_at, reviewed, marked }] : []
+			release
+				? [
+						{
+							id: release.id,
+							release,
+							markedAt: marked_at,
+							reviewed,
+							marked
+						}
+					]
+				: []
 		),
 		next: found.next_page_token,
 		total: found.total_size

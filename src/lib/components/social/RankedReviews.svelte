@@ -12,9 +12,7 @@
 		<Collection items={reviews} key={(review) => review.id} label={title}>
 			{#snippet item(review)}
 				{#if review.release}
-					<ReleaseCard release={review.release}>
-						<div>Score in this review: {review.score}</div>
-					</ReleaseCard>
+					<ReleaseCard release={review.release} {review} />
 				{/if}
 			{/snippet}
 		</Collection>

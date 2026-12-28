@@ -21,12 +21,17 @@
 		display: block;
 		box-sizing: border-box;
 		inline-size: var(--image-size);
-		block-size: var(--image-size);
+		aspect-ratio: 1;
 		max-inline-size: 100%;
 		border: var(--border-width) var(--border-style) var(--color-border);
 		border-radius: var(--radius);
 		color: var(--color-text-muted);
 		object-fit: contain;
+	}
+
+	span.image {
+		display: grid;
+		place-content: center;
 	}
 
 	.cover {

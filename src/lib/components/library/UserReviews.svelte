@@ -4,26 +4,20 @@
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { keep } from '#lib/state/kept.ts';
-	import { Pager } from '#lib/state/pager.svelte.ts';
-	import ReviewDates from './ReviewDates.svelte';
-	import ReviewText from './ReviewText.svelte';
+	import { ReloadablePager } from './reloadable-pager.svelte.ts';
 
 	let { userId }: { userId: string } = $props();
 
 	const reviews = keep(
 		untrack(() => `user reviews ${userId}`),
-		() => new Pager((token) => listUserReviews(userId, token))
+		() => new ReloadablePager((token) => listUserReviews(userId, token))
 	);
 </script>
 
 <PagedCollection pager={reviews} label="Reviews">
 	{#snippet item(review)}
 		{#if review.release}
-			<ReleaseCard release={review.release}>
-				<div>Score in this review: {review.score}</div>
-				<ReviewDates {review} />
-				<ReviewText markdown={review.text_markdown} />
-			</ReleaseCard>
+			<ReleaseCard release={review.release} {review} onchange={reviews.reload} />
 		{/if}
 	{/snippet}
 </PagedCollection>

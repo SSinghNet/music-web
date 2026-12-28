@@ -21,12 +21,13 @@ function rulesOf(sheet: CSSStyleSheet): CSSRuleList | undefined {
 function declared(rules: CSSRuleList | undefined): [string, string][] {
 	return [...(rules ?? [])].flatMap((rule): [string, string][] => {
 		if (rule instanceof CSSImportRule) return declared(rule.styleSheet?.cssRules);
+		if (rule instanceof CSSMediaRule && !matchMedia(rule.conditionText).matches) return [];
 		if (!(rule instanceof CSSStyleRule)) {
 			return rule instanceof CSSGroupingRule ? declared(rule.cssRules) : [];
 		}
 		if (rule.selectorText !== ':root') return [];
 		return [...rule.style]
-			.filter((name) => name.startsWith('--'))
+			.filter((name) => name.startsWith('--') && !name.startsWith('--lightningcss-'))
 			.map((name) => [name, rule.style.getPropertyValue(name).trim()]);
 	});
 }

@@ -4,6 +4,7 @@
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { keep } from '#lib/state/kept.ts';
+	import { session } from '#lib/state/session.svelte.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 
 	let { userId, kind, year }: { userId: string; kind: ChartKind; year: number } = $props();
@@ -12,14 +13,15 @@
 		untrack(() => `chart ${userId} ${kind} ${year}`),
 		() => new Pager((token) => listChart(userId, kind, year, token))
 	);
+
+	const own = $derived(session.profile?.id === userId);
 </script>
 
 <PagedCollection pager={entries} label="Chart">
 	{#snippet item(entry)}
 		{#if entry.release}
-			<ReleaseCard release={entry.release}>
+			<ReleaseCard release={entry.release} theirScore={own ? undefined : entry.score}>
 				<div>Rank: {entry.rank}</div>
-				<div>Score in this chart: {entry.score}</div>
 			</ReleaseCard>
 		{/if}
 	{/snippet}

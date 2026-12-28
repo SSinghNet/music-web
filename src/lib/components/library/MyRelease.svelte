@@ -7,20 +7,27 @@
 	import ReleaseLists from './ReleaseLists.svelte';
 	import ReviewEditor from './ReviewEditor.svelte';
 
-	type Props = { releaseId: string; onreviewchange: () => Promise<void> };
+	type Props = {
+		releaseId: string;
+		lists?: boolean;
+		onreviewchange: () => Promise<void>;
+		onlistenedchange?: () => void;
+	};
 
-	let { releaseId, onreviewchange }: Props = $props();
+	let { releaseId, lists = true, onreviewchange, onlistenedchange }: Props = $props();
 
 	const mine = new Resource(() => getReleaseState(releaseId));
 	const review = $derived(mine.value?.review);
 
 	async function mark() {
 		await markListened(releaseId);
+		onlistenedchange?.();
 		await refreshListened();
 	}
 
 	async function unmark() {
 		await unmarkListened(releaseId);
+		onlistenedchange?.();
 		await refreshListened();
 	}
 
@@ -59,5 +66,5 @@
 			/>
 		{/snippet}
 	</Loaded>
-	<ReleaseLists {releaseId} />
+	{#if lists}<ReleaseLists {releaseId} />{/if}
 </Stack>

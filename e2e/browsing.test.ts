@@ -25,7 +25,7 @@ const list = {
 };
 
 const answers: Record<string, (query: URLSearchParams) => object> = {
-	'/v1/new-music': () => ({
+	'/v1/new-music': (query) => ({
 		items: [
 			{
 				id: 'item-1',
@@ -35,7 +35,7 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 				publish_date: '2026-12-11T00:00:00Z',
 				special_label: 'Best New Album'
 			}
-		],
+		].filter(({ release }) => query.getAll('types').includes(release.type)),
 		next_page_token: '',
 		total_size: 1
 	}),
@@ -149,7 +149,10 @@ test.beforeEach(async ({ page }) => {
 test('the start page shows new music and filters it', async ({ page }) => {
 	await page.goto('/');
 	await expect(page).toHaveURL('/new-music');
-	await expect(page.getByRole('link', { name: 'Release 1' })).toBeVisible();
+	await expect(
+		page.getByRole('list', { name: 'Albums' }).getByRole('link', { name: 'Release 1' })
+	).toBeVisible();
+	await expect(page.getByRole('heading', { level: 2, name: 'Tracks' })).toHaveCount(0);
 	await expect(page.getByRole('article').getByText('Best New Album')).toBeVisible();
 	await page.getByLabel('Pitchfork').check();
 	await page.getByLabel('Track', { exact: true }).check();

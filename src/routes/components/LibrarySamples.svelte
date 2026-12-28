@@ -7,6 +7,8 @@
 		Listened,
 		MyRelease,
 		PlainText,
+		ReleaseActivity,
+		ReleaseDetails,
 		ReviewCard,
 		ReviewText,
 		UserCharts,
@@ -130,6 +132,20 @@
 	</State>
 	<State label="With a review">
 		<ReviewEditor releaseId="sample-release" review={edited} onchange={succeed} />
+	</State>
+</Sample>
+
+<Sample {folder} name="ReleaseActivity">
+	<State label="Reviewed">
+		<ReleaseActivity release={data.release} review={data.review} />
+	</State>
+	<State label="Listened"><ReleaseActivity release={data.release} reviewed={false} /></State>
+</Sample>
+
+<Sample {folder} name="ReleaseDetails">
+	<State label="Yours"><ReleaseDetails release={data.release} /></State>
+	<State label="By someone else">
+		<ReleaseDetails release={data.release} review={{ ...data.review, user: data.longUser }} />
 	</State>
 </Sample>
 

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { NewMusicCard } from '#lib/components/catalog/index.ts';
-	import { FilterForm, Loaded, PagedCollection, PageTitle } from '#lib/components/shared/index.ts';
+	import { NewMusicGroups } from '#lib/components/catalog/index.ts';
+	import { FilterForm, Loaded, PageTitle } from '#lib/components/shared/index.ts';
 	import { CheckboxGroup, Stack } from '#lib/components/ui/index.ts';
 	import { typeOptions, withChosen } from '#lib/filters.ts';
 	import type { PageProps } from './$types';
@@ -33,7 +33,5 @@
 			</FilterForm>
 		{/snippet}
 	</Loaded>
-	<PagedCollection pager={data.items} label="New music">
-		{#snippet item(entry)}<NewMusicCard item={entry} />{/snippet}
-	</PagedCollection>
+	<NewMusicGroups groups={data.items.groups} />
 </Stack>

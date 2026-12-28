@@ -1,16 +1,24 @@
 :root {
-	--color-background: Canvas;
-	--color-text: CanvasText;
-	--color-text-muted: currentColor;
-	--color-link: LinkText;
-	--color-link-visited: VisitedText;
-	--color-link-active: ActiveText;
-	--color-border: currentColor;
-	--color-error: currentColor;
-	--color-focus: initial;
+	color-scheme: light dark;
 
-	--font-family-body: inherit;
+	--color-background: light-dark(#e5e6e4, #181a1c);
+	--color-text: light-dark(#222426, #e5e6e4);
+	--color-text-muted: light-dark(#565a5e, #a9ada8);
+	--color-link: light-dark(#a81f27, #f2545b);
+	--color-link-visited: var(--color-link);
+	--color-link-active: var(--color-text);
+	--color-border: light-dark(#b4b8b2, #4b4f53);
+	--color-surface: light-dark(#f2f3f1, #222426);
+	--color-error: var(--color-link);
+	--color-focus: var(--color-link);
+
+	--font-family-body: system-ui, sans-serif;
 	--font-family-heading: inherit;
+
+	--font-size-small: 0.875rem;
+	--font-size-ribbon: 0.8125rem;
+	--font-size-title: 1.0625rem;
+	--font-weight-strong: 650;
 
 	--space-small: 0.5rem;
 	--space-medium: 1rem;
@@ -20,6 +28,58 @@
 	--border-style: solid;
 	--radius: 0;
 
+	--card-background: var(--color-surface);
+	--card-border: 1px solid var(--color-border);
+	--card-radius: 0.375rem;
+	--card-padding: 0.75rem;
+	--card-shadow: 0 2px 8px light-dark(rgb(24 26 28 / 0.2), rgb(0 0 0 / 0.6));
+
+	--card-shadow-raised: 0 6px 20px light-dark(rgb(24 26 28 / 0.3), rgb(0 0 0 / 0.8));
+	--card-lift: -3px;
+	--card-transition: 150ms ease-out;
+	--source-bandcamp-background: light-dark(#c3dcdf, #1f4247);
+	--source-npr-background: light-dark(#c9d5ec, #27395c);
+	--source-pitchfork-background: light-dark(#e6cddb, #4a2b3f);
+	--source-stereogum-background: light-dark(#e8dcbc, #4a3c1f);
+	--source-the-needle-drop-background: light-dark(#cfe0c8, #2d4429);
+	--source-other-background: light-dark(#cfd2cd, #393c3f);
+	--found-padding-block: 0.25rem;
+	--found-padding-inline: 0.5rem;
+	--found-font-size: 0.75rem;
+	--score-strip-padding: 0.25rem;
+	--score-strip-font-size: 0.75rem;
+	--card-tags-font-size: 0.6875rem;
+	--tag-strip-background: light-dark(rgb(255 255 255 / 0.25), rgb(0 0 0 / 0.16));
+	--score-strip-background: light-dark(rgb(255 255 255 / 0.45), rgb(0 0 0 / 0.3));
+	--check-size: 1.5rem;
+	--check-border: 1.5px solid currentColor;
+	--type-border: 1px solid light-dark(rgb(24 26 28 / 0.35), rgb(229 230 228 / 0.35));
+	--type-font-size: 0.75rem;
+	--card-text-muted: light-dark(#45494d, #c4c8c3);
+	--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.5) brightness(0.6);
+	--card-tint-strength: 0.5;
+
+	--sleeve-backdrop: light-dark(#cfd2cd, #393c3f);
+	--sleeve-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
+	--record: radial-gradient(
+		closest-side,
+		#e5e6e4 0 4%,
+		#f2545b 4.5% 32%,
+		#181a1c 32.5% 48%,
+		#393c3f 49% 50%,
+		#181a1c 51% 66%,
+		#393c3f 67% 68%,
+		#181a1c 69% 84%,
+		#393c3f 85% 86%,
+		#181a1c 87% 99%,
+		transparent
+	);
+
+	--ribbon-offset: 3rem;
+
+	--badge-background: #f2545b;
+	--badge-text: #181a1c;
+
 	--control-font-family: initial;
 	--control-text: initial;
 	--control-background: initial;
@@ -28,7 +88,7 @@
 	--group-border: initial;
 
 	--content-max-width: none;
-	--collection-item-size: 10rem;
+	--collection-item-size: clamp(10rem, 22vw, 17rem);
 	--cover-size: 10rem;
 	--artist-image-size: 10rem;
 	--avatar-size: 10rem;
@@ -53,19 +113,36 @@
 	--option-disabled-text: GrayText;
 	--separator: thin solid;
 
-	--dialog-background: var(--color-background);
+	--text-area-size: 8rem;
+	--dialog-background: var(--color-surface);
 	--dialog-text: var(--color-text);
-	--dialog-border: solid;
-	--dialog-radius: var(--radius);
-	--dialog-shadow: none;
-	--dialog-padding: 1em;
+	--dialog-border: var(--card-border);
+	--dialog-radius: 0.5rem;
+	--dialog-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+	--dialog-padding: 1.25rem;
+	--dialog-min-width: 24rem;
+	--dialog-title-size: 1.25rem;
 	--dialog-max-width: 40rem;
 	--dialog-margin: 1rem;
-	--overlay-background: rgb(0 0 0 / 0.1);
+	--overlay-background: rgb(0 0 0 / 0.6);
 
 	--spinner-display: none;
 	--spinner-size: 1em;
 	--spinner-border: solid;
 	--spinner-radius: 50%;
 	--spinner-animation: none;
+}
+
+@media (prefers-color-scheme: light) {
+	:root {
+		--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.4) brightness(1.4);
+		--card-tint-strength: 0.4;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--card-lift: 0;
+		--card-transition: 0s;
+	}
 }

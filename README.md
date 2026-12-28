@@ -28,7 +28,7 @@ To try Spotify locally, open `http://127.0.0.1:8000` instead of `localhost`, bec
 
 ## Theming
 
-The app is undesigned on purpose. To style it, change the values in `src/lib/theme/tokens.css`. Every colour, size, border, font and mark is a CSS variable there, set on `:root`, so popups and dialogs at the end of the page get them too. The defaults are the browser's own look.
+The release card is designed, and the rest of the app is not yet. To style it, change the values in `src/lib/theme/tokens.css`. Every colour, size, border, font and mark is a CSS variable there, set on `:root`, so popups and dialogs at the end of the page get them too. What is not designed yet keeps the browser's own look.
 
 - `tokens.css`: the values
 - `base.css`: page, links and form controls

@@ -5,13 +5,13 @@ import type {
 	ReleaseType
 } from '#lib/api/catalog.ts';
 
-const types: Record<string, { api: ReleaseType; label: string }> = {
-	album: { api: 'RELEASE_TYPE_ALBUM', label: 'Album' },
-	ep: { api: 'RELEASE_TYPE_EP', label: 'EP' },
-	single: { api: 'RELEASE_TYPE_SINGLE', label: 'Single' },
-	track: { api: 'RELEASE_TYPE_TRACK', label: 'Track' },
-	broadcast: { api: 'RELEASE_TYPE_BROADCAST', label: 'Broadcast' },
-	other: { api: 'RELEASE_TYPE_OTHER', label: 'Other' }
+const types: Record<string, { api: ReleaseType; label: string; plural: string }> = {
+	album: { api: 'RELEASE_TYPE_ALBUM', label: 'Album', plural: 'Albums' },
+	ep: { api: 'RELEASE_TYPE_EP', label: 'EP', plural: 'EPs' },
+	single: { api: 'RELEASE_TYPE_SINGLE', label: 'Single', plural: 'Singles' },
+	track: { api: 'RELEASE_TYPE_TRACK', label: 'Track', plural: 'Tracks' },
+	broadcast: { api: 'RELEASE_TYPE_BROADCAST', label: 'Broadcast', plural: 'Broadcasts' },
+	other: { api: 'RELEASE_TYPE_OTHER', label: 'Other', plural: 'Other' }
 };
 
 const sorts: Record<string, { api: ReleaseSort; label: string }> = {
@@ -64,6 +64,15 @@ export function releaseFilters(choices: ReleaseChoices): ReleaseFilters {
 
 export function newMusicFilters(choices: NewMusicChoices): NewMusicFilters {
 	return { ...choices, types: choices.types.map((type) => types[type].api) };
+}
+
+export function newMusicGroups(choices: NewMusicChoices) {
+	return Object.entries(types)
+		.filter(([type]) => choices.types.length === 0 || choices.types.includes(type))
+		.map(([type, { plural }]) => ({
+			name: plural,
+			filters: newMusicFilters({ ...choices, types: [type] })
+		}));
 }
 
 export function withChosen(offered: string[], chosen: string[]) {

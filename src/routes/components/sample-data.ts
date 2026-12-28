@@ -62,7 +62,11 @@ export const release: ReleaseSummary = {
 	disambiguation: '',
 	edition_note: '',
 	cover_url: squareImage,
-	average_score: 84.5
+	average_score: 84.5,
+	tags: [
+		{ id: 'sample-1', name: 'trip hop', source: 'TAG_SOURCE_MUSICBRAINZ' },
+		{ id: 'sample-2', name: 'ambient', source: 'TAG_SOURCE_MANUAL' }
+	]
 };
 export const releases: Record<string, ReleaseSummary> = {
 	Normal: release,
@@ -127,7 +131,20 @@ export const newMusic: Record<string, NewMusicItem> = {
 		link: 'https://example.com/review',
 		publish_date: day,
 		special_label: ''
-	}
+	},
+	...Object.fromEntries(
+		['Bandcamp', 'NPR', 'Pitchfork', 'Stereogum', 'The Needle Drop'].map((source) => [
+			`From ${source}`,
+			{
+				id: `sample-new-${source}`,
+				release,
+				source,
+				link: 'https://example.com/review',
+				publish_date: day,
+				special_label: ''
+			}
+		])
+	)
 };
 
 export const artist: ArtistSummary = {
@@ -214,6 +231,7 @@ export const fullRelease: Release = {
 	links: links.slice(0, 2),
 	description,
 	media: [medium],
+	new_music: [],
 	other_editions: [],
 	musicbrainz: {
 		release_group_id: '11111111-1111-4111-8111-111111111111',

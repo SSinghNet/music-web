@@ -2,14 +2,17 @@ import type { PartialDate } from '#lib/api/catalog.ts';
 
 const language = 'en';
 
-export function formatDate(date: PartialDate | undefined): string {
+export function formatDate(
+	date: PartialDate | undefined,
+	month: 'long' | 'short' = 'long'
+): string {
 	if (!date?.year) return '';
 	const at = new Date(0);
 	at.setUTCFullYear(date.year, (date.month || 1) - 1, date.day || 1);
 	return new Intl.DateTimeFormat(language, {
 		timeZone: 'UTC',
 		year: 'numeric',
-		month: date.month ? 'long' : undefined,
+		month: date.month ? month : undefined,
 		day: date.month && date.day ? 'numeric' : undefined
 	}).format(at);
 }
@@ -19,6 +22,15 @@ export function formatDay(timestamp: string | undefined): string {
 	return new Intl.DateTimeFormat(language, { timeZone: 'UTC', dateStyle: 'long' }).format(
 		new Date(timestamp)
 	);
+}
+
+export function formatShortDay(timestamp: string | undefined): string {
+	if (!timestamp) return '';
+	return new Intl.DateTimeFormat(language, {
+		timeZone: 'UTC',
+		month: 'short',
+		day: 'numeric'
+	}).format(new Date(timestamp));
 }
 
 export function formatLocalDay(timestamp: string | undefined): string {
