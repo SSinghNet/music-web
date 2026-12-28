@@ -1,7 +1,6 @@
 export { default as ActivityCard } from './ActivityCard.svelte';
 export { default as ExportData } from './ExportData.svelte';
 export { default as Feed } from './Feed.svelte';
-export { default as Figures } from './Figures.svelte';
 export { default as FollowButton } from './FollowButton.svelte';
 export { default as ProfileFollows } from './ProfileFollows.svelte';
 export { default as ProfileHeader } from './ProfileHeader.svelte';

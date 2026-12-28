@@ -3,12 +3,11 @@
 	import { getStatistics } from '#lib/api/social.ts';
 	import { TagLink } from '#lib/components/catalog/index.ts';
 	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
-	import { Message, Section, Select } from '#lib/components/ui/index.ts';
+	import { Figures, Message, Section, Select } from '#lib/components/ui/index.ts';
 	import { formatDate } from '#lib/format.ts';
 	import { withChosen } from '#lib/filters.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
-	import Figures from './Figures.svelte';
 	import RankedReviews from './RankedReviews.svelte';
 	import StatisticsTable from './StatisticsTable.svelte';
 
@@ -65,11 +64,11 @@
 				{:else}
 					<Figures
 						figures={[
-							{ term: 'Reviews', value: found.review_count },
-							{ term: 'Artists', value: found.artist_count },
+							{ name: 'Reviews', value: found.review_count },
+							{ name: 'Artists', value: found.artist_count },
 							...(found.average_score === undefined
 								? []
-								: [{ term: 'Average score', value: found.average_score }])
+								: [{ name: 'Average score', value: found.average_score }])
 						]}
 					/>
 					<div class="tables">

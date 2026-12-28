@@ -9,7 +9,6 @@
 	import DateFields from '#lib/components/admin/DateFields.svelte';
 	import EditionPicker from '#lib/components/admin/EditionPicker.svelte';
 	import EditorHeader from '#lib/components/admin/EditorHeader.svelte';
-	import Figures from '#lib/components/admin/Figures.svelte';
 	import FormRow from '#lib/components/admin/FormRow.svelte';
 	import Table from '#lib/components/admin/Table.svelte';
 	import {
@@ -178,15 +177,6 @@
 	<State label="Long text">
 		<EditorHeader kind="Edit tag" title={data.longText} {parents} />
 	</State>
-</Sample>
-
-<Sample {folder} name="Figures">
-	<Figures
-		figures={[
-			{ name: 'Escalated', value: 12, href: resolve('/admin/pending') },
-			{ name: 'Sample Magazine', value: 12345 }
-		]}
-	/>
 </Sample>
 
 <Sample {folder} name="FormRow">

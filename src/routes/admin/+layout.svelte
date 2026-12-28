@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { AdminOnly } from '#lib/components/admin/index.ts';
-	import { NavLinks, Stack } from '#lib/components/ui/index.ts';
+	import { NavLinks, placeIn, Stack } from '#lib/components/ui/index.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -27,7 +27,8 @@
 			links={sections.map(({ path, query, name }) => ({
 				href: path + query,
 				name,
-				current: page.url.pathname === path
+				current:
+					path === resolve('/admin') ? page.url.pathname === path : placeIn(page.url.pathname, path)
 			}))}
 		/>
 		{@render children()}

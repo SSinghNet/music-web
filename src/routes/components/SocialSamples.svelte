@@ -3,7 +3,6 @@
 		ActivityCard,
 		ExportData,
 		Feed,
-		Figures,
 		FollowButton,
 		ProfileFollows,
 		ProfileHeader,
@@ -49,15 +48,6 @@
 	<State label="Not following"><FollowButton userId="sample-stranger" onchange={succeed} /></State>
 	<State label="Loading"><FollowButton userId={waitingId} onchange={succeed} /></State>
 	<State label="Error"><FollowButton userId={failingId} onchange={succeed} /></State>
-</Sample>
-
-<Sample {folder} name="Figures">
-	<Figures
-		figures={[
-			{ term: 'Reviews', value: 1234 },
-			{ term: 'Average score', value: 72.5 }
-		]}
-	/>
 </Sample>
 
 <Sample {folder} name="ProfileFollows">

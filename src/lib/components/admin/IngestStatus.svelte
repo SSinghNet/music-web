@@ -2,9 +2,8 @@
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { resolve } from '$app/paths';
 	import { getIngestStatus } from '#lib/api/admin.ts';
-	import { Heading, IconButton, Message, Section } from '#lib/components/ui/index.ts';
+	import { Figures, Heading, IconButton, Message, Section } from '#lib/components/ui/index.ts';
 	import { formatNumber } from '#lib/format.ts';
-	import Figures from './Figures.svelte';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import Table from './Table.svelte';

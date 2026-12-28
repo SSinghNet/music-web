@@ -8,7 +8,13 @@
 <nav class="nav" aria-label={label}>
 	<Cluster>
 		{#each links as { href, name, current } (href)}
-			<a class="nav-link" {href} aria-current={current ? 'page' : undefined}>{name}</a>
+			<a
+				class="nav-link"
+				{href}
+				aria-current={current === 'section' ? 'true' : current ? 'page' : undefined}
+			>
+				{name}
+			</a>
 		{/each}
 	</Cluster>
 </nav>
@@ -37,7 +43,7 @@
 	}
 
 	.nav-link:any-link:hover,
-	.nav-link[aria-current='page'] {
+	.nav-link[aria-current] {
 		color: var(--color-text);
 	}
 
@@ -46,7 +52,7 @@
 		outline-offset: -2px;
 	}
 
-	.nav-link[aria-current='page'] {
+	.nav-link[aria-current] {
 		border-color: var(--badge-background);
 	}
 </style>

@@ -36,13 +36,15 @@
 
 	li {
 		display: flex;
+		flex: none;
 		align-items: center;
-		min-inline-size: 0;
+		max-inline-size: var(--breadcrumb-max-width);
 	}
 
-	li:first-child {
-		flex: none;
-		max-inline-size: 50%;
+	li:last-child {
+		flex: 0 1 auto;
+		min-inline-size: 0;
+		max-inline-size: none;
 	}
 
 	li :global(svg) {

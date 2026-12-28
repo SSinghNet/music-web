@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import AccountMenu from '#lib/components/account/AccountMenu.svelte';
-	import { IconButton, NavLinks, TextField } from '#lib/components/ui/index.ts';
+	import { IconButton, NavLinks, placeIn, TextField } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 
 	const sections = [
@@ -26,7 +26,10 @@
 		<div class="sections">
 			<NavLinks
 				label="Main"
-				links={sections.map((section) => ({ ...section, current: at(section.href) }))}
+				links={sections.map((section) => ({
+					...section,
+					current: placeIn(page.url.pathname, section.href)
+				}))}
 			/>
 		</div>
 		<form role="search" action={resolve('/search')}>

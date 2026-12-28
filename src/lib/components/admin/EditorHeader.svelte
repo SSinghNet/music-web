@@ -41,7 +41,7 @@
 	}
 
 	.image {
-		--avatar-size: 100%;
+		--avatar-size: var(--admin-image-size);
 
 		flex: none;
 		inline-size: var(--admin-image-size);

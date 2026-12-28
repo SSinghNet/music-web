@@ -19,10 +19,15 @@
 
 <style>
 	.figures {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(var(--admin-figure-width), 100%), 1fr));
-		gap: var(--space-medium);
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-medium) var(--figure-gap);
 		margin: 0;
+	}
+
+	.figures > div {
+		display: flex;
+		flex-direction: column-reverse;
 	}
 
 	dt {

@@ -17,6 +17,7 @@
 		ExternalLink,
 		Fact,
 		FactList,
+		Figures,
 		FileField,
 		Heading,
 		IconButton,
@@ -261,6 +262,15 @@
 		<Fact term="Link"><a href="#ui-FactList">A link</a></Fact>
 		<Fact term={data.longText}>{data.longText}</Fact>
 	</FactList>
+</Sample>
+
+<Sample {folder} name="Figures">
+	<Figures
+		figures={[
+			{ name: 'Escalated', value: 12, href: resolve('/admin/pending') },
+			{ name: 'Sample Magazine', value: 12345 }
+		]}
+	/>
 </Sample>
 
 <Sample {folder} name="FileField">
