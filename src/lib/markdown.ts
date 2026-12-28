@@ -11,7 +11,9 @@ const parser = new Marked({
 
 const sanitizer = createSanitizer(window);
 sanitizer.addHook('afterSanitizeAttributes', (node) => {
-	if (node.tagName === 'A') node.setAttribute('rel', 'nofollow noopener noreferrer');
+	if (node.tagName !== 'A') return;
+	if (node.hasAttribute('href')) node.setAttribute('target', '_blank');
+	node.setAttribute('rel', 'nofollow noopener noreferrer');
 });
 
 function parsed(markdown: string): string {

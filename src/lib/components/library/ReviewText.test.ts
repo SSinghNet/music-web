@@ -10,7 +10,7 @@ it('renders Markdown', () => {
 		'<p>A <strong>great</strong> record.</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>'
 	);
 	expect(html('[site](https://example.com)')).toBe(
-		'<p><a href="https://example.com" rel="nofollow noopener noreferrer">site</a></p>'
+		'<p><a href="https://example.com" target="_blank" rel="nofollow noopener noreferrer">site</a></p>'
 	);
 	expect(html('# Title')).toBe('<p><strong>Title</strong></p>');
 });

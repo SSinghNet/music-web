@@ -14,7 +14,7 @@
 </script>
 
 {#if isWebUrl}
-	<a class="external-link" {href} rel="noreferrer noopener">{@render children()}</a>
+	<a class="external-link" {href} target="_blank" rel="noreferrer noopener">{@render children()}</a>
 {:else}
 	{@render children()}
 {/if}
