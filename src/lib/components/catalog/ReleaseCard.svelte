@@ -65,6 +65,11 @@
 		transition: box-shadow var(--card-transition);
 	}
 
+	.top ~ .cover,
+	.release-card:has(> .top) .panel {
+		border-start-start-radius: 0;
+	}
+
 	.release-card:hover {
 		translate: 0 var(--card-lift);
 	}

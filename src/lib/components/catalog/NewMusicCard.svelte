@@ -35,7 +35,6 @@
 		align-items: end;
 		justify-content: space-between;
 		gap: calc(var(--space-small) / 2);
-		padding-inline: var(--space-small);
 		font-size: var(--found-font-size);
 	}
 
