@@ -35,6 +35,8 @@ function messageFor(status: number, detail = ''): string {
 			return detail ? `${detail[0].toUpperCase()}${detail.slice(1)}.` : 'This already exists.';
 		case 429:
 			return 'Too many attempts. Try again later.';
+		case 501:
+			return 'This is not set up on the server.';
 		default:
 			return 'The server could not answer. Try again in a moment.';
 	}

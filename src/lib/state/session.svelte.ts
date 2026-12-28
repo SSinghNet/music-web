@@ -47,7 +47,7 @@ export class Session {
 	}
 
 	update(profile: Profile) {
-		this.profile = profile;
+		if (this.profile?.id === profile.id) this.profile = profile;
 	}
 
 	followOtherTabs = (event: StorageEvent) => {
