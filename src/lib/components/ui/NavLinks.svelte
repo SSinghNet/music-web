@@ -12,3 +12,41 @@
 		{/each}
 	</Cluster>
 </nav>
+
+<style>
+	.nav {
+		border-block-end: var(--row-border);
+	}
+
+	.nav > :global(.cluster) {
+		gap: 0 var(--tab-gap);
+	}
+
+	.nav-link {
+		border-block-end: var(--site-current-width) solid transparent;
+		padding-block: var(--space-small) calc(var(--space-small) - var(--site-current-width));
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+		font-weight: var(--button-font-weight);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.nav-link:any-link {
+		color: var(--color-text-muted);
+	}
+
+	.nav-link:any-link:hover,
+	.nav-link[aria-current='page'] {
+		color: var(--color-text);
+	}
+
+	.nav-link:focus-visible {
+		outline-color: var(--color-text);
+		outline-offset: -2px;
+	}
+
+	.nav-link[aria-current='page'] {
+		border-color: var(--badge-background);
+	}
+</style>
