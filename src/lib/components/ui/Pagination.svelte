@@ -51,7 +51,7 @@
 			<span aria-hidden="true">Page</span>
 			<input
 				class="field-control number"
-				inputmode="numeric"
+				enterkeyhint="go"
 				autocomplete="off"
 				aria-label="Page, 1 to {pages}"
 				bind:value={typed}

@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+import type { Page } from '#lib/api/catalog.ts';
 import { ApiError } from '#lib/api/errors.ts';
 import { byToken, Pager } from './pager.svelte';
 
@@ -97,6 +98,27 @@ it('keeps the page when the next one fails, and can try again', async () => {
 	expect(pager.error?.message).toBe('busy');
 	await pager.retry();
 	expect(pager).toMatchObject({ page: 2, items: rows.slice(25, 50), error: undefined });
+});
+
+it('steps back when the token of the wanted page is gone', async () => {
+	const all = { items: [{ id: 'a' }], next: 'second', total: 0 };
+	const none = { items: [], next: '', total: 0 };
+	const fetchPage = vi
+		.fn<(token: string) => Promise<Page<{ id: string }>>>()
+		.mockResolvedValueOnce(all)
+		.mockResolvedValueOnce({ ...all, next: 'third' })
+		.mockResolvedValueOnce(none)
+		.mockResolvedValueOnce(none)
+		.mockRejectedValueOnce(new ApiError(503, 'busy'))
+		.mockResolvedValue({ ...all, next: '' });
+	const pager = new Pager(byToken(fetchPage));
+	await settled(pager);
+	await pager.show(2);
+	await pager.show(3);
+	expect(pager.error?.message).toBe('busy');
+	await pager.retry();
+	expect(pager).toMatchObject({ page: 2, items: all.items, hasMore: false, error: undefined });
+	expect(fetchPage.mock.calls.flat()).not.toContain(undefined);
 });
 
 it('reloads the page it is on', async () => {

@@ -169,6 +169,11 @@
 			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
 		</PagedCollection>
 	</State>
+	<State label="Without its range">
+		<PagedCollection pager={pagerOf(data.manyReleases, 3)} label="Without its range" range={false}>
+			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
+		</PagedCollection>
+	</State>
 	<State label="Empty, with its own text">
 		<PagedCollection pager={pagerOf<ReleaseSummary>([])} label="Empty, with its own text">
 			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
