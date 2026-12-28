@@ -90,9 +90,56 @@ Apache listens on 8080 and forwards `/v1` to `API_UPSTREAM`, which defaults to `
 
 ## Deploy
 
-1. Run `npm run build`, with `VITE_API_URL` if the API is at another address.
+1. Run `npm ci` and `npm run build`. Set `VITE_API_URL` for the build if the API is at another address.
 2. Copy everything in `build/` to the document root, including the hidden file `.htaccess`.
+3. Set `SPOTIFY_REDIRECT_URI` of `music-central` to `/callback` on the app's address, such as `https://music.example.com/callback`, and add the same address in Spotify's dashboard.
 
-The app must be at the root of its domain, not in a subfolder. Apache needs `mod_rewrite` and must allow `.htaccess` files. With `mod_headers`, browsers also cache the app's files.
+The app must be at the root of its domain, not in a subfolder, and needs HTTPS.
 
-If the API is at another address, `music-central` must allow requests from the web app's origin. Otherwise Apache must forward `/v1` to it.
+Apache needs `mod_rewrite`, `Options FollowSymLinks` and `AllowOverride FileInfo` for the document root. With `mod_headers`, it also sends the caching and security headers, and with `mod_deflate` and `mod_filter` it compresses the app's files. The app works without those three, but slower and with less protection.
+
+### The API behind the same Apache
+
+This needs `mod_proxy` and `mod_proxy_http`. Leave `VITE_API_URL` unset.
+
+```apache
+<VirtualHost *:443>
+	ServerName music.example.com
+	SSLEngine on
+	SSLCertificateFile /path/to/fullchain.pem
+	SSLCertificateKeyFile /path/to/privkey.pem
+
+	DocumentRoot /var/www/music-web
+	<Directory /var/www/music-web>
+		Options FollowSymLinks
+		AllowOverride FileInfo
+		Require all granted
+	</Directory>
+
+	<Location /v1>
+		AddOutputFilterByType DEFLATE application/json
+	</Location>
+	ProxyPass /v1 http://api-server:8082/v1 timeout=120
+</VirtualHost>
+```
+
+Use HTTPS or a private network between Apache and the API, because passwords and tokens go over it.
+
+### The API at another address
+
+Use this if Apache may only serve files. Build with `VITE_API_URL=https://api.example.com`. The app and the API must share a parent domain, or the browser does not send the sign-in cookie.
+
+The API must allow the app's origin. `music-central` has no setting for that yet, so a proxy in front of it has to answer `OPTIONS` requests and add these headers to every answer, errors included:
+
+```
+Access-Control-Allow-Origin: https://music.example.com
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE
+Access-Control-Allow-Headers: Authorization, Content-Type
+```
+
+### Check it
+
+```sh
+./check-server.sh https://music.example.com
+```
