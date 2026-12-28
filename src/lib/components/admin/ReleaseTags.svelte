@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import { addReleaseTag, removeReleaseTag } from '#lib/api/admin-releases.ts';
 	import type { Release } from '#lib/api/catalog.ts';
 	import { TagLink } from '#lib/components/catalog/index.ts';
@@ -21,14 +22,19 @@
 
 <Stack>
 	{#if release.tags.length > 0}
-		<ul aria-label="Tags on this release">
+		<ul class="tags" aria-label="Tags on this release">
 			{#each release.tags as tag (tag.id)}
 				<li>
-					<TagLink {tag} />
-					{tag.source === 'TAG_SOURCE_MANUAL' ? 'added by hand' : 'from MusicBrainz'}
+					<span class="name"><TagLink {tag} /></span>
+					<span class="source">
+						{tag.source === 'TAG_SOURCE_MANUAL' ? 'added by hand' : 'from MusicBrainz'}
+					</span>
 					<span id={rowId(tag.id)}>
 						<ActionButton
+							icon={X}
 							label="Remove tag {tag.name}"
+							hint="Remove"
+							kind="quiet"
 							question="Remove the tag {tag.name} from this release?"
 							action={async () => {
 								const focusNext = nextRowFocus(tag.id);
@@ -56,3 +62,32 @@
 		<TextField label="Tag" name="name" required maxlength={100} bind:value={name} />
 	</ActionForm>
 </Stack>
+
+<style>
+	.tags {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tags > li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-small);
+	}
+
+	.tags > li + li {
+		border-block-start: var(--row-border);
+	}
+
+	.name {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.source {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

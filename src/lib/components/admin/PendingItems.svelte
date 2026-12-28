@@ -4,7 +4,7 @@
 	import { restoreFocus } from '#lib/components/library/focus.ts';
 	import type { ReloadablePager } from '#lib/components/library/index.ts';
 	import { ActionButton, PagedCollection } from '#lib/components/shared/index.ts';
-	import { Button, Checkbox, Cluster, Heading, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Button, Checkbox, Cluster, Message, Section, Stack } from '#lib/components/ui/index.ts';
 	import { isOpen, pendingTitle } from './pending.ts';
 	import PendingCard from './PendingCard.svelte';
 
@@ -41,8 +41,7 @@
 	}
 </script>
 
-<section bind:this={region} tabindex="-1" aria-label="Items">
-	<Heading level={2}>Items</Heading>
+<Section title="Items" bind:element={region}>
 	<Stack>
 		{#if open.length > 0}
 			<Cluster>
@@ -60,18 +59,48 @@
 			</Cluster>
 		{/if}
 		<Message>{dismissed === undefined ? '' : `Items dismissed: ${dismissed}`}</Message>
-		<PagedCollection pager={items} label="Pending items">
+		<PagedCollection pager={items} label="Pending items" rows>
 			{#snippet item(entry)}
-				{#if isOpen(entry)}
-					<Checkbox
-						label="Choose {pendingTitle(entry)}"
-						name="chosen"
-						value={entry.id}
-						bind:checked={() => marked.has(entry.id), (on) => mark(entry.id, on)}
-					/>
-				{/if}
-				<PendingCard item={entry} onchange={items.reload} />
+				<div class="entry">
+					{#if isOpen(entry)}
+						<div class="choose">
+							<Checkbox
+								label="Choose {pendingTitle(entry)}"
+								name="chosen"
+								value={entry.id}
+								bind:checked={() => marked.has(entry.id), (on) => mark(entry.id, on)}
+							/>
+						</div>
+					{/if}
+					<div class="card"><PendingCard item={entry} onchange={items.reload} /></div>
+				</div>
 			{/snippet}
 		</PagedCollection>
 	</Stack>
-</section>
+</Section>
+
+<style>
+	.entry {
+		display: flex;
+		align-items: start;
+		gap: var(--space-small);
+	}
+
+	.choose {
+		flex: none;
+		margin-block-start: calc(-1 * var(--row-padding));
+	}
+
+	.choose :global(.checkbox-label) {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.card {
+		flex: 1;
+		min-inline-size: 0;
+	}
+</style>

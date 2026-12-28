@@ -5,14 +5,7 @@
 	import { referenceKey } from '#lib/api/admin.ts';
 	import type { Release } from '#lib/api/catalog.ts';
 	import { ActionForm } from '#lib/components/shared/index.ts';
-	import {
-		Button,
-		Collection,
-		Heading,
-		Message,
-		Stack,
-		TextField
-	} from '#lib/components/ui/index.ts';
+	import { Button, Collection, Message, Section, TextField } from '#lib/components/ui/index.ts';
 	import CandidateCard from './CandidateCard.svelte';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
@@ -20,6 +13,7 @@
 	import { needsScore } from './pending.ts';
 	import { busyMessage, emptyReference, lookupWaiting, referenceFields } from './reference.ts';
 	import ReferenceFields from './ReferenceFields.svelte';
+	import Sections from './Sections.svelte';
 
 	type Props = {
 		item: PendingItem;
@@ -70,10 +64,9 @@
 	<Button aria-label="Choose {candidate.title}" onclick={() => choose(candidate)}>Choose</Button>
 {/snippet}
 
-<Stack>
+<Sections>
 	{#if candidates}
-		<section>
-			<Heading level={3}>Candidates from MusicBrainz</Heading>
+		<Section title="Candidates from MusicBrainz">
 			<LookedUp latest={candidates} waiting={lookupWaiting} busy={busyMessage}>
 				{#snippet children(found)}
 					{#if found.length > 0}
@@ -81,6 +74,7 @@
 							items={found}
 							key={(candidate) => referenceKey(candidate.musicbrainz)}
 							label="Candidates"
+							rows
 						>
 							{#snippet item(candidate)}
 								<CandidateCard {candidate} matched>{@render actions(candidate)}</CandidateCard>
@@ -96,14 +90,12 @@
 					</div>
 				{/snippet}
 			</LookedUp>
-		</section>
-		<section>
-			<Heading level={3}>Search MusicBrainz</Heading>
+		</Section>
+		<Section title="Search MusicBrainz">
 			<MetadataSearch {suggestion} {actions} />
-		</section>
+		</Section>
 	{/if}
-	<section>
-		<Heading level={3}>Resolve</Heading>
+	<Section title="Resolve">
 		<ActionForm
 			label="Resolve"
 			submitLabel="Resolve"
@@ -134,5 +126,5 @@
 				/>
 			{/if}
 		</ActionForm>
-	</section>
-</Stack>
+	</Section>
+</Sections>

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
+	import Undo2 from '@lucide/svelte/icons/undo-2';
+	import X from '@lucide/svelte/icons/x';
 	import { resolve } from '$app/paths';
 	import {
 		dismissPending,
@@ -7,7 +10,6 @@
 		type PendingItem
 	} from '#lib/api/admin-pending.ts';
 	import { ActionButton } from '#lib/components/shared/index.ts';
-	import { Cluster, Stack } from '#lib/components/ui/index.ts';
 	import { nextRowFocus, rowId } from './next-row.ts';
 	import { formatMoment } from '#lib/format.ts';
 	import {
@@ -34,34 +36,92 @@
 	}
 </script>
 
-<Stack as="article">
-	<div>
-		<div><a href={resolve('/admin/pending/[id]', { id: item.id })}>{title}</a></div>
+<article class="pending-card">
+	<div class="about">
+		<a class="title" href={resolve('/admin/pending/[id]', { id: item.id })}>{title}</a>
 		{#if artists}<div>{artists}</div>{/if}
-		<div>{kindLabel(item.kind)}, {statusLabel(item.status).toLowerCase()}</div>
-		{#if item.source}<div>{item.source}</div>{/if}
-		<div>Tries: {item.retry_count}</div>
-		{#if item.next_retry_at}<div>Next try: {formatMoment(item.next_retry_at)}</div>{/if}
-		<div>Created {formatMoment(item.created_at)}</div>
+		<div class="facts">
+			<span class="kind">{kindLabel(item.kind)}, {statusLabel(item.status).toLowerCase()}</span>
+			{#if item.source}<span>{item.source}</span>{/if}
+			<span>Tries: {item.retry_count}</span>
+			{#if item.next_retry_at}<span>Next try: {formatMoment(item.next_retry_at)}</span>{/if}
+			<span>Created {formatMoment(item.created_at)}</span>
+		</div>
 	</div>
 	{#if isOpen(item)}
-		<div id={rowId(item.id)}>
-			<Cluster>
-				<ActionButton label="Retry {title}" action={() => change(retryPending)}>Retry</ActionButton>
-				<ActionButton
-					label="Dismiss {title}"
-					question="Dismiss {title}? You can restore it later."
-					action={() => change(dismissPending)}
-				>
-					Dismiss
-				</ActionButton>
-			</Cluster>
-		</div>
-	{:else if isDismissed(item)}
-		<div id={rowId(item.id)}>
-			<ActionButton label="Restore {title}" action={() => change(restorePending)}>
-				Restore
+		<div class="actions" id={rowId(item.id)}>
+			<ActionButton
+				icon={RefreshCw}
+				label="Retry {title}"
+				hint="Retry"
+				kind="quiet"
+				action={() => change(retryPending)}
+			/>
+			<ActionButton
+				icon={X}
+				label="Dismiss {title}"
+				hint="Dismiss"
+				kind="quiet"
+				question="Dismiss {title}? You can restore it later."
+				action={() => change(dismissPending)}
+			>
+				Dismiss
 			</ActionButton>
 		</div>
+	{:else if isDismissed(item)}
+		<div class="actions" id={rowId(item.id)}>
+			<ActionButton
+				icon={Undo2}
+				label="Restore {title}"
+				hint="Restore"
+				kind="quiet"
+				action={() => change(restorePending)}
+			/>
+		</div>
 	{/if}
-</Stack>
+</article>
+
+<style>
+	.pending-card {
+		display: flex;
+		align-items: start;
+		gap: var(--space-small);
+	}
+
+	.about {
+		flex: 1;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
+
+	.title {
+		color: var(--color-text);
+		font-size: var(--font-size-title);
+		font-weight: var(--font-weight-strong);
+		text-decoration: none;
+	}
+
+	.title:hover {
+		text-decoration: underline;
+	}
+
+	.facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-medium);
+		padding-block-start: calc(var(--space-small) / 2);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+
+	.kind {
+		color: var(--color-text);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		max-inline-size: 50%;
+	}
+</style>

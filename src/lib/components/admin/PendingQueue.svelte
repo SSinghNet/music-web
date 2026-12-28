@@ -3,7 +3,7 @@
 	import { getPendingFilters, listPending } from '#lib/api/admin-pending.ts';
 	import { ReloadablePager } from '#lib/components/library/index.ts';
 	import { Filtered } from '#lib/components/shared/index.ts';
-	import { Heading, NavLinks, Stack } from '#lib/components/ui/index.ts';
+	import { NavLinks, Section, Stack } from '#lib/components/ui/index.ts';
 	import { countChosen } from '#lib/filters.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Latest } from './latest.svelte.ts';
@@ -12,6 +12,7 @@
 	import PendingFilterForm from './PendingFilterForm.svelte';
 	import PendingItems from './PendingItems.svelte';
 	import RetryEscalated from './RetryEscalated.svelte';
+	import Sections from './Sections.svelte';
 
 	let { choices }: { choices: PendingChoices } = $props();
 
@@ -44,14 +45,13 @@
 				{#snippet children({ sources })}<PendingFilterForm {choices} {sources} />{/snippet}
 			</LookedUp>
 		{/snippet}
-		<Stack>
-			{#if offered.value}
-				<section>
-					<Heading level={2}>Retry escalated releases</Heading>
-					<RetryEscalated sources={offered.value.sources} onretried={() => items.reload()} />
-				</section>
-			{/if}
+		<Sections>
 			{#key items}<PendingItems {items} />{/key}
-		</Stack>
+			{#if offered.value}
+				<Section title="Retry escalated releases">
+					<RetryEscalated sources={offered.value.sources} onretried={() => items.reload()} />
+				</Section>
+			{/if}
+		</Sections>
 	</Filtered>
 </Stack>

@@ -25,8 +25,8 @@
 		action={retry}
 	>
 		<p>
-			This tries every escalated unmatched release again, whatever the filters above say. Choose
-			sources to retry only those.
+			This tries every escalated unmatched release again, whatever the filters say. Choose sources
+			to retry only those.
 		</p>
 		<CheckboxGroup
 			legend="Only from"

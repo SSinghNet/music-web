@@ -1,4 +1,5 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import { updateRelease } from '#lib/api/admin-releases.ts';
 	import {
 		searchArtists,
@@ -8,7 +9,8 @@
 	} from '#lib/api/catalog.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
 	import { ActionForm, SearchPicker } from '#lib/components/shared/index.ts';
-	import { Button, Stack, TextField } from '#lib/components/ui/index.ts';
+	import { Button, IconButton, Stack, TextField } from '#lib/components/ui/index.ts';
+	import FormRow from './FormRow.svelte';
 
 	type Props = { release: Release; onsaved: (release: Release) => void };
 
@@ -60,23 +62,25 @@
 		{fields}
 	>
 		{#each credits as credit, index (index)}
-			<fieldset>
-				<legend>Artist {index + 1}</legend>
+			<FormRow legend="Artist {index + 1}">
 				<TextField label="Name as credited" name="name" required bind:value={credit.name} />
 				<TextField
 					label="Text after the name, such as &quot; & &quot;"
 					name="join_phrase"
 					bind:value={credit.join_phrase}
 				/>
-				<Button
-					id="{uid}-{index}"
-					aria-label="Remove {credit.name}"
-					disabled={credits.length === 1}
-					onclick={() => remove(index)}
-				>
-					Remove
-				</Button>
-			</fieldset>
+				{#snippet actions()}
+					<IconButton
+						id="{uid}-{index}"
+						icon={X}
+						label="Remove {credit.name}"
+						hint="Remove"
+						kind="quiet"
+						disabled={credits.length === 1}
+						onclick={() => remove(index)}
+					/>
+				{/snippet}
+			</FormRow>
 		{/each}
 	</ActionForm>
 	<form aria-label="Add an artist" onsubmit={add}>
