@@ -9,9 +9,22 @@
 
 {#if item.release}
 	<ReleaseCard release={item.release}>
-		{#if item.special_label}<div><Badge>{item.special_label}</Badge></div>{/if}
-		<div>
-			<ExternalLink href={item.link}>{item.source}</ExternalLink>, {formatDay(item.publish_date)}
+		<div class="found">
+			{#if item.special_label}<Badge>{item.special_label}</Badge>{/if}
+			<ExternalLink href={item.link}>{item.source}</ExternalLink>
+			<div class="date">{formatDay(item.publish_date)}</div>
 		</div>
 	</ReleaseCard>
 {/if}
+
+<style>
+	.found {
+		display: grid;
+		justify-items: start;
+		gap: calc(var(--space-small) / 2);
+	}
+
+	.date {
+		color: var(--color-text-muted);
+	}
+</style>

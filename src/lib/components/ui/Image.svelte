@@ -29,6 +29,11 @@
 		object-fit: contain;
 	}
 
+	span.image {
+		display: grid;
+		place-content: center;
+	}
+
 	.cover {
 		--image-size: var(--cover-size);
 	}

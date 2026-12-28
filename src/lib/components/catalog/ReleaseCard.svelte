@@ -12,62 +12,51 @@
 
 <article class="release-card">
 	<Image src={release.cover_url} alt="" size="cover" />
-	<div class="heading">
+	<div class="about">
 		<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
-		{#if release.average_score !== undefined}
-			<div class="score">
-				<span class="score-label">Average score:</span>
-				{formatNumber(release.average_score)}
+		<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
+		<div class="details">
+			{#if release.edition_note || release.disambiguation}
+				<div>{release.edition_note || release.disambiguation}</div>
+			{/if}
+			<div>
+				{[typeLabel(release.type), formatDate(release.release_date)].filter(Boolean).join(', ')}
 			</div>
-		{/if}
-	</div>
-	<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
-	<div class="details">
-		{#if release.edition_note || release.disambiguation}
-			<div>{release.edition_note || release.disambiguation}</div>
-		{/if}
-		<div>
-			{[typeLabel(release.type), formatDate(release.release_date)].filter(Boolean).join(', ')}
 		</div>
-		{@render children?.()}
 	</div>
+	{#if children}<div class="more">{@render children()}</div>{/if}
+	{#if release.average_score !== undefined}
+		<div class="score">
+			Average score: <strong>{formatNumber(release.average_score)}</strong>
+		</div>
+	{/if}
 </article>
 
 <style>
 	.release-card {
 		--cover-size: 100%;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		block-size: 100%;
+		border: var(--card-border);
+		border-radius: var(--card-radius);
+		background: var(--card-background);
+		box-shadow: var(--card-shadow);
+		overflow: hidden;
 	}
 
-	.heading {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--space-small);
-		margin-block-start: var(--space-small);
+	.about,
+	.more,
+	.score {
+		padding: var(--card-padding);
 	}
 
 	.title {
-		min-inline-size: 0;
 		color: var(--color-text);
 		font-size: var(--font-size-title);
 		font-weight: var(--font-weight-strong);
 		line-height: 1.25;
-	}
-
-	.score {
-		position: relative;
-		color: var(--color-link);
-		font-size: var(--font-size-score);
-		font-weight: var(--font-weight-strong);
-		line-height: calc(1.25 * var(--font-size-title));
-	}
-
-	.score-label {
-		position: absolute;
-		inline-size: 1px;
-		block-size: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
 	}
 
 	.artists :global(a) {
@@ -84,9 +73,28 @@
 		text-decoration: underline;
 	}
 
-	.details {
-		margin-block-start: calc(var(--space-small) / 2);
+	.details,
+	.score {
 		color: var(--color-text-muted);
 		font-size: var(--font-size-small);
+	}
+
+	.details {
+		margin-block-start: calc(var(--space-small) / 2);
+	}
+
+	.more {
+		border-block-start: var(--card-border);
+		font-size: var(--font-size-small);
+	}
+
+	.score {
+		margin-block-start: auto;
+		border-block-start: var(--card-border);
+	}
+
+	.score strong {
+		color: var(--color-link);
+		font-weight: var(--font-weight-strong);
 	}
 </style>
