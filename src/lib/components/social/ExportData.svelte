@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { exportMyData, type ExportKind } from '#lib/api/social.ts';
 	import { ActionButton } from '#lib/components/shared/index.ts';
-	import { Stack } from '#lib/components/ui/index.ts';
+	import { Cluster, Stack } from '#lib/components/ui/index.ts';
 	import { download } from '#lib/download.ts';
 
 	const files: { kind: ExportKind; name: string }[] = [
@@ -17,8 +17,17 @@
 </script>
 
 <Stack>
-	<p>Each download is a CSV file, which spreadsheet programs can open.</p>
-	{#each files as { kind, name } (kind)}
-		<div><ActionButton action={() => save(kind)}>Download {name}</ActionButton></div>
-	{/each}
+	<p class="note">Each download is a CSV file, which spreadsheet programs can open.</p>
+	<Cluster>
+		{#each files as { kind, name } (kind)}
+			<ActionButton action={() => save(kind)}>Download {name}</ActionButton>
+		{/each}
+	</Cluster>
 </Stack>
+
+<style>
+	.note {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

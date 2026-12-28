@@ -219,6 +219,11 @@
 	--option-selected-mark: '\2713' / '';
 	--option-disabled-text: var(--color-text-muted);
 	--separator: var(--card-border);
+	--narrow-page-width: 24rem;
+	--settings-picture-size: 6rem;
+	--spotify-artwork-size: 4rem;
+	--spotify-artwork-radius: 4px;
+	--spotify-about-min-width: 8rem;
 
 	--text-area-size: 8rem;
 	--dialog-background: var(--color-surface);

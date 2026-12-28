@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { PageTitle, SignedIn } from '#lib/components/shared/index.ts';
+	import { PageTitle, SignedIn, TitleBar } from '#lib/components/shared/index.ts';
 	import { SpotifyAccount } from '#lib/components/spotify/index.ts';
-	import { Stack } from '#lib/components/ui/index.ts';
+	import { ReadingPage } from '#lib/components/ui/index.ts';
 </script>
 
-<Stack>
-	<PageTitle title="Spotify" />
+<ReadingPage>
+	<TitleBar><PageTitle title="Spotify" /></TitleBar>
 	<SignedIn>
 		{#snippet children()}<SpotifyAccount />{/snippet}
 	</SignedIn>
-</Stack>
+</ReadingPage>

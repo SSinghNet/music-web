@@ -1,13 +1,16 @@
 <script lang="ts">
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { LinkEnded, listPlays } from '#lib/api/spotify.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
 	import {
 		Button,
-		Cluster,
 		Collection,
 		ExternalLink,
-		Heading,
+		IconButton,
 		Message,
+		Section,
 		Stack,
 		Waiting
 	} from '#lib/components/ui/index.ts';
@@ -45,21 +48,28 @@
 		<LinkSpotify />
 	</Stack>
 {:else}
-	<Stack>
-		<div>
-			<Button busy={plays.loading} onclick={refresh}>
-				{plays.error ? 'Try again' : 'Refresh plays'}
-			</Button>
-		</div>
-		<Waiting active={plays.loading} />
+	<div class="spotify-plays">
 		{#if plays.error}
-			<Message kind="error">{plays.error.message}</Message>
+			<Stack>
+				<Message kind="error">{plays.error.message}</Message>
+				<div><Button busy={plays.loading} onclick={refresh}>Try again</Button></div>
+			</Stack>
 		{/if}
 		{#if plays.value}
-			<Stack as="section">
-				<Heading level={2}>Now playing</Heading>
+			<Section title="Now playing">
+				{#snippet aside()}
+					<div class="aside">
+						{#if nowPlaying}<SpotifyMark />{/if}
+						<IconButton
+							icon={RefreshCw}
+							label="Refresh plays"
+							kind="quiet"
+							busy={plays.loading}
+							onclick={refresh}
+						/>
+					</div>
+				{/snippet}
 				{#if nowPlaying}
-					<div><SpotifyMark /></div>
 					{#key nowPlaying.track.url}
 						<SpotifyTrackCard track={nowPlaying.track}>
 							<div>
@@ -72,48 +82,72 @@
 				{:else}
 					<p>Nothing is playing.</p>
 				{/if}
-			</Stack>
-			<Stack as="section">
-				<Heading level={2}>Recent plays</Heading>
+			</Section>
+			<Section title="Recent plays">
+				{#snippet aside()}{#if recent.length > 0}<SpotifyMark />{/if}{/snippet}
 				{#if recent.length > 0}
-					<div><SpotifyMark /></div>
-					<Message>Showing {start + 1} to {start + shown.length} of {recent.length}</Message>
-					<Collection items={shown} key={(play) => play.id} label="Recent plays">
+					<Collection items={shown} key={(play) => play.id} label="Recent plays" rows>
 						{#snippet item(play)}
 							<SpotifyTrackCard track={play.track}>
 								{#if play.playedAt}
-									<div>
-										Played <time datetime={play.playedAt}>
-											{moment.format(new Date(play.playedAt))}
-										</time>
-									</div>
+									<time datetime={play.playedAt}>
+										{moment.format(new Date(play.playedAt))}
+									</time>
 								{/if}
 							</SpotifyTrackCard>
 						{/snippet}
 					</Collection>
-					{#if recent.length > mostInASet}
-						<Cluster>
-							<Button
-								id="{uid}-newer"
-								disabled={start === 0}
-								onclick={() => show(start - mostInASet, `${uid}-newer`)}
-							>
-								Newer plays
-							</Button>
-							<Button
-								id="{uid}-older"
-								disabled={start + mostInASet >= recent.length}
-								onclick={() => show(start + mostInASet, `${uid}-older`)}
-							>
-								Older plays
-							</Button>
-						</Cluster>
-					{/if}
 				{:else}
 					<p>No recent plays.</p>
 				{/if}
-				<p><ExternalLink href="https://open.spotify.com">Open Spotify</ExternalLink></p>
-			</Stack>
+			</Section>
+			{#if recent.length > mostInASet}
+				<div class="pages">
+					<IconButton
+						id="{uid}-newer"
+						icon={ChevronLeft}
+						label="Newer plays"
+						disabled={start === 0}
+						onclick={() => show(start - mostInASet, `${uid}-newer`)}
+					/>
+					<Message>Showing {start + 1} to {start + shown.length} of {recent.length}</Message>
+					<IconButton
+						id="{uid}-older"
+						icon={ChevronRight}
+						label="Older plays"
+						disabled={start + mostInASet >= recent.length}
+						onclick={() => show(start + mostInASet, `${uid}-older`)}
+					/>
+				</div>
+			{/if}
+			<div><ExternalLink href="https://open.spotify.com">Open Spotify</ExternalLink></div>
+		{:else}
+			<Waiting active={plays.loading} />
 		{/if}
-	</Stack>
+	</div>
 {/if}
+
+<style>
+	.spotify-plays {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--section-gap);
+	}
+
+	.aside,
+	.pages {
+		display: flex;
+		align-items: center;
+		gap: var(--space-small);
+	}
+
+	.aside {
+		margin-block: calc(-1 * var(--space-small));
+	}
+
+	.pages {
+		justify-content: center;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

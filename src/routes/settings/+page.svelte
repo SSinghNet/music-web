@@ -5,35 +5,30 @@
 		ProfileForm,
 		Sessions
 	} from '#lib/components/account/index.ts';
-	import { PageTitle, SignedIn } from '#lib/components/shared/index.ts';
+	import { PageTitle, SignedIn, TitleBar } from '#lib/components/shared/index.ts';
 	import { ExportData } from '#lib/components/social/index.ts';
-	import { Heading, Stack } from '#lib/components/ui/index.ts';
+	import { ReadingPage, Section } from '#lib/components/ui/index.ts';
 </script>
 
-<Stack>
-	<PageTitle title="Settings" />
+<ReadingPage>
+	<TitleBar><PageTitle title="Settings" /></TitleBar>
 	<SignedIn>
 		{#snippet children(profile)}
-			<section>
-				<Heading level={2}>Profile</Heading>
+			<Section title="Profile">
 				<ProfileForm {profile} />
-			</section>
-			<section>
-				<Heading level={2}>Profile picture</Heading>
+			</Section>
+			<Section title="Profile picture">
 				<PictureForm {profile} />
-			</section>
-			<section>
-				<Heading level={2}>Password</Heading>
+			</Section>
+			<Section title="Password">
 				<PasswordForm />
-			</section>
-			<section>
-				<Heading level={2}>Sessions</Heading>
+			</Section>
+			<Section title="Sessions">
 				<Sessions />
-			</section>
-			<section>
-				<Heading level={2}>Your data</Heading>
+			</Section>
+			<Section title="Your data">
 				<ExportData />
-			</section>
+			</Section>
 		{/snippet}
 	</SignedIn>
-</Stack>
+</ReadingPage>

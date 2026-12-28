@@ -2,8 +2,9 @@
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { NarrowPage } from '#lib/components/account/index.ts';
 	import { ActionForm, PageTitle } from '#lib/components/shared/index.ts';
-	import { Message, Stack, TextField, Waiting } from '#lib/components/ui/index.ts';
+	import { Message, TextField, Waiting } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import { targetAfterSignIn } from './target.ts';
 
@@ -17,7 +18,7 @@
 	});
 </script>
 
-<Stack>
+<NarrowPage>
 	<PageTitle title="Sign in" />
 	{#if session.starting || session.profile}
 		<Waiting />
@@ -50,4 +51,4 @@
 			/>
 		</ActionForm>
 	{/if}
-</Stack>
+</NarrowPage>

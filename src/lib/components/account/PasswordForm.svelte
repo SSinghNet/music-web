@@ -22,7 +22,7 @@
 	action={change}
 	fields={{ current_password: 'Current password', new_password: 'New password' }}
 >
-	<p>This signs you out on every device.</p>
+	<p class="note">This signs you out on every device.</p>
 	<TextField
 		type="password"
 		required
@@ -40,3 +40,10 @@
 		bind:value={replacement}
 	/>
 </ActionForm>
+
+<style>
+	.note {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

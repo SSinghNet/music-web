@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Unlink from '@lucide/svelte/icons/unlink';
 	import { deleteLink, getLink } from '#lib/api/spotify.ts';
 	import { ActionButton, Loaded } from '#lib/components/shared/index.ts';
 	import { Message, Stack } from '#lib/components/ui/index.ts';
@@ -26,12 +27,34 @@
 			</Stack>
 		{:else}
 			<Stack>
-				<p>Spotify is linked{linked_at ? ` since ${formatLocalDay(linked_at)}` : ''}.</p>
-				<div>
-					<ActionButton action={unlink} question="Unlink Spotify?">Unlink Spotify</ActionButton>
+				<div class="linked">
+					<p>Spotify is linked{linked_at ? ` since ${formatLocalDay(linked_at)}` : ''}.</p>
+					<ActionButton
+						icon={Unlink}
+						label="Unlink Spotify"
+						kind="quiet"
+						action={unlink}
+						question="Unlink Spotify?"
+					/>
 				</div>
 				<SpotifyPlays />
 			</Stack>
 		{/if}
 	{/snippet}
 </Loaded>
+
+<style>
+	.linked {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 var(--space-small);
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+
+	.linked > p {
+		margin: 0;
+	}
+</style>
