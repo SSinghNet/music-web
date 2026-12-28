@@ -53,7 +53,9 @@ test('ActionForm asks, waits and reports', async () => {
 	expect(action).not.toHaveBeenCalled();
 	dialog.querySelectorAll('button')[1].click();
 	await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Please wait.'));
-	expect(screen.getByRole('button', { name: 'Go' })).toBeDisabled();
+	expect(screen.getByRole('button', { name: 'Go' })).toHaveAttribute('aria-disabled', 'true');
+	await userEvent.click(screen.getByRole('button', { name: 'Go' }));
+	expect(screen.queryByRole('alertdialog')).toBeNull();
 	finish();
 	await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Done.'));
 	expect(action).toHaveBeenCalledOnce();

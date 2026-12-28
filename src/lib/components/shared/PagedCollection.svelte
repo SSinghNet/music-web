@@ -1,5 +1,5 @@
 <script lang="ts" generics="T extends { id: string }">
-	import type { Snippet } from 'svelte';
+	import { tick, type Snippet } from 'svelte';
 	import { Button, Collection, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import type { Pager } from '#lib/state/pager.svelte.ts';
 
@@ -12,25 +12,47 @@
 	};
 
 	let { pager, label, item, counted = true, empty }: Props = $props();
+
+	let list = $state<HTMLElement>();
+	let asking = $state(false);
+
+	const found = $derived(pager.items.length);
+
+	async function load() {
+		const before = found;
+		asking = true;
+		await pager.load();
+		asking = false;
+		if (pager.hasMore) return;
+		await tick();
+		if (document.activeElement !== document.body) return;
+		const added = list?.children[before];
+		if (!(added instanceof HTMLElement)) return;
+		added.tabIndex = -1;
+		added.focus();
+	}
 </script>
 
 <Stack>
-	{#if pager.started}
-		{#if pager.items.length > 0}
-			{#if counted}<p>Showing {pager.items.length} of {pager.total}</p>{/if}
-			<Collection items={pager.items} key={(entry) => entry.id} {item} {label} />
-		{:else if empty}
-			{@render empty()}
-		{:else}
-			<Message>Nothing found.</Message>
+	<Message>
+		{#if pager.started && found > 0 && counted}
+			Showing {found} of {pager.total}
+		{:else if pager.started && found === 0 && !empty}
+			Nothing found.
 		{/if}
+	</Message>
+	{#if found > 0}
+		<Collection bind:element={list} items={pager.items} key={(entry) => entry.id} {item} {label} />
+	{:else if pager.started && empty}
+		{@render empty()}
 	{/if}
-	{#if pager.loading}
-		<Waiting />
-	{:else if pager.error}
-		<Message kind="error">{pager.error.message}</Message>
-		<div><Button onclick={pager.load}>Try again</Button></div>
-	{:else if pager.hasMore}
-		<div><Button onclick={pager.load}>Load more</Button></div>
+	<Waiting active={pager.loading} />
+	{#if pager.error}<Message kind="error">{pager.error.message}</Message>{/if}
+	{#if asking || pager.error || (pager.started && pager.hasMore)}
+		<div>
+			<Button busy={pager.loading} onclick={load}>
+				{pager.error || !pager.started ? 'Try again' : 'Load more'}
+			</Button>
+		</div>
 	{/if}
 </Stack>

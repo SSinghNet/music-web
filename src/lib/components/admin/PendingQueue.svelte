@@ -15,6 +15,7 @@
 		NavLinks,
 		Stack
 	} from '#lib/components/ui/index.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import { isOpen, pendingFilters, pendingTitle, type PendingChoices } from './pending.ts';
@@ -25,11 +26,16 @@
 	let { choices }: { choices: PendingChoices } = $props();
 
 	const filters = untrack(() => pendingFilters(choices));
-	const offered = new Latest(getPendingFilters);
-	const items = new ReloadablePager((token, size) => listPending(filters, token, size));
+	const offered = keep('pending filters', () => new Latest(getPendingFilters));
+	const items = keep(
+		untrack(() => `pending ${JSON.stringify(choices)}`),
+		() => new ReloadablePager((token, size) => listPending(filters, token, size))
+	);
 	const marked = new SvelteSet<string>();
 	const open = $derived(items.items.filter(isOpen).map(({ id }) => id));
 	const chosen = $derived(open.filter((id) => marked.has(id)));
+
+	const uid = $props.id();
 
 	let dismissed = $state<number>();
 	let region = $state<HTMLElement>();
@@ -48,6 +54,11 @@
 	function mark(id: string, on: boolean) {
 		if (on) marked.add(id);
 		else marked.delete(id);
+	}
+
+	async function chooseNone() {
+		marked.clear();
+		await restoreFocus([uid]);
 	}
 
 	async function dismissChosen() {
@@ -78,8 +89,10 @@
 		<Stack>
 			{#if open.length > 0}
 				<Cluster>
-					<Button onclick={() => open.forEach((id) => marked.add(id))}>Choose all shown</Button>
-					<Button disabled={chosen.length === 0} onclick={() => marked.clear()}>Choose none</Button>
+					<Button id={uid} onclick={() => open.forEach((id) => marked.add(id))}>
+						Choose all shown
+					</Button>
+					<Button disabled={chosen.length === 0} onclick={chooseNone}>Choose none</Button>
 					<ActionButton
 						disabled={chosen.length === 0}
 						question="Dismiss the chosen items ({chosen.length})? You can restore them later."
@@ -89,7 +102,7 @@
 					</ActionButton>
 				</Cluster>
 			{/if}
-			{#if dismissed !== undefined}<Message>Items dismissed: {dismissed}</Message>{/if}
+			<Message>{dismissed === undefined ? '' : `Items dismissed: ${dismissed}`}</Message>
 			<PagedCollection pager={items} label="Pending items">
 				{#snippet item(entry)}
 					{#if isOpen(entry)}

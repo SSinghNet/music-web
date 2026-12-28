@@ -117,7 +117,7 @@
 						<TextField label="Name" name="name" required bind:value={name} />
 					{/if}
 				</ActionForm>
-				{#if message}<Message>{message}</Message>{/if}
+				<Message>{message}</Message>
 			</Stack>
 		{/snippet}
 	</Loaded>

@@ -90,7 +90,7 @@
 						<p>No candidates. MusicBrainz may not list this release yet.</p>
 					{/if}
 					<div>
-						<Button disabled={candidates.loading} onclick={candidates.load}>
+						<Button busy={candidates.loading} onclick={candidates.load}>
 							Look for candidates again
 						</Button>
 					</div>
@@ -117,7 +117,7 @@
 					Choose a release above, or enter its IDs. Without an edition ID, the item is matched to
 					the original release.
 				</p>
-				{#if chosen}<Message>Chosen: {chosen}</Message>{/if}
+				<Message>{chosen ? `Chosen: ${chosen}` : ''}</Message>
 				<ReferenceFields id={uid} bind:reference />
 			{/if}
 			{#if asksScore}

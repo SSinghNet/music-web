@@ -3,10 +3,11 @@
 	import { listFeed } from '#lib/api/social.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { Message } from '#lib/components/ui/index.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 	import ActivityCard from './ActivityCard.svelte';
 
-	const activities = new Pager(listFeed);
+	const activities = keep('feed', () => new Pager(listFeed));
 </script>
 
 <PagedCollection pager={activities} label="Feed" counted={false}>

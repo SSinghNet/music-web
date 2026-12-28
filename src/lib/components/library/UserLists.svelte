@@ -1,14 +1,19 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { createList, listUserLists } from '#lib/api/library.ts';
 	import { ActionForm, PagedCollection } from '#lib/components/shared/index.ts';
 	import { Heading, Stack, TextArea, TextField } from '#lib/components/ui/index.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import ListCard from './ListCard.svelte';
 	import { ReloadablePager } from './reloadable-pager.svelte.ts';
 
 	let { userId, oncreate }: { userId: string; oncreate?: () => Promise<void> } = $props();
 
-	const lists = new ReloadablePager((token, size) => listUserLists(userId, token, size));
+	const lists = keep(
+		untrack(() => `user lists ${userId}`),
+		() => new ReloadablePager((token, size) => listUserLists(userId, token, size))
+	);
 
 	let name = $state('');
 	let description = $state('');

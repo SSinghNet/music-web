@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { getStatistics } from '#lib/api/social.ts';
 	import { TagLink } from '#lib/components/catalog/index.ts';
 	import { Loaded } from '#lib/components/shared/index.ts';
 	import { Fact, FactList, Message, NavLinks, Stack } from '#lib/components/ui/index.ts';
 	import { formatDate, formatNumber } from '#lib/format.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import RankedReviews from './RankedReviews.svelte';
 	import StatisticsTable from './StatisticsTable.svelte';
@@ -13,7 +15,10 @@
 
 	let { userId, username, year }: Props = $props();
 
-	const statistics = new Resource(() => getStatistics(userId, year));
+	const statistics = keep(
+		untrack(() => `statistics ${userId} ${year}`),
+		() => new Resource(() => getStatistics(userId, year))
+	);
 	const allTime = $derived(resolve('/users/[username]/statistics', { username }));
 </script>
 

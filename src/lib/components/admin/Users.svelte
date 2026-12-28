@@ -6,12 +6,16 @@
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { Badge, Cluster, Heading, Stack } from '#lib/components/ui/index.ts';
 	import { formatMoment } from '#lib/format.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import NewUserForm from './NewUserForm.svelte';
 
 	let { query = '' }: { query?: string } = $props();
 
 	const searched = untrack(() => query);
-	const users = new ReloadablePager((token, size) => listUsers(searched, token, size));
+	const users = keep(
+		`users ${searched}`,
+		() => new ReloadablePager((token, size) => listUsers(searched, token, size))
+	);
 </script>
 
 <Stack>

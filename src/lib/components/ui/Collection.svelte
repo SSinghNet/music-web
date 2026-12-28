@@ -6,12 +6,13 @@
 		key: (item: T) => string;
 		item: Snippet<[T]>;
 		label?: string;
+		element?: HTMLElement;
 	};
 
-	let { items, key, item, label }: Props = $props();
+	let { items, key, item, label, element = $bindable() }: Props = $props();
 </script>
 
-<ul class="collection" role="list" aria-label={label}>
+<ul bind:this={element} class="collection" role="list" aria-label={label}>
 	{#each items as entry (key(entry))}
 		<li>{@render item(entry)}</li>
 	{/each}

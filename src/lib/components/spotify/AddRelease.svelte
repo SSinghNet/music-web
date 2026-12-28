@@ -21,12 +21,13 @@
 </script>
 
 <div>
-	<Button aria-label="{action} {picked.title}" disabled={adding.busy} onclick={adding.run}>
+	<Button aria-label="{action} {picked.title}" busy={adding.busy} onclick={adding.run}>
 		{action}
 	</Button>
-	{#if adding.busy}
-		<Waiting>Looking it up in MusicBrainz. This can take 30 seconds. Stay on this page.</Waiting>
-	{:else if adding.error}
+	<Waiting active={adding.busy}>
+		Looking it up in MusicBrainz. This can take 30 seconds. Stay on this page.
+	</Waiting>
+	{#if adding.error}
 		<ActionError
 			error={adding.error}
 			fields={{ title: 'The title', artists: 'The artists', release_date: 'The release date' }}
