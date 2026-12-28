@@ -103,12 +103,7 @@ test('every component passes the automatic checks', async ({ page }) => {
 	await expect(page.locator('#admin-Users')).toBeAttached();
 	const found = await new AxeBuilder({ page })
 		.include('main')
-		.disableRules([
-			'heading-order',
-			'landmark-unique',
-			'empty-table-header',
-			'label-content-name-mismatch'
-		])
+		.disableRules(['heading-order', 'landmark-unique'])
 		.analyze();
 	expect(found.violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
 });

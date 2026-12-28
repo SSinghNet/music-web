@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { narrow = false, children }: { narrow?: boolean; children: Snippet } = $props();
+	let { children }: { children: Snippet } = $props();
 </script>
 
-<div class={['page', { narrow }]}>{@render children()}</div>
+<div class="page">{@render children()}</div>
 
 <style>
 	.page {
@@ -13,10 +13,6 @@
 		gap: var(--review-text-gap);
 		max-inline-size: var(--review-page-width);
 		margin-inline: auto;
-	}
-
-	.narrow {
-		max-inline-size: var(--form-page-width);
 	}
 
 	.page > :global(.breadcrumbs + *) {
