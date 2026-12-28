@@ -109,6 +109,7 @@ it.each([
 	['GET', '/v1/metadata', false],
 	['GET', '/v1/me', true],
 	['GET', '/v1/me/listened', true],
+	['GET', '/v1/me/to-listen', true],
 	['GET', '/v1/admin/users', true],
 	['PUT', '/v1/releases/x/review', true],
 	['POST', '/v1/auth/login', false]

@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { getReleaseState, markListened, unmarkListened } from '#lib/api/library.ts';
+	import {
+		getReleaseState,
+		markListened,
+		removeToListen,
+		saveToListen,
+		unmarkListened
+	} from '#lib/api/library.ts';
 	import { ActionButton, Loaded } from '#lib/components/shared/index.ts';
 	import { Cluster, Stack } from '#lib/components/ui/index.ts';
 	import { formatLocalDay } from '#lib/format.ts';
@@ -22,18 +28,28 @@
 	async function mark() {
 		await markListened(releaseId);
 		onlistenedchange?.();
-		await refreshListened();
+		await refreshMarks();
 	}
 
 	async function unmark() {
 		await unmarkListened(releaseId);
 		onlistenedchange?.();
-		await refreshListened();
+		await refreshMarks();
 	}
 
-	async function refreshListened() {
-		const { listened_at, marked } = await getReleaseState(releaseId);
-		if (mine.value) mine.value = { ...mine.value, listened_at, marked };
+	async function save() {
+		await saveToListen(releaseId);
+		await refreshMarks();
+	}
+
+	async function unsave() {
+		await removeToListen(releaseId);
+		await refreshMarks();
+	}
+
+	async function refreshMarks() {
+		const { listened_at, marked, to_listen_at } = await getReleaseState(releaseId);
+		if (mine.value) mine.value = { ...mine.value, listened_at, marked, to_listen_at };
 	}
 </script>
 
@@ -56,12 +72,22 @@
 					</ActionButton>
 				{/if}
 			</Cluster>
+			{#if state.to_listen_at || !state.listened_at}
+				<Cluster>
+					{#if state.to_listen_at}
+						<span>On your listen list</span>
+					{/if}
+					<ActionButton action={state.to_listen_at ? unsave : save}>
+						{state.to_listen_at ? 'Remove from listen list' : 'Add to listen list'}
+					</ActionButton>
+				</Cluster>
+			{/if}
 			<ReviewEditor
 				{releaseId}
 				{review}
 				onchange={async (changed) => {
 					mine.value = { ...state, review: changed };
-					await Promise.all([onreviewchange(), changed ? undefined : refreshListened()]);
+					await Promise.all([onreviewchange(), refreshMarks()]);
 				}}
 			/>
 		{/snippet}

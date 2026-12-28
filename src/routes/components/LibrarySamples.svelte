@@ -12,6 +12,7 @@
 		ReviewCard,
 		ReviewEntry,
 		ReviewText,
+		ToListen,
 		UserCharts,
 		UserLink,
 		UserLists,
@@ -24,7 +25,7 @@
 	import ReviewEditor from '#lib/components/library/ReviewEditor.svelte';
 	import { Collection } from '#lib/components/ui/index.ts';
 	import { nothing, pagerOf, succeed } from './fakes.ts';
-	import { emptyId, failingId, markedId, waitingId } from './sample-answers.ts';
+	import { emptyId, failingId, markedId, savedId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
@@ -106,6 +107,9 @@
 	<State label="Reviewed and marked">
 		<MyRelease releaseId={markedId} onreviewchange={succeed} />
 	</State>
+	<State label="On the list to listen to">
+		<MyRelease releaseId={savedId} onreviewchange={succeed} />
+	</State>
 	<State label="Nothing yet"><MyRelease releaseId="sample-new" onreviewchange={succeed} /></State>
 </Sample>
 
@@ -159,6 +163,10 @@
 
 <Sample {folder} name="ReviewText">
 	<ReviewText markdown={data.markdown} />
+</Sample>
+
+<Sample {folder} name="ToListen">
+	<ToListen />
 </Sample>
 
 <Sample {folder} name="UserCharts">
