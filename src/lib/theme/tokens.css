@@ -1,16 +1,23 @@
 :root {
-	--color-background: Canvas;
-	--color-text: CanvasText;
-	--color-text-muted: currentColor;
-	--color-link: LinkText;
-	--color-link-visited: VisitedText;
-	--color-link-active: ActiveText;
-	--color-border: currentColor;
-	--color-error: currentColor;
-	--color-focus: initial;
+	color-scheme: light dark;
 
-	--font-family-body: inherit;
+	--color-background: light-dark(#e5e6e4, #181a1c);
+	--color-text: light-dark(#222426, #e5e6e4);
+	--color-text-muted: light-dark(#565a5e, #a9ada8);
+	--color-link: light-dark(#a81f27, #f2545b);
+	--color-link-visited: var(--color-link);
+	--color-link-active: var(--color-text);
+	--color-border: currentColor;
+	--color-error: var(--color-link);
+	--color-focus: var(--color-link);
+
+	--font-family-body: system-ui, sans-serif;
 	--font-family-heading: inherit;
+
+	--font-size-small: 0.875rem;
+	--font-size-title: 1.0625rem;
+	--font-size-score: 1.5rem;
+	--font-weight-strong: 650;
 
 	--space-small: 0.5rem;
 	--space-medium: 1rem;
