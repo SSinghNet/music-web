@@ -11,15 +11,20 @@ export class ApiError extends Error {
 	}
 }
 
-type Body = { message?: string; details?: { field_violations?: Problem[] }[] };
+const failedPrecondition = 9;
+
+type Body = { code?: number; message?: string; details?: { field_violations?: Problem[] }[] };
 
 export function errorFor(status: number, body?: unknown): ApiError {
-	const { message, details } = (typeof body === 'object' && body !== null ? body : {}) as Body;
+	const { code, message, details } = (
+		typeof body === 'object' && body !== null ? body : {}
+	) as Body;
 	const problems = (details ?? []).flatMap((detail) => detail.field_violations ?? []);
-	return new ApiError(status, messageFor(status, message), problems);
+	return new ApiError(status, messageFor(status, message, code), problems);
 }
 
-function messageFor(status: number, detail = ''): string {
+function messageFor(status: number, detail = '', code?: number): string {
+	if (code === failedPrecondition && detail) return sentence(detail);
 	switch (status) {
 		case 0:
 			return 'The server could not be reached.';
@@ -32,7 +37,7 @@ function messageFor(status: number, detail = ''): string {
 		case 404:
 			return 'Not found.';
 		case 409:
-			return detail ? `${detail[0].toUpperCase()}${detail.slice(1)}.` : 'This already exists.';
+			return detail ? sentence(detail) : 'This already exists.';
 		case 429:
 			return 'Too many attempts. Try again later.';
 		case 501:
@@ -40,4 +45,8 @@ function messageFor(status: number, detail = ''): string {
 		default:
 			return 'The server could not answer. Try again in a moment.';
 	}
+}
+
+function sentence(text: string): string {
+	return `${text[0].toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? '' : '.'}`;
 }

@@ -31,7 +31,8 @@
 					},
 					{ href: resolve('/listened'), name: 'Listened' },
 					{ href: resolve('/spotify'), name: 'Spotify' },
-					{ href: resolve('/settings'), name: 'Settings' }
+					{ href: resolve('/settings'), name: 'Settings' },
+					...(session.admin ? [{ href: resolve('/admin'), name: 'Admin' }] : [])
 				]
 			: [{ href: resolve('/sign-in'), name: 'Sign in' }]
 	);
