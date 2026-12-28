@@ -78,27 +78,12 @@
 			{#each release.tags as tag (tag.id)}<li><TagLink {tag} /></li>{/each}
 		</ul>
 	{/if}
-	{#if stats && (stats.musicbrainz_rating !== undefined || listened)}
+	{#if stats && listened}
 		<dl class="strip stats">
-			{#if stats.musicbrainz_rating !== undefined}
-				<div>
-					<dt>MusicBrainz</dt>
-					<dd>
-						{formatNumber(stats.musicbrainz_rating)} of 5 from {formatNumber(
-							stats.musicbrainz_votes
-						)}
-						{stats.musicbrainz_votes === 1 ? 'vote' : 'votes'}
-					</dd>
-				</div>
-			{/if}
-			{#if listened}
-				<div>
-					<dt>ListenBrainz</dt>
-					<dd>
-						{formatNumber(stats.listen_count)} listens by {formatNumber(stats.listener_count)} listeners
-					</dd>
-				</div>
-			{/if}
+			<dt>ListenBrainz</dt>
+			<dd>
+				{formatNumber(stats.listen_count)} listens by {formatNumber(stats.listener_count)} listeners
+			</dd>
 		</dl>
 	{/if}
 </header>
@@ -227,12 +212,7 @@
 	}
 
 	.stats {
+		column-gap: 0.375em;
 		background: var(--score-strip-background);
-	}
-
-	.stats > div {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 0.375em;
 	}
 </style>
