@@ -4,6 +4,7 @@
 	import { TagLink } from '#lib/components/catalog/index.ts';
 	import { ActionButton, ActionForm } from '#lib/components/shared/index.ts';
 	import { Stack, TextField } from '#lib/components/ui/index.ts';
+	import { nextRowFocus, rowId } from './next-row.ts';
 
 	type Props = { release: Release; onchange: () => Promise<void> };
 
@@ -25,16 +26,20 @@
 				<li>
 					<TagLink {tag} />
 					{tag.source === 'TAG_SOURCE_MANUAL' ? 'added by hand' : 'from MusicBrainz'}
-					<ActionButton
-						label="Remove tag {tag.name}"
-						question="Remove the tag {tag.name} from this release?"
-						action={async () => {
-							await removeReleaseTag(release.id, tag.id);
-							await onchange();
-						}}
-					>
-						Remove
-					</ActionButton>
+					<span id={rowId(tag.id)}>
+						<ActionButton
+							label="Remove tag {tag.name}"
+							question="Remove the tag {tag.name} from this release?"
+							action={async () => {
+								const focusNext = nextRowFocus(tag.id);
+								await removeReleaseTag(release.id, tag.id);
+								await onchange();
+								await focusNext();
+							}}
+						>
+							Remove
+						</ActionButton>
+					</span>
 				</li>
 			{/each}
 		</ul>

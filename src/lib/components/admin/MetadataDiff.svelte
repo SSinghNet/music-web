@@ -13,7 +13,7 @@
 	import { describeDifference, fieldLabel } from './difference.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
-	import { lookupWaiting } from './reference.ts';
+	import { busyMessage, lookupWaiting } from './reference.ts';
 
 	type Props = { releaseId: string; onapplied: (release: Release) => void };
 
@@ -56,7 +56,7 @@
 	</div>
 	{#if applied}<Message>Changes applied.</Message>{/if}
 	{#if diff}
-		<LookedUp latest={diff} waiting={lookupWaiting}>
+		<LookedUp latest={diff} waiting={lookupWaiting} busy={busyMessage}>
 			{#snippet children(differences)}
 				{#if differences.length > 0}
 					<table>

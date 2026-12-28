@@ -24,6 +24,7 @@
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import { formatMoment } from './moment.ts';
+	import { nextRowFocus, rowId } from './next-row.ts';
 
 	type Props = { releaseId: string; onchange: () => Promise<void> };
 
@@ -73,29 +74,33 @@
 								<div>{sources[cover.source]}</div>
 								<div>{added}</div>
 							</div>
-							<Cluster>
-								{#if !cover.shown}
+							<div id={rowId(cover.id)}>
+								<Cluster>
+									{#if !cover.shown}
+										<ActionButton
+											label="Show the cover added {added}"
+											action={async () => {
+												await showCover(releaseId, cover.id);
+												await refresh();
+											}}
+										>
+											Show
+										</ActionButton>
+									{/if}
 									<ActionButton
-										label="Show the cover added {added}"
+										label="Remove the cover added {added}"
+										question="Remove this cover? This cannot be undone."
 										action={async () => {
-											await showCover(releaseId, cover.id);
+											const focusNext = nextRowFocus(cover.id);
+											await deleteCover(releaseId, cover.id);
 											await refresh();
+											await focusNext();
 										}}
 									>
-										Show
+										Remove
 									</ActionButton>
-								{/if}
-								<ActionButton
-									label="Remove the cover added {added}"
-									question="Remove this cover? This cannot be undone."
-									action={async () => {
-										await deleteCover(releaseId, cover.id);
-										await refresh();
-									}}
-								>
-									Remove
-								</ActionButton>
-							</Cluster>
+								</Cluster>
+							</div>
 						</Stack>
 					{/snippet}
 				</Collection>

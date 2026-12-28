@@ -6,6 +6,7 @@ export type ScrapeJob = Schemas['ScrapeJob'];
 export type MusicBrainzReference = Schemas['MusicBrainzReference'];
 export type MetadataCandidate = Schemas['MetadataCandidate'];
 export type MetadataArtist = Schemas['MetadataArtist'];
+export type MetadataEdition = Schemas['MetadataEdition'];
 export type MetadataEntry = {
 	id: string;
 	release?: MetadataCandidate;
@@ -47,6 +48,15 @@ export async function searchMetadata(q: string, token: string): Promise<Page<Met
 	}));
 	const items: MetadataEntry[] = [...releases, ...artists];
 	return { items, next: found.next_page_token, total: items.length };
+}
+
+export async function listEditions(releaseGroupId: string): Promise<MetadataEdition[]> {
+	const found = await read(
+		client.GET('/v1/admin/metadata/release-groups/{id}/editions', {
+			params: { path: { id: releaseGroupId } }
+		})
+	);
+	return found.editions;
 }
 
 export async function addRelease(reference: MusicBrainzReference): Promise<Release> {

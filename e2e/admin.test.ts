@@ -57,12 +57,11 @@ const pending = {
 	created_at: at
 };
 
-const detail = (item: object, more: object = {}) => ({
+const detail = (item: object) => ({
 	item,
 	attempts: [{ attempted_at: at, error: 'no match found' }],
-	candidates: [candidate],
-	candidates_unavailable: false,
-	...more
+	candidates: [],
+	candidates_unavailable: false
 });
 
 type Answer = object | ((route: Route) => object | Promise<object>);
@@ -154,7 +153,7 @@ test('the overview shows counts without Kafka, and scrape jobs with errors', asy
 
 test('pending filters stay in the address and go to the API', async ({ page }) => {
 	const { calls } = await open(page, '/admin/pending', {
-		'GET /v1/new-music/filters': { sources: ['nme', 'npr'], special_labels: [] },
+		'GET /v1/admin/pending/filters': { sources: ['nme', 'npr'] },
 		'GET /v1/admin/pending': { items: [pending], next_page_token: '', total_size: 1 }
 	});
 	const form = page.getByRole('form', { name: 'Filter pending items' });
@@ -177,13 +176,14 @@ test('pending filters stay in the address and go to the API', async ({ page }) =
 });
 
 test('items are dismissed after a question, and retried by source', async ({ page }) => {
-	let items = [pending];
+	const second = { ...pending, id: 'pending-2', original: { ...pending.original, title: 'Other' } };
+	let items = [pending, second];
 	const { bodies } = await open(page, '/admin/pending', {
-		'GET /v1/new-music/filters': { sources: ['nme'], special_labels: [] },
+		'GET /v1/admin/pending/filters': { sources: ['nme'] },
 		'GET /v1/admin/pending': () => ({ items, next_page_token: '', total_size: items.length }),
 		'POST /v1/admin/pending/retry': { retried_count: 4 },
 		'POST /v1/admin/pending/pending-1/dismiss': () => {
-			items = [];
+			items = [second];
 			return {};
 		}
 	});
@@ -198,7 +198,8 @@ test('items are dismissed after a question, and retried by source', async ({ pag
 	expect(bodies('POST /v1/admin/pending/retry')).toEqual([{ sources: ['nme'] }]);
 	accept(page);
 	await dismiss.click();
-	await expect(page.getByText('Nothing found.')).toBeVisible();
+	await expect(dismiss).toBeHidden();
+	await expect(page.getByRole('button', { name: 'Retry Other' })).toBeFocused();
 });
 
 test('an old album is resolved with a candidate and a score', async ({ page }) => {
@@ -212,6 +213,7 @@ test('an old album is resolved with a candidate and a score', async ({ page }) =
 	let busy = true;
 	const { bodies } = await open(page, '/admin/pending/pending-1', {
 		'GET /v1/admin/pending/pending-1': detail(album),
+		'GET /v1/admin/pending/pending-1/candidates': { candidates: [candidate] },
 		'POST /v1/admin/pending/pending-1/resolve': () => {
 			if (busy) {
 				busy = false;
@@ -244,26 +246,82 @@ test('an old album is resolved with a candidate and a score', async ({ page }) =
 	);
 });
 
-test('a busy MusicBrainz is not shown as no candidates', async ({ page }) => {
-	let busy = true;
-	await open(page, '/admin/pending/pending-1', {
-		'GET /v1/admin/pending/pending-1': () =>
-			busy ? detail(pending, { candidates: [], candidates_unavailable: true }) : detail(pending)
+test('an item is shown at once, and a busy MusicBrainz can be asked again', async ({ page }) => {
+	let answer = () => {};
+	const asked = new Promise<void>((resolve) => (answer = resolve));
+	let tries = 0;
+	const { calls } = await open(page, '/admin/pending/pending-1', {
+		'GET /v1/admin/pending/pending-1': detail(pending),
+		'GET /v1/admin/pending/pending-1/candidates': async () => {
+			if (++tries > 1) return { candidates: [candidate] };
+			await asked;
+			return refuse(503, 14, 'busy');
+		}
 	});
-	await expect(alert(page)).toContainText('MusicBrainz could not be asked for candidates.');
-	busy = false;
+	await expect(page.getByRole('heading', { name: 'Winter LP' })).toBeVisible();
+	await expect(page.getByText('Looking it up in MusicBrainz.')).toBeVisible();
+	expect(calls.find(({ call }) => call === 'GET /v1/admin/pending/pending-1')?.query).toBe(
+		'?without_candidates=true'
+	);
+	answer();
+	await expect(alert(page)).toHaveText(
+		'MusicBrainz could not be asked. It is often busy. Try again.'
+	);
+	await expect(page.getByText('No candidates.')).toBeHidden();
 	await page.getByRole('button', { name: 'Try again' }).click();
 	await expect(page.getByRole('button', { name: 'Choose Winter (deluxe)' })).toBeVisible();
 	await expect(page.getByLabel('Score, 0 to 100')).toBeHidden();
 });
 
+test('editions are asked for on request, and one can be chosen', async ({ page }) => {
+	const editions = `/v1/admin/metadata/release-groups/${group}/editions`;
+	const { bodies, calls } = await open(page, '/admin/metadata', {
+		[`GET ${editions}`]: {
+			editions: [
+				{
+					id: edition,
+					title: 'Winter',
+					disambiguation: 'deluxe',
+					date: { year: 2026, month: 12, day: 4 },
+					country: 'GB',
+					status: 'Official',
+					format: 'CD',
+					track_count: 14
+				}
+			]
+		},
+		'POST /v1/admin/releases': { release }
+	});
+	const show = page.getByRole('button', { name: 'Show its editions' });
+	await expect(show).toBeDisabled();
+	await page.getByLabel('Release group ID').fill(group);
+	await expect(show).toBeEnabled();
+	expect(calls.filter(({ call }) => call.endsWith(editions))).toEqual([]);
+	await show.click();
+	await expect(
+		page.getByRole('row', { name: 'Winter (deluxe) December 4, 2026 GB CD 14 Official' })
+	).toBeVisible();
+	await page.getByRole('button', { name: /^Choose edition Winter, deluxe/ }).click();
+	await expect(page.getByLabel('Edition ID')).toHaveValue(edition);
+	await expect(page.getByLabel('Edition ID')).toBeFocused();
+	await page.getByRole('button', { name: 'Add to catalog' }).click();
+	await expect(page.getByText('In the catalog: Winter')).toBeVisible();
+	expect(bodies('POST /v1/admin/releases')).toEqual([
+		{ musicbrainz: { release_group_id: group, edition_id: edition, recording_id: '' } }
+	]);
+	await page.getByLabel('Release group ID').fill(edition);
+	await expect(page.getByRole('table', { name: 'Editions' })).toBeHidden();
+});
+
 test('a missing cover names its release and is not resolved by matching', async ({ page }) => {
 	const { original: _, ...cover } = pending;
 	await open(page, '/admin/pending/pending-1', {
-		'GET /v1/admin/pending/pending-1': detail(
-			{ ...cover, kind: 'PENDING_KIND_MISSING_COVER', release_id: 'release-1', release },
-			{ candidates: [] }
-		)
+		'GET /v1/admin/pending/pending-1': detail({
+			...cover,
+			kind: 'PENDING_KIND_MISSING_COVER',
+			release_id: 'release-1',
+			release
+		})
 	});
 	await expect(page.getByRole('heading', { name: 'Winter' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Add a cover' })).toHaveAttribute(
@@ -479,6 +537,7 @@ test('tags and covers of a release change and are shown', async ({ page }) => {
 	accept(page);
 	await page.getByRole('button', { name: 'Remove tag rock' }).click();
 	await expect(list.getByRole('listitem')).toHaveCount(1);
+	await expect(page.getByRole('button', { name: 'Remove tag cold' })).toBeFocused();
 
 	const shownCovers = page.getByRole('list', { name: 'Covers' }).getByRole('listitem');
 	await page.getByLabel('Cover file').setInputFiles({
@@ -580,4 +639,66 @@ test('users are created, reset, disabled and enabled', async ({ page }) => {
 		{ disabled: true },
 		{ disabled: false }
 	]);
+});
+
+test('the admin removes a review from the release page', async ({ page }) => {
+	const review = (user: typeof ann, id: string) => ({
+		id,
+		user,
+		score: 70,
+		text_markdown: `By ${user.display_name}`,
+		created_at: at,
+		updated_at: at
+	});
+	let reviews = [review(ann, 'review-1'), review(admin, 'review-2')];
+	const { calls } = await open(page, '/releases/release-1', {
+		'GET /v1/releases/release-1': { release },
+		'GET /v1/releases/release-1/reviews': () => ({
+			reviews,
+			next_page_token: '',
+			total_size: reviews.length
+		}),
+		'GET /v1/me/release-states': { states: [{ release_id: 'release-1' }] },
+		'DELETE /v1/admin/reviews/review-1': () => {
+			reviews = reviews.slice(1);
+			return {};
+		}
+	});
+	const remove = page.getByRole('button', { name: 'Remove review' });
+	await expect(remove).toHaveCount(2);
+	await expect(page.getByRole('link', { name: 'Edit this release' })).toHaveAttribute(
+		'href',
+		'/admin/releases/release-1'
+	);
+	const removals = () => calls.filter(({ call }) => call.startsWith('DELETE'));
+	page.once('dialog', (dialog) => dialog.dismiss());
+	await remove.first().click();
+	expect(removals()).toEqual([]);
+	accept(page);
+	await remove.first().click();
+	await expect(remove).toHaveCount(1);
+	await expect(page.getByText('By Ann')).toBeHidden();
+	await expect(remove).toBeFocused();
+	expect(removals().map(({ call }) => call)).toEqual(['DELETE /v1/admin/reviews/review-1']);
+});
+
+test('only the admin sees the controls on the release page', async ({ page }) => {
+	await open(
+		page,
+		'/releases/release-1',
+		{
+			'GET /v1/releases/release-1': { release },
+			'GET /v1/releases/release-1/reviews': {
+				reviews: [{ id: 'review-1', user: ann, score: 70, text_markdown: 'By Ann' }],
+				next_page_token: '',
+				total_size: 1
+			},
+			'GET /v1/me/release-states': { states: [{ release_id: 'release-1' }] }
+		},
+		false
+	);
+	await expect(page.getByText('By Ann')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Root' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Remove review' })).toBeHidden();
+	await expect(page.getByRole('link', { name: 'Edit this release' })).toBeHidden();
 });

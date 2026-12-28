@@ -6,6 +6,7 @@
 		type ArtistSummary,
 		type Release
 	} from '#lib/api/catalog.ts';
+	import { restoreFocus } from '#lib/components/library/focus.ts';
 	import { ActionForm } from '#lib/components/shared/index.ts';
 	import { Button, Stack, TextField } from '#lib/components/ui/index.ts';
 	import SearchPicker from './SearchPicker.svelte';
@@ -13,6 +14,8 @@
 	type Props = { release: Release; onsaved: (release: Release) => void };
 
 	let { release, onsaved }: Props = $props();
+
+	const uid = $props.id();
 
 	const stored = $derived(JSON.stringify(release.artist_credits));
 	let credits = $derived.by(() => {
@@ -29,6 +32,11 @@
 			])
 		)
 	});
+
+	async function remove(index: number) {
+		credits.splice(index, 1);
+		await restoreFocus([`${uid}-${index}`, `${uid}-${index - 1}`]);
+	}
 
 	async function save() {
 		onsaved(await updateRelease(release.id, { artist_credits: { values: credits } }));
@@ -57,9 +65,10 @@
 					bind:value={credit.join_phrase}
 				/>
 				<Button
+					id="{uid}-{index}"
 					aria-label="Remove {credit.name}"
 					disabled={credits.length === 1}
-					onclick={() => credits.splice(index, 1)}
+					onclick={() => remove(index)}
 				>
 					Remove
 				</Button>

@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { listPending } from '#lib/api/admin-pending.ts';
-	import { getNewMusicFilters } from '#lib/api/catalog.ts';
+	import { getPendingFilters, listPending } from '#lib/api/admin-pending.ts';
 	import { ReloadablePager } from '#lib/components/library/index.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { Heading, Stack } from '#lib/components/ui/index.ts';
@@ -15,7 +14,7 @@
 	let { choices }: { choices: PendingChoices } = $props();
 
 	const filters = untrack(() => pendingFilters(choices));
-	const offered = new Latest(getNewMusicFilters);
+	const offered = new Latest(getPendingFilters);
 	const items = new ReloadablePager((token, size) => listPending(filters, token, size));
 </script>
 

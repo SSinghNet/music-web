@@ -6,12 +6,7 @@ export type PendingItem = Schemas['PendingItem'];
 export type PendingKind = Schemas['PendingKind'];
 export type PendingStatus = Schemas['PendingStatus'];
 export type RetryAttempt = Schemas['RetryAttempt'];
-export type PendingDetail = {
-	item: PendingItem;
-	attempts: RetryAttempt[];
-	candidates: MetadataCandidate[];
-	candidates_unavailable: boolean;
-};
+export type PendingDetail = { item: PendingItem; attempts: RetryAttempt[] };
 export type PendingFilters = {
 	kinds: PendingKind[];
 	statuses: PendingStatus[];
@@ -48,8 +43,23 @@ export async function listPending(
 }
 
 export async function getPending(id: string): Promise<PendingDetail> {
-	const found = await read(client.GET('/v1/admin/pending/{id}', { params: { path: { id } } }));
-	return { ...found, item: present(found.item) };
+	const found = await read(
+		client.GET('/v1/admin/pending/{id}', {
+			params: { path: { id }, query: { without_candidates: true } }
+		})
+	);
+	return { item: present(found.item), attempts: found.attempts };
+}
+
+export function getPendingFilters() {
+	return read(client.GET('/v1/admin/pending/filters'));
+}
+
+export async function listCandidates(id: string): Promise<MetadataCandidate[]> {
+	const found = await read(
+		client.GET('/v1/admin/pending/{id}/candidates', { params: { path: { id } } })
+	);
+	return found.candidates;
 }
 
 export async function resolvePending(

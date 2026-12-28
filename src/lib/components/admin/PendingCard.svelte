@@ -4,6 +4,7 @@
 	import { ActionButton } from '#lib/components/shared/index.ts';
 	import { Cluster, Stack } from '#lib/components/ui/index.ts';
 	import { formatMoment } from './moment.ts';
+	import { nextRowFocus, rowId } from './next-row.ts';
 	import { isOpen, kindLabel, pendingArtists, pendingTitle, statusLabel } from './pending.ts';
 
 	type Props = { item: PendingItem; onchange: () => Promise<void> };
@@ -25,26 +26,30 @@
 		<div>Created {formatMoment(item.created_at)}</div>
 	</div>
 	{#if isOpen(item)}
-		<Cluster>
-			<ActionButton
-				label="Retry {title}"
-				action={async () => {
-					await retryPending(item.id);
-					await onchange();
-				}}
-			>
-				Retry
-			</ActionButton>
-			<ActionButton
-				label="Dismiss {title}"
-				question="Dismiss {title}? This cannot be undone."
-				action={async () => {
-					await dismissPending(item.id);
-					await onchange();
-				}}
-			>
-				Dismiss
-			</ActionButton>
-		</Cluster>
+		<div id={rowId(item.id)}>
+			<Cluster>
+				<ActionButton
+					label="Retry {title}"
+					action={async () => {
+						await retryPending(item.id);
+						await onchange();
+					}}
+				>
+					Retry
+				</ActionButton>
+				<ActionButton
+					label="Dismiss {title}"
+					question="Dismiss {title}? This cannot be undone."
+					action={async () => {
+						const focusNext = nextRowFocus(item.id);
+						await dismissPending(item.id);
+						await onchange();
+						await focusNext();
+					}}
+				>
+					Dismiss
+				</ActionButton>
+			</Cluster>
+		</div>
 	{/if}
 </Stack>

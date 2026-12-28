@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-	import { resolvePending, type PendingDetail } from '#lib/api/admin-pending.ts';
+	import { listCandidates, resolvePending, type PendingItem } from '#lib/api/admin-pending.ts';
 	import type { MetadataCandidate } from '#lib/api/admin.ts';
 	import { referenceKey } from '#lib/api/admin.ts';
 	import type { Release } from '#lib/api/catalog.ts';
@@ -14,30 +14,33 @@
 	} from '#lib/components/ui/index.ts';
 	import AdminForm from './AdminForm.svelte';
 	import CandidateCard from './CandidateCard.svelte';
+	import { Latest } from './latest.svelte.ts';
+	import LookedUp from './LookedUp.svelte';
 	import MetadataSearch from './MetadataSearch.svelte';
 	import { needsScore } from './pending.ts';
-	import { emptyReference, lookupWaiting, referenceFields } from './reference.ts';
+	import { busyMessage, emptyReference, lookupWaiting, referenceFields } from './reference.ts';
 	import ReferenceFields from './ReferenceFields.svelte';
 
 	type Props = {
-		detail: PendingDetail;
-		looking: boolean;
-		onlookagain: () => void;
+		item: PendingItem;
 		onresolved: (release: Release) => void;
 	};
 
-	let { detail, looking, onlookagain, onresolved }: Props = $props();
+	let { item, onresolved }: Props = $props();
 
 	const uid = $props.id();
 
-	const item = $derived(detail.item);
 	const matched = $derived(item.release_id !== '');
 	const asksScore = $derived(needsScore(item));
 	const suggestion = untrack(() =>
-		[detail.item.original?.title, ...(detail.item.original?.artists ?? [])]
+		[item.original?.title, ...(item.original?.artists ?? [])]
 			.filter(Boolean)
 			.join(' ')
 			.slice(0, 200)
+	);
+
+	const candidates = untrack(() =>
+		matched ? undefined : new Latest(() => listCandidates(item.id))
 	);
 
 	let reference = $state(emptyReference());
@@ -68,33 +71,31 @@
 {/snippet}
 
 <Stack>
-	{#if !matched}
+	{#if candidates}
 		<section>
 			<Heading level={3}>Candidates from MusicBrainz</Heading>
-			<Stack>
-				{#if detail.candidates.length > 0}
-					<Collection
-						items={detail.candidates}
-						key={(candidate) => referenceKey(candidate.musicbrainz)}
-						label="Candidates"
-					>
-						{#snippet item(candidate)}
-							<CandidateCard {candidate} matched>{@render actions(candidate)}</CandidateCard>
-						{/snippet}
-					</Collection>
-				{:else if !looking && detail.candidates_unavailable}
-					<Message kind="error">
-						MusicBrainz could not be asked for candidates. It is often busy. Try again.
-					</Message>
-				{:else if !looking}
-					<p>No candidates. MusicBrainz may not list this release yet.</p>
-				{/if}
-				<div>
-					<Button disabled={looking} onclick={onlookagain}>
-						{detail.candidates_unavailable ? 'Try again' : 'Look for candidates again'}
-					</Button>
-				</div>
-			</Stack>
+			<LookedUp latest={candidates} waiting={lookupWaiting} busy={busyMessage}>
+				{#snippet children(found)}
+					{#if found.length > 0}
+						<Collection
+							items={found}
+							key={(candidate) => referenceKey(candidate.musicbrainz)}
+							label="Candidates"
+						>
+							{#snippet item(candidate)}
+								<CandidateCard {candidate} matched>{@render actions(candidate)}</CandidateCard>
+							{/snippet}
+						</Collection>
+					{:else}
+						<p>No candidates. MusicBrainz may not list this release yet.</p>
+					{/if}
+					<div>
+						<Button disabled={candidates.loading} onclick={candidates.load}>
+							Look for candidates again
+						</Button>
+					</div>
+				{/snippet}
+			</LookedUp>
 		</section>
 		<section>
 			<Heading level={3}>Search MusicBrainz</Heading>
