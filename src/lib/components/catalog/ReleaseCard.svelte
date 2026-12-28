@@ -27,9 +27,11 @@
 	</div>
 	{#if top}<div class="top">{@render top()}</div>{/if}
 	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
-	<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
-	<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
-	{#if edition}<div class="edition">{edition}</div>{/if}
+	<div class="about">
+		<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
+		<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
+		{#if edition}<div class="edition">{edition}</div>{/if}
+	</div>
 	<div class="facts">
 		<span>{formatDate(release.release_date, 'short')}</span>
 		{#if type}<span class="type">{type}</span>{/if}
@@ -59,7 +61,7 @@
 	.panel {
 		position: relative;
 		z-index: -1;
-		grid-area: 2 / 1 / 9 / 2;
+		grid-area: 2 / 1 / 7 / 2;
 		border: var(--card-border);
 		border-radius: var(--card-radius);
 		background: var(--card-background);
@@ -110,20 +112,17 @@
 		grid-column: 1;
 	}
 
-	.title {
+	.about {
 		grid-row: 3;
 		grid-column: 1;
 		padding: var(--card-padding) var(--card-padding) 0;
+	}
+
+	.title {
 		color: var(--color-text);
 		font-size: var(--font-size-title);
 		font-weight: var(--font-weight-strong);
 		line-height: 1.25;
-	}
-
-	.artists {
-		grid-row: 4;
-		grid-column: 1;
-		padding-inline: var(--card-padding);
 	}
 
 	.artists :global(a),
@@ -142,7 +141,7 @@
 	}
 
 	.facts {
-		grid-row: 6;
+		grid-row: 4;
 		grid-column: 1;
 		padding: calc(var(--space-small) / 2) var(--card-padding) var(--card-padding);
 		display: flex;
@@ -159,9 +158,7 @@
 	}
 
 	.edition {
-		grid-row: 5;
-		grid-column: 1;
-		padding: calc(var(--space-small) / 2) var(--card-padding) 0;
+		padding-block-start: calc(var(--space-small) / 2);
 	}
 
 	.edition,
@@ -178,7 +175,7 @@
 	}
 
 	.more {
-		grid-row: 7;
+		grid-row: 5;
 		grid-column: 1;
 		font-size: var(--font-size-small);
 	}
@@ -187,7 +184,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		grid-row: 8;
+		grid-row: 6;
 		grid-column: 1;
 	}
 
