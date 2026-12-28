@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { siteName } from '#lib/site.ts';
 	import Search from '@lucide/svelte/icons/search';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -22,7 +23,7 @@
 
 <header class="site-header">
 	<div class="inner">
-		<a class="name" href={resolve('/')}>SSingh.Net Music</a>
+		<a class="name" href={resolve('/')}>{siteName}</a>
 		<div class="sections">
 			<NavLinks
 				label="Main"

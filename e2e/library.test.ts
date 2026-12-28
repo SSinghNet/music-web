@@ -306,6 +306,9 @@ test('visitors read reviews without anything personal being asked for', async ({
 	const reviews = page.getByRole('list', { name: 'Reviews' });
 	await expect(reviews.getByText('60', { exact: false })).toBeVisible();
 	await expect(reviews.getByText('Loud')).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Reviews' }).locator('.scores')).toHaveText(
+		/Average\s*60/
+	);
 	await expect(reviews.getByRole('link', { name: 'Bob', exact: true })).toHaveAttribute(
 		'href',
 		'/users/bob'

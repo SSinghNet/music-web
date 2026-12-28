@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Tooltip } from 'bits-ui';
+	import '@fontsource-variable/instrument-sans/wght.css';
+	import '@fontsource-variable/instrument-sans/wght-italic.css';
 	import '#lib/theme/base.css';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { SiteFooter, SiteHeader } from '#lib/components/site/index.ts';

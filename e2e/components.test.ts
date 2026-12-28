@@ -117,7 +117,7 @@ test('shows the page without a request', async ({ page }) => {
 	expect(errors).toEqual([]);
 	await expect(page.getByText(refusal)).toHaveCount(0);
 	await expect(page.getByText('Sample Track 20', { exact: true }).first()).toBeVisible();
-	await expect(page).toHaveTitle('Components');
+	await expect(page).toHaveTitle('Components · SSingh.Net Music');
 });
 
 for (const width of [390, 1280]) {

@@ -155,6 +155,7 @@ test.describe('signed in', () => {
 		await expect(recent.getByText('Björk, Thom Yorke').first()).toBeVisible();
 		await expect(recent.locator('img').first()).toHaveCSS('object-fit', 'contain');
 
+		await expect(page.getByRole('img', { name: 'Spotify', exact: true })).toHaveCount(2);
 		await page.getByRole('button', { name: 'Next page' }).click();
 		await expect(recent.getByRole('article')).toHaveCount(20);
 		await page.getByRole('button', { name: 'Next page' }).click();

@@ -9,6 +9,7 @@
 	import AdminSamples from './AdminSamples.svelte';
 	import BasicSamples from './BasicSamples.svelte';
 	import CatalogSamples from './CatalogSamples.svelte';
+	import { tabTitle } from '#lib/site.ts';
 	import { entryId, folderId, provideContents, type Entry } from './contents.ts';
 	import LibrarySamples from './LibrarySamples.svelte';
 	import { answerRequests } from './answer-requests.ts';
@@ -50,7 +51,7 @@
 	});
 
 	onMount(() => {
-		document.title = title;
+		document.title = tabTitle(title);
 		const preload = document.body.dataset.sveltekitPreloadData;
 		document.body.dataset.sveltekitPreloadData = 'false';
 		return () => (document.body.dataset.sveltekitPreloadData = preload);
