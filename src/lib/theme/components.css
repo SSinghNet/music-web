@@ -571,32 +571,73 @@ fieldset.rows .checkbox-label {
 
 .dialog-actions {
 	display: flex;
+	justify-content: end;
 	flex-wrap: wrap;
 	gap: var(--space-small);
 }
 
-.disclosure-mark {
-	margin-inline-end: var(--space-small);
+.disclosure {
+	border-block-end: var(--row-border);
 }
 
-.disclosure-mark::before {
-	content: var(--disclosure-mark-closed);
+.disclosure .heading {
+	margin: 0;
 }
 
-.disclosure-trigger[data-state='open'] > .disclosure-mark::before {
-	content: var(--disclosure-mark-open);
+.disclosure-trigger {
+	display: flex;
+	align-items: center;
+	gap: var(--space-small);
+	inline-size: 100%;
+	min-block-size: var(--disclosure-size);
+	border: 0;
+	border-radius: var(--option-radius);
+	padding: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.disclosure-trigger:hover {
+	text-decoration: underline;
+}
+
+.disclosure-trigger:focus-visible {
+	outline: var(--button-focus-outline);
+	outline-offset: -2px;
+}
+
+.disclosure-trigger > svg {
+	flex: none;
+	color: var(--color-text-muted);
+	transition: rotate var(--card-transition);
+}
+
+.disclosure-trigger[data-state='open'] > svg {
+	rotate: 90deg;
+}
+
+.disclosure-content {
+	padding-block: var(--space-small) var(--space-large);
 }
 
 .avatar {
 	display: grid;
-	place-content: center;
+	grid-template: 100% / 100%;
+	place-items: center;
 	box-sizing: border-box;
 	inline-size: var(--avatar-size);
 	block-size: var(--avatar-size);
+	flex: none;
 	max-inline-size: 100%;
-	border: var(--border-width) var(--border-style) var(--color-border);
-	border-radius: var(--radius);
-	color: var(--color-text-muted);
+	border-radius: 50%;
+	background: var(--avatar-background);
+	color: var(--color-text);
+	font-size: calc(var(--avatar-size) * 0.4);
+	font-weight: var(--font-weight-strong);
+	line-height: 1;
 	overflow: hidden;
 }
 
@@ -615,6 +656,11 @@ fieldset.rows .checkbox-label {
 	border-block-start-color: transparent;
 	border-radius: var(--spinner-radius);
 	animation: var(--spinner-animation);
+	vertical-align: -0.125em;
+}
+
+.message > .spinner {
+	margin-inline-end: var(--space-small);
 }
 
 @keyframes spin {
