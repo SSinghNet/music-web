@@ -6,14 +6,17 @@
 	import { tagSort } from '#lib/components/catalog/index.ts';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { formatNumber } from '#lib/format.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 
 	let { query, sort = 'name' }: { query: string; sort?: string } = $props();
 
 	const searched = untrack(() => query);
 	const order = untrack(() => tagSort(sort));
-	const tags = new Pager((token) =>
-		searched ? searchTags(searched, token) : listSortedTags(order, token)
+	const tags = keep(
+		`admin tags ${order} ${searched}`,
+		() =>
+			new Pager((token) => (searched ? searchTags(searched, token) : listSortedTags(order, token)))
 	);
 </script>
 

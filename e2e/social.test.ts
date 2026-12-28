@@ -284,8 +284,7 @@ test('statistics cover all time or one year', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible();
 	expect(api.calls.filter((call) => call.includes('statistics'))).toEqual([
 		'GET /v1/users/user-bob/statistics',
-		'GET /v1/users/user-bob/statistics?year=2024',
-		'GET /v1/users/user-bob/statistics'
+		'GET /v1/users/user-bob/statistics?year=2024'
 	]);
 });
 

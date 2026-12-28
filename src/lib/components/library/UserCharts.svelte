@@ -3,6 +3,7 @@
 	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
 	import { Message, NavLinks, Select, Stack } from '#lib/components/ui/index.ts';
 	import { withChosen } from '#lib/filters.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import ChartEntries from './ChartEntries.svelte';
 	import { chartKind, chartKinds, type ChartChoices } from './charts.ts';
@@ -10,7 +11,12 @@
 	let { userId, choices }: { userId: string; choices: ChartChoices } = $props();
 
 	const kind = $derived(choices.kind);
-	const years = $derived(new Resource(() => listChartYears(userId, chartKind(kind))));
+	const years = $derived(
+		keep(
+			`chart years ${userId} ${kind}`,
+			() => new Resource(() => listChartYears(userId, chartKind(kind)))
+		)
+	);
 	const shown = $derived(choices.year || String(years.value?.[0] ?? ''));
 
 	let year = $derived(shown);

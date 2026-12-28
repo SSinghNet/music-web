@@ -5,12 +5,13 @@
 	import { ActionButton, Loaded, PagedCollection } from '#lib/components/shared/index.ts';
 	import { Message, Stack } from '#lib/components/ui/index.ts';
 	import { formatLocalDay, formatNumber } from '#lib/format.ts';
+	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
 	import { ReloadablePager } from './reloadable-pager.svelte.ts';
 
-	const releases = new ReloadablePager(listListened);
-	const total = new Resource(getListenedCount);
+	const releases = keep('listened', () => new ReloadablePager(listListened));
+	const total = keep('listened count', () => new Resource(getListenedCount));
 
 	let region = $state<HTMLElement>();
 	let message = $state('');
@@ -40,7 +41,7 @@
 				</p>
 			{/snippet}
 		</Loaded>
-		{#if message}<Message>{message}</Message>{/if}
+		<Message>{message}</Message>
 		<PagedCollection pager={releases} label="Listened releases">
 			{#snippet item(entry)}
 				<ReleaseCard release={entry.release}>

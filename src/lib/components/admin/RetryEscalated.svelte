@@ -35,7 +35,7 @@
 			bind:values={chosen}
 		/>
 	</ActionForm>
-	{#if retried !== undefined}
-		<Message>Releases to be tried again: {formatNumber(retried)}</Message>
-	{/if}
+	<Message>
+		{retried === undefined ? '' : `Releases to be tried again: ${formatNumber(retried)}`}
+	</Message>
 </Stack>

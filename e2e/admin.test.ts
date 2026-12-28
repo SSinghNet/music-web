@@ -379,6 +379,7 @@ test('a search says it waits, can be tried again, and adds a release', async ({ 
 	await page.getByRole('button', { name: 'Try again' }).click();
 	await page.getByRole('button', { name: 'Add to catalog: Winter (deluxe)' }).click();
 	await expect(page.getByText('In the catalog: Winter')).toBeVisible();
+	await expect(page.locator(':focus')).toContainText('In the catalog: Winter');
 	expect(bodies('POST /v1/admin/releases')).toEqual([{ musicbrainz: candidate.musicbrainz }]);
 });
 
@@ -626,6 +627,7 @@ test('a tag is renamed, then merged after a question', async ({ page }) => {
 	);
 	await answerQuestion(page, 'Merge');
 	await expect(page.getByText('which is now on 6 releases')).toBeVisible();
+	await expect(page.locator(':focus')).toContainText('which is now on 6 releases');
 	expect(bodies('POST /v1/admin/tags/tag-1/merge')).toEqual([{ into_tag_id: 'tag-2' }]);
 });
 

@@ -44,7 +44,7 @@
 			Each time you sign in, a session starts. Only its times are kept, not the device or place. A
 			session you end can still be used for up to 15 minutes.
 		</p>
-		{#if message}<Message>{message}</Message>{/if}
+		<Message>{message}</Message>
 		<PagedCollection pager={sessions} label="Sessions">
 			{#snippet item(entry)}
 				{const started = $derived(formatMoment(entry.created_at))}

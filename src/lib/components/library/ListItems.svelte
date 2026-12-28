@@ -61,7 +61,7 @@
 
 <section bind:this={region} tabindex="-1" aria-label="Releases in this list">
 	<Heading level={2}>Releases</Heading>
-	{#if message}<Message>{message}</Message>{/if}
+	<Message>{message}</Message>
 	{#if change.error && !changedIsShown}{@render problem(change.error)}{/if}
 	<PagedCollection {pager} label="Releases">
 		{#snippet item(entry)}

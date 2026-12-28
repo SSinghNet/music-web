@@ -42,17 +42,15 @@
 				<CandidateCard candidate={entry.release}>{@render actions(entry.release)}</CandidateCard>
 			{/snippet}
 		</Collection>
-	{:else if found.started}
-		<Message>No releases found.</Message>
 	{/if}
-	{#if found.loading}
-		<Waiting>Searching MusicBrainz. This can take 30 seconds.</Waiting>
-	{:else if found.error}
+	<Message>{found.started && releases.length === 0 ? 'No releases found.' : ''}</Message>
+	<Waiting active={found.loading}>Searching MusicBrainz. This can take 30 seconds.</Waiting>
+	{#if found.error}
 		<ActionError error={found.error} />
 		<p>MusicBrainz is often busy.</p>
 		<div><Button onclick={found.load}>Try again</Button></div>
-	{:else if found.hasMore}
-		<div><Button onclick={found.load}>Load more</Button></div>
+	{:else if found.started && found.hasMore}
+		<div><Button busy={found.loading} onclick={found.load}>Load more</Button></div>
 	{/if}
 	{#if artists.length > 0}
 		<section>

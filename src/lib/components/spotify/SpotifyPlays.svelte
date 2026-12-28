@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { LinkEnded, listPlays } from '#lib/api/spotify.ts';
+	import { restoreFocus } from '#lib/components/library/focus.ts';
 	import {
 		Button,
 		Cluster,
@@ -16,6 +17,7 @@
 	import SpotifyMark from './SpotifyMark.svelte';
 	import SpotifyTrackCard from './SpotifyTrackCard.svelte';
 
+	const uid = $props.id();
 	const mostInASet = 20;
 	const moment = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -25,6 +27,11 @@
 	const nowPlaying = $derived(plays.value?.nowPlaying);
 	const recent = $derived(plays.value?.recent ?? []);
 	const shown = $derived(recent.slice(start, start + mostInASet));
+
+	async function show(first: number, control: string) {
+		start = first;
+		await restoreFocus([control, `${uid}-newer`, `${uid}-older`]);
+	}
 
 	function refresh() {
 		start = 0;
@@ -40,13 +47,12 @@
 {:else}
 	<Stack>
 		<div>
-			<Button disabled={plays.loading} onclick={refresh}>
+			<Button busy={plays.loading} onclick={refresh}>
 				{plays.error ? 'Try again' : 'Refresh plays'}
 			</Button>
 		</div>
-		{#if plays.loading}
-			<Waiting />
-		{:else if plays.error}
+		<Waiting active={plays.loading} />
+		{#if plays.error}
 			<Message kind="error">{plays.error.message}</Message>
 		{/if}
 		{#if plays.value}
@@ -71,7 +77,7 @@
 				<Heading level={2}>Recent plays</Heading>
 				{#if recent.length > 0}
 					<div><SpotifyMark /></div>
-					<p>Showing {start + 1} to {start + shown.length} of {recent.length}</p>
+					<Message>Showing {start + 1} to {start + shown.length} of {recent.length}</Message>
 					<Collection items={shown} key={(play) => play.id} label="Recent plays">
 						{#snippet item(play)}
 							<SpotifyTrackCard track={play.track}>
@@ -87,12 +93,17 @@
 					</Collection>
 					{#if recent.length > mostInASet}
 						<Cluster>
-							<Button disabled={start === 0} onclick={() => (start -= mostInASet)}>
+							<Button
+								id="{uid}-newer"
+								disabled={start === 0}
+								onclick={() => show(start - mostInASet, `${uid}-newer`)}
+							>
 								Newer plays
 							</Button>
 							<Button
+								id="{uid}-older"
 								disabled={start + mostInASet >= recent.length}
-								onclick={() => (start += mostInASet)}
+								onclick={() => show(start + mostInASet, `${uid}-older`)}
 							>
 								Older plays
 							</Button>

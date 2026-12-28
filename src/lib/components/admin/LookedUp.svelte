@@ -21,9 +21,8 @@
 </script>
 
 <Stack>
-	{#if latest.loading}
-		<Waiting>{waiting}</Waiting>
-	{:else if latest.error}
+	<Waiting active={latest.loading}>{waiting}</Waiting>
+	{#if latest.error}
 		{#if busy && isBusy}
 			<Message kind="error">{busy}</Message>
 		{:else}

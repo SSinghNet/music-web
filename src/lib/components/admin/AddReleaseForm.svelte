@@ -27,9 +27,9 @@
 	>
 		<ReferenceFields bind:reference />
 	</ActionForm>
-	{#if added}
-		<Message>
+	<Message>
+		{#if added}
 			In the catalog: <a href={resolve('/releases/[id]', { id: added.id })}>{added.title}</a>
-		</Message>
-	{/if}
+		{/if}
+	</Message>
 </Stack>

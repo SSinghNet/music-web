@@ -94,3 +94,66 @@ it('follows another tab that signs out or changes the user', async () => {
 	session.followOtherTabs(new StorageEvent('storage', { key }));
 	expect(session.profile).toBeUndefined();
 });
+
+function answerLater() {
+	let answer = (_: Response) => {};
+	const later = new Promise<Response>((resolve) => (answer = resolve));
+	return { later, answer };
+}
+
+it('ignores a slow start after another tab changed the user', async () => {
+	localStorage.setItem(key, avery.id);
+	const slow = answerLater();
+	const asked = vi.fn();
+	answer(signedInAs(blake));
+	const quick = globalThis.fetch;
+	vi.stubGlobal('fetch', async (input: string | Request) => {
+		if (typeof input === 'string' || asked.mock.calls.length > 0) return quick(input);
+		asked();
+		return slow.later;
+	});
+	const session = new Session();
+	const started = session.start();
+	await vi.waitFor(() => expect(asked).toHaveBeenCalled());
+	localStorage.setItem(key, blake.id);
+	session.followOtherTabs(new StorageEvent('storage', { key }));
+	await vi.waitFor(() => expect(session.profile).toEqual(blake));
+	slow.answer(Response.json({ profile: avery, admin: true }));
+	await started;
+	expect(session).toMatchObject({ profile: blake, admin: false, starting: false });
+	expect(localStorage.getItem(key)).toBe(blake.id);
+});
+
+it('stays signed in when another tab changes the user during a refresh', async () => {
+	localStorage.setItem(key, avery.id);
+	const slow = answerLater();
+	const asked = vi.fn();
+	answer(signedInAs(blake));
+	const quick = globalThis.fetch;
+	vi.stubGlobal('fetch', async (input: string | Request) => {
+		if (asked.mock.calls.length > 0) return quick(input);
+		asked();
+		return slow.later;
+	});
+	const session = new Session();
+	const started = session.start();
+	await vi.waitFor(() => expect(asked).toHaveBeenCalled());
+	localStorage.setItem(key, blake.id);
+	session.followOtherTabs(new StorageEvent('storage', { key }));
+	await vi.waitFor(() => expect(session.profile).toEqual(blake));
+	slow.answer(Response.json({ tokens }));
+	await started;
+	expect(session.profile).toEqual(blake);
+	expect(localStorage.getItem(key)).toBe(blake.id);
+});
+
+it('notices a change made while the browser had put the page away', async () => {
+	answer(signedInAs(avery));
+	const session = new Session();
+	await session.signIn('avery', 'secret');
+	localStorage.removeItem(key);
+	session.followAfterReturn(new PageTransitionEvent('pageshow', { persisted: false }));
+	expect(session.profile).toEqual(avery);
+	session.followAfterReturn(new PageTransitionEvent('pageshow', { persisted: true }));
+	expect(session.profile).toBeUndefined();
+});

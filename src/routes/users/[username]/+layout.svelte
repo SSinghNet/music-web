@@ -24,7 +24,7 @@
 	]);
 </script>
 
-<Loaded resource={data.profile}>
+<Loaded resource={data.profile} title="Profile">
 	{#snippet children(profile)}
 		{const name = $derived(profile.display_name || profile.username)}
 		<Stack>

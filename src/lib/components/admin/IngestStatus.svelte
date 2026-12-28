@@ -50,7 +50,7 @@
 					<p>No releases yet.</p>
 				{/if}
 			</section>
-			<div><Button disabled={ingest.loading} onclick={ingest.load}>Refresh status</Button></div>
+			<div><Button busy={ingest.loading} onclick={ingest.load}>Refresh status</Button></div>
 		{/snippet}
 	</LookedUp>
 </Stack>

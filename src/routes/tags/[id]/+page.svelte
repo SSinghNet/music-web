@@ -7,7 +7,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<Loaded resource={data.tag}>
+<Loaded resource={data.tag} title="Tag">
 	{#snippet children(tag)}
 		<Stack>
 			<PageTitle title={tag.name} />

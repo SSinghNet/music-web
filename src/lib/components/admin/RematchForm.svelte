@@ -63,7 +63,7 @@
 		waiting={lookupWaiting}
 		fields={referenceFields}
 	>
-		{#if chosen}<Message>Chosen: {chosen}</Message>{/if}
+		<Message>{chosen ? `Chosen: ${chosen}` : ''}</Message>
 		<ReferenceFields id={uid} bind:reference />
 	</ActionForm>
 </Stack>

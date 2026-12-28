@@ -28,6 +28,12 @@ it('refreshes once for requests made at the same time', async () => {
 	expect(paths()).toEqual(['/v1/auth/refresh']);
 });
 
+it('lets a refresh finish when the page is left, so the new cookie is not lost', async () => {
+	server.mockResolvedValueOnce(grant('one'));
+	await new AccessToken().get();
+	expect(server.mock.calls[0][1]).toMatchObject({ keepalive: true });
+});
+
 it('refreshes a token that is about to expire', async () => {
 	server.mockResolvedValueOnce(grant('old', 10)).mockResolvedValueOnce(grant('new'));
 	const token = new AccessToken();

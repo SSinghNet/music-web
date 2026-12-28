@@ -52,9 +52,9 @@
 
 <Stack>
 	<div>
-		<Button disabled={diff?.loading} onclick={compare}>Compare with MusicBrainz</Button>
+		<Button busy={diff?.loading} onclick={compare}>Compare with MusicBrainz</Button>
 	</div>
-	{#if applied}<Message>Changes applied.</Message>{/if}
+	<Message>{applied ? 'Changes applied.' : ''}</Message>
 	{#if diff}
 		<LookedUp latest={diff} waiting={lookupWaiting} busy={busyMessage}>
 			{#snippet children(differences)}

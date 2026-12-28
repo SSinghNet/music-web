@@ -14,8 +14,16 @@ sanitizer.addHook('afterSanitizeAttributes', (node) => {
 	if (node.tagName === 'A') node.setAttribute('rel', 'nofollow noopener noreferrer');
 });
 
+function parsed(markdown: string): string {
+	try {
+		return parser.parse(markdown, { async: false });
+	} catch {
+		return `<p>${markdown.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</p>`;
+	}
+}
+
 export function safeHtml(markdown: string): string {
-	return sanitizer.sanitize(parser.parse(markdown, { async: false }), {
+	return sanitizer.sanitize(parsed(markdown), {
 		ALLOWED_TAGS: [
 			...['p', 'br', 'hr', 'strong', 'em', 'del', 'blockquote', 'code', 'pre'],
 			...['ul', 'ol', 'li', 'a']

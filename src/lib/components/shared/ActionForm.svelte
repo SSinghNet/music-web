@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Button, ConfirmDialog, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
+	import { Button, ConfirmDialog, Message, Stack } from '#lib/components/ui/index.ts';
 	import { Action } from '#lib/state/action.svelte.ts';
 	import ActionError from './ActionError.svelte';
 
@@ -34,14 +34,15 @@
 >
 	<Stack>
 		{@render children()}
-		<div><Button type="submit" disabled={submission.busy}>{submitLabel}</Button></div>
-		{#if submission.busy && waiting}
-			<Waiting>{waiting}</Waiting>
-		{:else if submission.error}
-			<ActionError error={submission.error} {fields} />
-		{:else if submission.done && doneMessage}
-			<Message>{doneMessage}</Message>
-		{/if}
+		<div><Button type="submit" busy={submission.busy}>{submitLabel}</Button></div>
+		<Message>
+			{#if submission.busy && waiting}
+				<span class="spinner" aria-hidden="true"></span>{waiting}
+			{:else if submission.done && doneMessage}
+				{doneMessage}
+			{/if}
+		</Message>
+		{#if submission.error}<ActionError error={submission.error} {fields} />{/if}
 	</Stack>
 </form>
 {#if question}

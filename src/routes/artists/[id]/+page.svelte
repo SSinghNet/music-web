@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { AdminArtistLink } from '#lib/components/admin/index.ts';
+	import AdminArtistLink from '#lib/components/admin/AdminArtistLink.svelte';
 	import {
 		ImageCredit,
 		LinkList,
@@ -15,7 +15,7 @@
 	let { data }: PageProps = $props();
 </script>
 
-<Loaded resource={data.artist}>
+<Loaded resource={data.artist} title="Artist">
 	{#snippet children(artist)}
 		{const began = $derived(formatDate(artist.begin_date))}
 		{const ended = $derived(formatDate(artist.end_date))}

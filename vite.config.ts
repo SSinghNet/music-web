@@ -12,7 +12,17 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter({ fallback: 'index.html' })
+			adapter: adapter({ fallback: 'index.html' }),
+			csp: {
+				mode: 'hash',
+				directives: {
+					'script-src': ['self'],
+					'object-src': ['none'],
+					'base-uri': ['none'],
+					'form-action': ['self'],
+					'frame-src': ['none']
+				}
+			}
 		}),
 		svelteTesting({ resolveBrowser: false })
 	],
