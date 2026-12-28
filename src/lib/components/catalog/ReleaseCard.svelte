@@ -2,10 +2,9 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
-	import { Image } from '#lib/components/ui/index.ts';
-	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate, formatNumber } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
+	import ReleaseCover from './ReleaseCover.svelte';
 
 	type Props = { release: ReleaseSummary; top?: Snippet; children?: Snippet };
 
@@ -14,7 +13,7 @@
 
 <article class="release-card">
 	{@render top?.()}
-	<Image src={release.cover_url} alt="" size="cover" />
+	<ReleaseCover src={release.cover_url} type={release.type} />
 	<div class="about">
 		<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
 		<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
@@ -22,9 +21,7 @@
 			{#if release.edition_note || release.disambiguation}
 				<div>{release.edition_note || release.disambiguation}</div>
 			{/if}
-			<div>
-				{[typeLabel(release.type), formatDate(release.release_date)].filter(Boolean).join(', ')}
-			</div>
+			{#if release.release_date}<div>{formatDate(release.release_date)}</div>{/if}
 		</div>
 	</div>
 	{#if children}<div class="more">{@render children()}</div>{/if}
@@ -37,7 +34,6 @@
 
 <style>
 	.release-card {
-		--cover-size: 100%;
 		display: flex;
 		flex-direction: column;
 		box-sizing: border-box;

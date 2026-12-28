@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ReleaseType } from '#lib/api/catalog.ts';
 	import {
 		ArtistCard,
 		ArtistCredits,
@@ -6,6 +7,7 @@
 		LinkList,
 		NewMusicCard,
 		ReleaseCard,
+		ReleaseCover,
 		ReleaseFilterForm,
 		SourcedText,
 		TagItem,
@@ -19,6 +21,14 @@
 	import States from './States.svelte';
 
 	const folder = 'catalog';
+	const coverTypes: ReleaseType[] = [
+		'RELEASE_TYPE_ALBUM',
+		'RELEASE_TYPE_EP',
+		'RELEASE_TYPE_SINGLE',
+		'RELEASE_TYPE_TRACK',
+		'RELEASE_TYPE_BROADCAST',
+		'RELEASE_TYPE_OTHER'
+	];
 </script>
 
 <Sample {folder} name="ArtistCard">
@@ -56,6 +66,17 @@
 	<State label="Many items">
 		<Collection items={data.manyReleases} key={(release) => release.id} label="Many releases">
 			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
+		</Collection>
+	</State>
+</Sample>
+
+<Sample {folder} name="ReleaseCover">
+	<Collection items={coverTypes} key={(type) => type} label="Covers by type">
+		{#snippet item(type)}<ReleaseCover src={data.squareImage} {type} />{/snippet}
+	</Collection>
+	<State label="Without a cover">
+		<Collection items={coverTypes} key={(type) => type} label="Empty covers by type">
+			{#snippet item(type)}<ReleaseCover src="" {type} />{/snippet}
 		</Collection>
 	</State>
 </Sample>
