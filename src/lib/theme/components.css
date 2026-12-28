@@ -64,6 +64,108 @@
 	position: relative;
 }
 
+.field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: var(--field-gap);
+	min-inline-size: 0;
+}
+
+.field:not(:has(> textarea)) {
+	max-inline-size: var(--field-max-width);
+}
+
+.field:has(> .combobox-trigger) {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.field:has(> .combobox-trigger) > .field-label,
+.field > .field-status {
+	grid-column: 1 / -1;
+}
+
+.field > .field-status:empty {
+	display: contents;
+}
+
+.field.inline {
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	column-gap: var(--space-small);
+}
+
+.field-label {
+	font-size: var(--font-size-small);
+	font-weight: var(--button-font-weight);
+}
+
+.field-control {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: var(--button-size);
+	border: var(--field-border);
+	border-radius: var(--card-radius);
+	padding: var(--field-padding);
+	background: var(--field-background);
+	color: var(--color-text);
+	font: inherit;
+	line-height: 1.25;
+}
+
+.field-control[type='number'] {
+	inline-size: var(--field-number-width);
+}
+
+.field-control::placeholder {
+	color: var(--color-text-muted);
+	opacity: 1;
+}
+
+.field-control:focus-visible {
+	outline: var(--button-focus-outline);
+	outline-offset: 2px;
+}
+
+.field-control:user-invalid,
+.field-control[aria-invalid='true'] {
+	border-color: var(--color-error);
+}
+
+.field-control:read-only:is(input, textarea):not([type='file'], .combobox) {
+	background: none;
+}
+
+.field-control:disabled {
+	opacity: var(--button-disabled-opacity);
+	cursor: not-allowed;
+}
+
+.field-control[type='file'] {
+	border: 0;
+	padding: 0;
+	background: none;
+	font-size: var(--font-size-small);
+}
+
+.field-control::file-selector-button {
+	min-block-size: var(--button-size);
+	margin-inline-end: var(--space-small);
+	border: var(--button-border);
+	border-radius: var(--card-radius);
+	padding: var(--button-padding);
+	background: var(--button-background);
+	color: var(--button-text);
+	font: inherit;
+	font-weight: var(--button-font-weight);
+	cursor: pointer;
+}
+
+.field-control::file-selector-button:hover {
+	background: var(--button-hover-background);
+}
+
 .checkbox-field {
 	display: inline-flex;
 	align-items: center;

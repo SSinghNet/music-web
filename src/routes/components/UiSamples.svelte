@@ -330,6 +330,9 @@
 	<State label="Required and empty (not valid)">
 		<TextField label="Text" name="required" value="" required aria-invalid="true" />
 	</State>
+	<State label="Label beside it">
+		<TextField label="Text" name="inline" inline value="Sample" />
+	</State>
 	<State label="Read only"><TextField label="Text" name="fixed" value="Sample" readonly /></State>
 	<State label="Disabled"><TextField label="Text" name="disabled" value="Sample" disabled /></State>
 	<State label="Number">

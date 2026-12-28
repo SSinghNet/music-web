@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Combobox } from 'bits-ui';
-	import Cluster from './Cluster.svelte';
 	import type { Option } from './options.ts';
 
 	type Props = {
@@ -98,7 +97,7 @@
 	}
 </script>
 
-<Cluster class="field">
+<div class="field">
 	<label class="field-label" for={id}>{label}</label>
 	<Combobox.Root
 		type="single"
@@ -146,4 +145,4 @@
 		</Combobox.Portal>
 	</Combobox.Root>
 	<span class="field-status" role="status">{status}</span>
-</Cluster>
+</div>

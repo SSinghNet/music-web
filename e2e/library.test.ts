@@ -671,6 +671,7 @@ test('an unsaved review survives a session that ends', async ({ page }) => {
 	await form.getByRole('button', { name: 'Save review' }).click();
 	await expect(page.getByText('Review saved.')).toBeVisible();
 	await page.getByRole('link', { name: 'Tags' }).click();
+	await expect(page).toHaveURL('/tags');
 	await page.goBack();
 	await expect(text).toHaveValue('A long text');
 });

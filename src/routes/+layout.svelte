@@ -58,6 +58,7 @@
 				<Cluster>
 					<TextField
 						label="Search"
+						inline
 						name="q"
 						type="search"
 						maxlength={200}

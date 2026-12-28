@@ -20,4 +20,8 @@
 		align-items: baseline;
 		gap: var(--space-small);
 	}
+
+	.cluster:has(> :global(.field):not(:global(.inline))) {
+		align-items: end;
+	}
 </style>

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Select } from 'bits-ui';
-	import Cluster from './Cluster.svelte';
 	import type { Option } from './options.ts';
 
 	type Props = {
@@ -21,7 +20,7 @@
 	const shown = $derived(options.find((option) => option.value === value)?.label ?? value);
 </script>
 
-<Cluster class="field">
+<div class="field">
 	<label class="field-label" for={id}>{label}</label>
 	<Select.Root
 		{...rest}
@@ -43,4 +42,4 @@
 			</Select.Content>
 		</Select.Portal>
 	</Select.Root>
-</Cluster>
+</div>

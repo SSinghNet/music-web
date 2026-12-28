@@ -75,10 +75,12 @@
 				bind:value={score}
 			/>
 			<TextArea label="Review, in Markdown (optional)" name="text_markdown" bind:value={text} />
+			{#snippet actions()}
+				{#if review}
+					<ActionButton action={remove} question="Delete your review?">Delete review</ActionButton>
+				{/if}
+			{/snippet}
 		</ActionForm>
 	{/key}
-	{#if review}
-		<ActionButton action={remove} question="Delete your review?">Delete review</ActionButton>
-	{/if}
 	<Message>{!review && deletions > 0 ? 'Review deleted.' : ''}</Message>
 </section>

@@ -113,6 +113,13 @@
 	--button-focus-outline: 2px solid var(--color-text);
 	--button-disabled-opacity: 0.5;
 
+	--field-gap: 0.25rem;
+	--field-max-width: 24rem;
+	--field-number-width: 6rem;
+	--field-padding: 0.375rem 0.625rem;
+	--field-background: light-dark(#fbfbfa, #181a1c);
+	--field-border: 1px solid #7d8285;
+
 	--control-font-family: initial;
 	--control-text: initial;
 	--control-background: initial;
