@@ -129,14 +129,7 @@ Use HTTPS or a private network between Apache and the API, because passwords and
 
 Use this if Apache may only serve files. Build with `VITE_API_URL=https://api.example.com`. The app and the API must share a parent domain, or the browser does not send the sign-in cookie.
 
-The API must allow the app's origin. `music-central` has no setting for that yet, so a proxy in front of it has to answer `OPTIONS` requests and add these headers to every answer, errors included:
-
-```
-Access-Control-Allow-Origin: https://music.example.com
-Access-Control-Allow-Credentials: true
-Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE
-Access-Control-Allow-Headers: Authorization, Content-Type
-```
+Set `WEB_ORIGIN` of `music-central` to the app's address, such as `https://music.example.com`.
 
 ### Check it
 
