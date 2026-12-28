@@ -1,0 +1,88 @@
+<script lang="ts">
+	import { updateRelease } from '#lib/api/admin-releases.ts';
+	import {
+		searchArtists,
+		type ArtistCredit,
+		type ArtistSummary,
+		type Release
+	} from '#lib/api/catalog.ts';
+	import { restoreFocus } from '#lib/components/library/focus.ts';
+	import { ActionForm } from '#lib/components/shared/index.ts';
+	import { Button, Stack, TextField } from '#lib/components/ui/index.ts';
+	import SearchPicker from './SearchPicker.svelte';
+
+	type Props = { release: Release; onsaved: (release: Release) => void };
+
+	let { release, onsaved }: Props = $props();
+
+	const uid = $props.id();
+
+	const stored = $derived(JSON.stringify(release.artist_credits));
+	let credits = $derived.by(() => {
+		const copy = $state(JSON.parse(stored) as ArtistCredit[]);
+		return copy;
+	});
+
+	const fields = $derived({
+		artist_credits: 'Artists',
+		...Object.fromEntries(
+			credits.flatMap((_, index) => [
+				[`artist_credits.values[${index}].name`, `Name of artist ${index + 1}`],
+				[`artist_credits.values[${index}].join_phrase`, `Text after artist ${index + 1}`]
+			])
+		)
+	});
+
+	async function remove(index: number) {
+		credits.splice(index, 1);
+		await restoreFocus([`${uid}-${index}`, `${uid}-${index - 1}`]);
+	}
+
+	async function save() {
+		onsaved(await updateRelease(release.id, { artist_credits: { values: credits } }));
+	}
+
+	function add(artist: ArtistSummary) {
+		credits.push({ artist_id: artist.id, name: artist.name, join_phrase: '' });
+	}
+</script>
+
+<Stack>
+	<ActionForm
+		label="Artists"
+		submitLabel="Save artists"
+		action={save}
+		doneMessage="Artists saved."
+		{fields}
+	>
+		{#each credits as credit, index (index)}
+			<fieldset>
+				<legend>Artist {index + 1}</legend>
+				<TextField label="Name as credited" name="name" required bind:value={credit.name} />
+				<TextField
+					label="Text after the name, such as &quot; & &quot;"
+					name="join_phrase"
+					bind:value={credit.join_phrase}
+				/>
+				<Button
+					id="{uid}-{index}"
+					aria-label="Remove {credit.name}"
+					disabled={credits.length === 1}
+					onclick={() => remove(index)}
+				>
+					Remove
+				</Button>
+			</fieldset>
+		{/each}
+	</ActionForm>
+	<SearchPicker
+		label="Find an artist in the catalog"
+		results="Artists found"
+		search={searchArtists}
+	>
+		{#snippet item(artist)}
+			<div>{artist.name} {artist.disambiguation}</div>
+			<Button aria-label="Add {artist.name}" onclick={() => add(artist)}>Add</Button>
+		{/snippet}
+	</SearchPicker>
+</Stack>

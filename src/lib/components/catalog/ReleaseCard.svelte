@@ -21,7 +21,7 @@
 		<div>{typeLabel(release.type)}</div>
 		{#if release.release_date}<div>{formatDate(release.release_date)}</div>{/if}
 		{#if release.average_score !== undefined}
-			<div>Score: {formatNumber(release.average_score)}</div>
+			<div>Average score: {formatNumber(release.average_score)}</div>
 		{/if}
 		{@render children?.()}
 	</div>

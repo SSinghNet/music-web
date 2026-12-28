@@ -21,7 +21,8 @@ a:active {
 
 button,
 input,
-select {
+select,
+textarea {
 	border: var(--control-border, revert);
 	border-radius: var(--control-radius, revert);
 	background-color: var(--control-background, revert);

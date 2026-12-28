@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ArtistCard, ReleaseCard, TagItem } from '#lib/components/catalog/index.ts';
+	import { ListCard } from '#lib/components/library/index.ts';
 	import { PagedCollection, PageTitle } from '#lib/components/shared/index.ts';
 	import { Heading, Message, Stack } from '#lib/components/ui/index.ts';
 	import type { PageProps } from './$types';
@@ -26,6 +27,12 @@
 			<Heading level={2}>Tags</Heading>
 			<PagedCollection pager={data.results.tags} label="Tags">
 				{#snippet item(tag)}<TagItem {tag} />{/snippet}
+			</PagedCollection>
+		</section>
+		<section>
+			<Heading level={2}>Lists</Heading>
+			<PagedCollection pager={data.results.lists} label="Lists">
+				{#snippet item(list)}<ListCard {list} />{/snippet}
 			</PagedCollection>
 		</section>
 	{:else}

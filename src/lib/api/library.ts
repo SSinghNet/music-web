@@ -1,0 +1,245 @@
+import type { Page, ReleaseSummary } from './catalog.ts';
+import { client, read, type Schemas } from './client.ts';
+import { ApiError } from './errors.ts';
+
+export type Review = Schemas['Review'];
+export type List = Schemas['List'];
+export type MyList = { list: List; itemId: string };
+export type ListItem = Schemas['ListItem'];
+export type ReleaseState = Schemas['ReleaseState'];
+export type Profile = Schemas['Profile'];
+export type UserSummary = Schemas['UserSummary'];
+export type ChartKind = Exclude<Schemas['ChartKind'], 'CHART_KIND_UNSPECIFIED'>;
+export type ChartEntry = Schemas['ChartEntry'] & { id: string };
+export type ListenedRelease = {
+	id: string;
+	release: ReleaseSummary;
+	markedAt?: string;
+	reviewed: boolean;
+};
+
+const largestPage = 100;
+
+export async function listReleaseReviews(
+	releaseId: string,
+	token: string,
+	size?: number
+): Promise<Page<Review>> {
+	const found = await read(
+		client.GET('/v1/releases/{release_id}/reviews', {
+			params: { path: { release_id: releaseId }, query: { page_token: token, page_size: size } }
+		})
+	);
+	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
+}
+
+export async function getReleaseState(releaseId: string): Promise<ReleaseState> {
+	const found = await read(
+		client.GET('/v1/me/release-states', { params: { query: { release_ids: [releaseId] } } })
+	);
+	return present(found.states[0]);
+}
+
+export async function putReview(releaseId: string, score: number, text: string): Promise<Review> {
+	const saved = await read(
+		client.PUT('/v1/releases/{release_id}/review', {
+			params: { path: { release_id: releaseId } },
+			body: { score, text_markdown: text }
+		})
+	);
+	return present(saved.review);
+}
+
+export function deleteReview(releaseId: string): Promise<void> {
+	return removed(
+		read(
+			client.DELETE('/v1/releases/{release_id}/review', {
+				params: { path: { release_id: releaseId } }
+			})
+		)
+	);
+}
+
+export async function markListened(releaseId: string): Promise<void> {
+	await read(
+		client.PUT('/v1/releases/{release_id}/listened', {
+			params: { path: { release_id: releaseId } }
+		})
+	);
+}
+
+export function unmarkListened(releaseId: string): Promise<void> {
+	return removed(
+		read(
+			client.DELETE('/v1/releases/{release_id}/listened', {
+				params: { path: { release_id: releaseId } }
+			})
+		)
+	);
+}
+
+export async function listListened(token: string, size?: number): Promise<Page<ListenedRelease>> {
+	const found = await read(
+		client.GET('/v1/me/listened', { params: { query: { page_token: token, page_size: size } } })
+	);
+	return {
+		items: found.releases.flatMap(({ release, marked_at, reviewed }) =>
+			release ? [{ id: release.id, release, markedAt: marked_at, reviewed }] : []
+		),
+		next: found.next_page_token,
+		total: found.total_size
+	};
+}
+
+export async function getUserByUsername(username: string): Promise<Profile> {
+	const found = await read(
+		client.GET('/v1/usernames/{username}', { params: { path: { username } } })
+	);
+	return present(found.profile);
+}
+
+export async function listUserReviews(userId: string, token: string): Promise<Page<Review>> {
+	const found = await read(
+		client.GET('/v1/users/{user_id}/reviews', {
+			params: { path: { user_id: userId }, query: { page_token: token } }
+		})
+	);
+	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
+}
+
+export async function listChartYears(userId: string, kind: ChartKind): Promise<number[]> {
+	const found = await read(
+		client.GET('/v1/users/{user_id}/chart-years', {
+			params: { path: { user_id: userId }, query: { kind } }
+		})
+	);
+	return found.years;
+}
+
+export async function listChart(
+	userId: string,
+	kind: ChartKind,
+	year: number,
+	token: string
+): Promise<Page<ChartEntry>> {
+	const found = await read(
+		client.GET('/v1/users/{user_id}/charts', {
+			params: { path: { user_id: userId }, query: { kind, year, page_token: token } }
+		})
+	);
+	return {
+		items: found.entries.flatMap((entry) =>
+			entry.release ? [{ ...entry, id: entry.release.id }] : []
+		),
+		next: found.next_page_token,
+		total: found.total_size
+	};
+}
+
+export async function listUserLists(
+	userId: string,
+	token: string,
+	size?: number
+): Promise<Page<List>> {
+	const found = await read(
+		client.GET('/v1/users/{user_id}/lists', {
+			params: { path: { user_id: userId }, query: { page_token: token, page_size: size } }
+		})
+	);
+	return { items: found.lists, next: found.next_page_token, total: found.total_size };
+}
+
+export async function listMyLists(releaseId: string): Promise<MyList[]> {
+	const lists = new Map<string, MyList>();
+	let token = '';
+	do {
+		const found = await read(
+			client.GET('/v1/me/lists', {
+				params: { query: { release_id: releaseId, page_token: token, page_size: largestPage } }
+			})
+		);
+		for (const { list, item_id } of found.lists) {
+			if (list) lists.set(list.id, { list, itemId: item_id });
+		}
+		token = found.next_page_token;
+	} while (token !== '');
+	return [...lists.values()];
+}
+
+export async function createList(name: string, description: string): Promise<List> {
+	return present((await read(client.POST('/v1/lists', { body: { name, description } }))).list);
+}
+
+export async function getList(id: string): Promise<List> {
+	return present((await read(client.GET('/v1/lists/{id}', { params: { path: { id } } }))).list);
+}
+
+export async function updateList(id: string, name: string, description: string): Promise<List> {
+	const updated = await read(
+		client.PATCH('/v1/lists/{id}', { params: { path: { id } }, body: { name, description } })
+	);
+	return present(updated.list);
+}
+
+export function deleteList(id: string): Promise<void> {
+	return removed(read(client.DELETE('/v1/lists/{id}', { params: { path: { id } } })));
+}
+
+export async function listListItems(
+	listId: string,
+	token: string,
+	size?: number
+): Promise<Page<ListItem>> {
+	const found = await read(
+		client.GET('/v1/lists/{list_id}/items', {
+			params: { path: { list_id: listId }, query: { page_token: token, page_size: size } }
+		})
+	);
+	return { items: found.items, next: found.next_page_token, total: found.total_size };
+}
+
+export async function addListItem(listId: string, releaseId: string): Promise<ListItem> {
+	const added = await read(
+		client.POST('/v1/lists/{list_id}/items', {
+			params: { path: { list_id: listId } },
+			body: { release_id: releaseId }
+		})
+	);
+	return present(added.item);
+}
+
+export async function moveListItem(
+	listId: string,
+	itemId: string,
+	position: number
+): Promise<void> {
+	await read(
+		client.PATCH('/v1/lists/{list_id}/items/{item_id}', {
+			params: { path: { list_id: listId, item_id: itemId } },
+			body: { position }
+		})
+	);
+}
+
+export function removeListItem(listId: string, itemId: string): Promise<void> {
+	return removed(
+		read(
+			client.DELETE('/v1/lists/{list_id}/items/{item_id}', {
+				params: { path: { list_id: listId, item_id: itemId } }
+			})
+		)
+	);
+}
+
+async function removed(request: Promise<unknown>): Promise<void> {
+	try {
+		await request;
+	} catch (error) {
+		if (!(error instanceof ApiError && error.status === 404)) throw error;
+	}
+}
+
+function present<T>(value: T | undefined): T {
+	if (value === undefined) throw new Error('The answer is empty.');
+	return value;
+}

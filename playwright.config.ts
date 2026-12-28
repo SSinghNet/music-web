@@ -6,7 +6,7 @@ export default defineConfig({
 	testDir: 'e2e',
 	forbidOnly: Boolean(process.env.CI),
 	retries: process.env.CI ? 1 : 0,
-	use: { baseURL: url, trace: 'on-first-retry' },
+	use: { timezoneId: 'UTC', baseURL: url, trace: 'on-first-retry' },
 	projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
 	webServer: {
 		command: 'npm run build && npm run preview -- --port 4173 --strictPort',

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { AdminReleaseLink, RemoveReview } from '#lib/components/admin/index.ts';
 	import {
 		ArtistCredits,
 		LinkList,
@@ -7,14 +8,17 @@
 		TagLink,
 		TrackList
 	} from '#lib/components/catalog/index.ts';
-	import { Loaded, PageTitle } from '#lib/components/shared/index.ts';
+	import { MyRelease, ReviewCard } from '#lib/components/library/index.ts';
+	import { Loaded, PagedCollection, PageTitle, SignedIn } from '#lib/components/shared/index.ts';
 	import {
+		Button,
 		Cluster,
 		Collection,
 		Fact,
 		FactList,
 		Heading,
 		Image,
+		Message,
 		Stack
 	} from '#lib/components/ui/index.ts';
 	import { typeLabel } from '#lib/filters.ts';
@@ -22,6 +26,19 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	let removals = $state(0);
+	let refreshed: Promise<unknown> = Promise.resolve();
+
+	async function showReviewChange() {
+		refreshed = refreshed.then(() => Promise.all([data.release.load(), data.reviews.reload()]));
+		await refreshed;
+	}
+
+	async function showReviewRemoval() {
+		removals++;
+		await showReviewChange();
+	}
 </script>
 
 <Loaded resource={data.release}>
@@ -31,6 +48,7 @@
 		{const stats = $derived(release.stats)}
 		<Stack as="article">
 			<PageTitle title={release.title} />
+			<AdminReleaseLink releaseId={release.id} />
 			<p><ArtistCredits credits={release.artist_credits} /></p>
 			<Image src={release.cover_url} alt="Cover of {release.title}" size="cover" />
 			<FactList>
@@ -44,7 +62,8 @@
 				{#if release.duration}<Fact term="Length">{formatDuration(release.duration)}</Fact>{/if}
 				{#if stats?.average_score !== undefined}
 					<Fact term="Average score">
-						{formatNumber(stats.average_score)} from {formatNumber(stats.review_count)} reviews
+						{formatNumber(stats.average_score)} from {formatNumber(stats.review_count)}
+						{stats.review_count === 1 ? 'review' : 'reviews'}
 					</Fact>
 				{/if}
 				{#if stats?.musicbrainz_rating !== undefined}
@@ -60,6 +79,10 @@
 					</Fact>
 				{/if}
 			</FactList>
+			{#if data.release.error}
+				<Message kind="error">{data.release.error.message}</Message>
+				<div><Button onclick={data.release.load}>Try again</Button></div>
+			{/if}
 			{#if release.tags.length > 0}
 				<section>
 					<Heading level={2}>Tags</Heading>
@@ -84,6 +107,25 @@
 					</Stack>
 				</section>
 			{/if}
+			<section>
+				<Heading level={2}>Your activity</Heading>
+				<SignedIn>
+					{#snippet children()}
+						{#key `${release.id} ${removals}`}
+							<MyRelease releaseId={release.id} onreviewchange={showReviewChange} />
+						{/key}
+					{/snippet}
+				</SignedIn>
+			</section>
+			<section>
+				<Heading level={2}>Reviews</Heading>
+				<PagedCollection pager={data.reviews} label="Reviews">
+					{#snippet item(review)}
+						<ReviewCard {review} />
+						<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
+					{/snippet}
+				</PagedCollection>
+			</section>
 			{#if release.other_editions.length > 0}
 				<section>
 					<Heading level={2}>Other editions</Heading>

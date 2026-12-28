@@ -1,0 +1,71 @@
+<script lang="ts">
+	import { untrack, type Snippet } from 'svelte';
+	import {
+		searchMetadata,
+		type MetadataArtist,
+		type MetadataCandidate,
+		type MetadataEntry
+	} from '#lib/api/admin.ts';
+	import { ActionError } from '#lib/components/shared/index.ts';
+	import {
+		Button,
+		Collection,
+		ExternalLink,
+		Heading,
+		Message,
+		Stack
+	} from '#lib/components/ui/index.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
+	import CandidateCard from './CandidateCard.svelte';
+
+	type Props = { query: string; actions: Snippet<[MetadataCandidate]> };
+	type ReleaseEntry = MetadataEntry & { release: MetadataCandidate };
+	type ArtistEntry = MetadataEntry & { artist: MetadataArtist };
+
+	let { query, actions }: Props = $props();
+
+	const searched = untrack(() => query);
+	const found = new Pager((token) => searchMetadata(searched, token));
+	const releases = $derived(
+		found.items.filter((entry): entry is ReleaseEntry => entry.release !== undefined)
+	);
+	const artists = $derived(
+		found.items.filter((entry): entry is ArtistEntry => entry.artist !== undefined)
+	);
+</script>
+
+<Stack>
+	{#if releases.length > 0}
+		<Collection items={releases} key={(entry) => entry.id} label="MusicBrainz releases">
+			{#snippet item(entry)}
+				<CandidateCard candidate={entry.release}>{@render actions(entry.release)}</CandidateCard>
+			{/snippet}
+		</Collection>
+	{:else if found.started}
+		<Message>No releases found.</Message>
+	{/if}
+	{#if found.loading}
+		<Message>Searching MusicBrainz. This can take 30 seconds.</Message>
+	{:else if found.error}
+		<ActionError error={found.error} />
+		<p>MusicBrainz is often busy.</p>
+		<div><Button onclick={found.load}>Try again</Button></div>
+	{:else if found.hasMore}
+		<div><Button onclick={found.load}>Load more</Button></div>
+	{/if}
+	{#if artists.length > 0}
+		<section>
+			<Heading level={3}>Artists</Heading>
+			<ul>
+				{#each artists as { id, artist } (id)}
+					<li>
+						<ExternalLink href="https://musicbrainz.org/artist/{artist.musicbrainz_id}">
+							{artist.name}
+						</ExternalLink>
+						{artist.disambiguation}
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+</Stack>

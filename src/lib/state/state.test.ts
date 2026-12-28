@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { ApiError } from '#lib/api/client.ts';
+import { ApiError } from '#lib/api/errors.ts';
 import { Pager } from './pager.svelte';
 import { Resource } from './resource.svelte';
 

@@ -1,0 +1,476 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+
+const ann = { id: 'user-1', username: 'ann', display_name: 'Ann', picture_url: '' };
+const bob = { id: 'user-2', username: 'bob', display_name: 'Bob', picture_url: '' };
+const at = '2026-12-01T10:00:00Z';
+
+const summary = (n: number) => ({
+	id: `release-${n}`,
+	title: `Release ${n}`,
+	artist_credits: [],
+	type: 'RELEASE_TYPE_ALBUM',
+	disambiguation: '',
+	edition_note: '',
+	cover_url: ''
+});
+
+const review = (user: typeof ann, score: number, text: string) => ({
+	id: `review-${user.id}`,
+	user,
+	release: summary(1),
+	score,
+	text_markdown: text,
+	created_at: at,
+	updated_at: at
+});
+
+type Review = ReturnType<typeof review>;
+type Item = { id: string; release: ReturnType<typeof summary> };
+type Body = {
+	score?: number;
+	text_markdown?: string;
+	name?: string;
+	description?: string;
+	position?: number;
+	release_id?: string;
+};
+
+class Api {
+	calls: string[] = [];
+	reviews: Review[] = [review(bob, 60, '**Loud**<img src=x onerror=alert(1)>')];
+	listened: string[] = [];
+	reviewed: string[] = [];
+	lists = [{ id: 'list-1', user: ann, name: 'Winter', description: 'Cold\nmusic', item_count: 0 }];
+	items: Item[] = [];
+	holding: Record<string, string> = { 'list-1': 'held-1' };
+	#created = 1;
+
+	constructor(itemCount = 30) {
+		this.items = Array.from({ length: itemCount }, (_, index) => ({
+			id: `item-${index + 1}`,
+			release: summary(index + 1)
+		}));
+	}
+
+	answer = async (route: Route) => {
+		const request = route.request();
+		const url = new URL(request.url());
+		this.calls.push(`${request.method()} ${url.pathname}`);
+		const body = (request.postDataJSON() ?? {}) as Body;
+		const found = this.#find(request.method(), url.pathname, url.searchParams, body);
+		if (typeof found === 'object') return route.fulfill({ json: found });
+		await route.fulfill({
+			status: found,
+			json: {
+				code: 1,
+				message: found === 409 ? 'release is already in the list' : 'not found',
+				details: []
+			}
+		});
+	};
+
+	#page<T>(name: string, rows: T[], query: URLSearchParams) {
+		const from = Number(query.get('page_token') ?? 0);
+		const to = from + Number(query.get('page_size') ?? 25);
+		return {
+			[name]: rows.slice(from, to),
+			next_page_token: to < rows.length ? String(to) : '',
+			total_size: rows.length
+		};
+	}
+
+	#find(method: string, path: string, query: URLSearchParams, body: Body): object | number {
+		const mine = this.reviews.findIndex(({ user }) => user.id === ann.id);
+		const itemIndex = this.items.findIndex(({ id }) => path.endsWith(`/items/${id}`));
+		const list = this.lists.find(({ id }) => path.startsWith(`/v1/lists/${id}`));
+		switch (`${method} ${path}`) {
+			case 'POST /v1/auth/refresh':
+				return {
+					tokens: {
+						access_token: 'token',
+						access_token_expires_at: '2099-01-01T00:00:00Z',
+						refresh_token: ''
+					}
+				};
+			case 'GET /v1/me':
+				return { profile: { ...ann, bio: '' }, admin: false };
+			case 'GET /v1/releases/release-1':
+				return {
+					release: {
+						...summary(1),
+						secondary_types: [],
+						tags: [],
+						links: [],
+						media: [],
+						other_editions: [],
+						stats: {
+							review_count: this.reviews.length,
+							average_score:
+								this.reviews.reduce((sum, { score }) => sum + score, 0) / this.reviews.length,
+							listen_count: '0',
+							listener_count: '0',
+							musicbrainz_votes: 0
+						},
+						musicbrainz: { release_group_id: '', edition_id: '', recording_id: '' }
+					}
+				};
+			case 'GET /v1/releases/release-1/reviews':
+				return this.#page('reviews', this.reviews, query);
+			case 'GET /v1/me/release-states':
+				return {
+					states: [
+						{
+							release_id: 'release-1',
+							review: this.reviews[mine],
+							listened_at: this.listened.includes('release-1') || mine >= 0 ? at : undefined
+						}
+					]
+				};
+			case 'PUT /v1/releases/release-1/review': {
+				const saved = review(ann, body.score ?? 0, body.text_markdown ?? '');
+				if (mine < 0) this.reviews.unshift(saved);
+				else this.reviews[mine] = saved;
+				return { review: saved };
+			}
+			case 'DELETE /v1/releases/release-1/review':
+				this.reviews.splice(mine, 1);
+				return {};
+			case 'PUT /v1/releases/release-1/listened':
+				this.listened.push('release-1');
+				return {};
+			case 'GET /v1/me/listened':
+				return this.#page(
+					'releases',
+					this.listened.map((id) => ({
+						release: summary(Number(id.split('-')[1])),
+						marked_at: at,
+						reviewed: this.reviewed.includes(id)
+					})),
+					query
+				);
+			case 'GET /v1/usernames/ann':
+				return { profile: { ...ann, bio: 'Hello\nthere' } };
+			case 'GET /v1/users/user-1/reviews':
+				return this.#page('reviews', [review(ann, 91, 'Good')], query);
+			case 'GET /v1/users/user-1/lists':
+				return this.#page('lists', this.lists, query);
+			case 'GET /v1/me/lists':
+				return this.#page(
+					'lists',
+					this.lists.map((entry) => ({ list: entry, item_id: this.holding[entry.id] ?? '' })),
+					query
+				);
+			case 'GET /v1/users/user-1/chart-years':
+				return { years: query.get('kind') === 'CHART_KIND_TRACK' ? [2001] : [2020, 1997] };
+			case 'GET /v1/users/user-1/charts':
+				return this.#page(
+					'entries',
+					[1, 1, 3].map((rank, index) => ({
+						rank,
+						release: { ...summary(index + 1), title: `${query.get('year')} no. ${index + 1}` },
+						score: 90 - rank
+					})),
+					query
+				);
+			case 'POST /v1/lists': {
+				const created = {
+					id: `list-${++this.#created}`,
+					user: ann,
+					name: body.name ?? '',
+					description: body.description ?? '',
+					item_count: 0
+				};
+				this.lists.unshift(created);
+				return { list: created };
+			}
+		}
+		if (method === 'DELETE' && path.endsWith('/listened')) {
+			this.listened = this.listened.filter((id) => !path.includes(`/${id}/`));
+			return {};
+		}
+		if (!list) return 404;
+		if (method === 'DELETE' && path.endsWith(`/items/${this.holding[list.id]}`)) {
+			delete this.holding[list.id];
+			return {};
+		}
+		if (itemIndex >= 0) {
+			const [item] = this.items.splice(itemIndex, 1);
+			if (method === 'PATCH') this.items.splice((body.position ?? 0) - 1, 0, item);
+			return method === 'PATCH' ? { item: { ...item, position: body.position } } : {};
+		}
+		if (path.endsWith('/items')) {
+			if (method === 'GET') {
+				const rows = this.items.map((item, index) => ({ ...item, position: index + 1 }));
+				return this.#page('items', rows, query);
+			}
+			if (this.holding[list.id]) return 409;
+			this.holding[list.id] = `new-${list.id}`;
+			return { item: { id: `new-${list.id}`, position: 1, release: summary(1) } };
+		}
+		if (method === 'DELETE') this.lists = this.lists.filter((other) => other !== list);
+		else Object.assign(list, body);
+		return { list };
+	}
+}
+
+async function open(page: Page, path: string, { signedIn = true, api = new Api() } = {}) {
+	await page.route('**/v1/**', api.answer);
+	if (signedIn) {
+		await page.addInitScript(() => localStorage.setItem('signed-in-user', 'user-1'));
+	}
+	await page.goto(path);
+	return api;
+}
+
+const titles = (page: Page) =>
+	page.getByRole('list', { name: 'Releases' }).getByRole('link', { name: /^Release/ });
+const position = (page: Page, n: number) =>
+	page
+		.getByRole('listitem')
+		.filter({ has: page.getByRole('link', { name: `Release ${n}`, exact: true }) })
+		.getByText(/^Position:/);
+
+test('visitors read reviews without anything personal being asked for', async ({ page }) => {
+	const api = await open(page, '/releases/release-1', { signedIn: false });
+	const reviews = page.getByRole('list', { name: 'Reviews' });
+	await expect(reviews.getByText('Loud')).toBeVisible();
+	await expect(reviews.locator('[onerror]')).toHaveCount(0);
+	await expect(reviews.getByRole('link', { name: 'Bob' })).toHaveAttribute('href', '/users/bob');
+	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+		'href',
+		'/sign-in?next=%2Freleases%2Frelease-1'
+	);
+	expect(api.calls.filter((call) => /\/v1\/(me|auth)/.test(call))).toEqual([]);
+});
+
+test('your state appears when the session starts after the release', async ({ page }) => {
+	const api = new Api();
+	let start = () => {};
+	const started = new Promise<void>((resolve) => (start = resolve));
+	await page.route('**/v1/**', api.answer);
+	await page.route('**/v1/me', async (route) => {
+		await started;
+		await api.answer(route);
+	});
+	await page.addInitScript(() => localStorage.setItem('signed-in-user', 'user-1'));
+	await page.goto('/releases/release-1');
+	await expect(page.getByRole('list', { name: 'Reviews' })).toBeVisible();
+	expect(api.calls).not.toContain('GET /v1/me/release-states');
+	start();
+	await expect(page.getByRole('form', { name: 'Your review' })).toBeVisible();
+});
+
+test('a review can be written, edited and deleted', async ({ page }) => {
+	await open(page, '/releases/release-1');
+	const form = page.getByRole('form', { name: 'Your review' });
+	const score = form.getByLabel('Score, 0 to 100');
+	const reviews = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
+	await expect(page.getByText('60 from 1 review')).toBeVisible();
+
+	await form.getByRole('button', { name: 'Save review' }).click();
+	expect(await score.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
+	await score.fill('101');
+	expect(await score.evaluate((input: HTMLInputElement) => input.validity.rangeOverflow)).toBe(
+		true
+	);
+
+	await page.getByRole('button', { name: 'Mark as listened', exact: true }).click();
+	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
+	await expect(score).toHaveValue('101');
+	await page.getByRole('button', { name: 'Unmark as listened' }).click();
+	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
+
+	await score.fill('0');
+	await score.press('Enter');
+	await expect(page.getByText('Listened, because you reviewed it')).toBeVisible();
+	await expect(page.getByRole('button', { name: /mark as listened/i })).toHaveCount(0);
+	await expect(page.getByText('Review saved.')).toBeVisible();
+	await expect(page.getByText('30 from 2 reviews')).toBeVisible();
+	await expect(reviews).toHaveCount(2);
+
+	await score.fill('80');
+	await form.getByLabel('Review, in Markdown (optional)').fill('Better now');
+	await form.getByRole('button', { name: 'Save review' }).click();
+	await expect(page.getByText('70 from 2 reviews')).toBeVisible();
+	await expect(reviews.first().getByText('Better now')).toBeVisible();
+
+	page.on('dialog', (dialog) => dialog.accept());
+	await page.getByRole('button', { name: 'Delete review' }).press('Enter');
+	await expect(page.getByText('60 from 1 review')).toBeVisible();
+	await expect(reviews).toHaveCount(1);
+	await expect(page.getByText('Review saved.')).toBeHidden();
+	await expect(score).toHaveValue('');
+	await expect(score).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
+});
+
+test('a release is added to and removed from your lists', async ({ page }) => {
+	const api = new Api();
+	api.lists.push({ id: 'list-9', user: ann, name: 'Summer', description: '', item_count: 0 });
+	await open(page, '/releases/release-1', { api });
+	const holding = page.getByRole('list', { name: 'Your lists with this release' });
+	const form = page.getByRole('form', { name: 'Add to a list' });
+	const offered = form.getByLabel('List', { exact: true }).getByRole('option');
+	await expect(holding.getByRole('link')).toHaveText(['Winter']);
+	await expect(offered).toHaveText(['New list', 'Summer']);
+
+	await form.getByLabel('Name').fill('Spring');
+	await form.getByRole('button', { name: 'Add' }).click();
+	await expect(page.getByText('Added to Spring.')).toBeVisible();
+	await expect(holding.getByRole('link')).toHaveText(['Spring', 'Winter']);
+	await expect(offered).toHaveText(['New list', 'Summer']);
+
+	await page.getByRole('button', { name: 'Remove from Spring' }).press('Enter');
+	await expect(page.getByText('Removed from Spring.')).toBeVisible();
+	await expect(holding.getByRole('link')).toHaveText(['Winter']);
+	await expect(page.getByRole('button', { name: 'Remove from Winter' })).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(holding).toBeHidden();
+	await expect(page.getByRole('region', { name: 'Your lists' })).toBeFocused();
+	await expect(offered).toHaveText(['New list', 'Spring', 'Winter', 'Summer']);
+	expect(api.holding).toEqual({});
+});
+
+test('a list that gained the release elsewhere is explained and moved over', async ({ page }) => {
+	const api = new Api();
+	api.holding = {};
+	await open(page, '/releases/release-1', { api });
+	const form = page.getByRole('form', { name: 'Add to a list' });
+	await form.getByLabel('List', { exact: true }).selectOption('Winter');
+	api.holding = { 'list-1': 'held-1' };
+	await form.getByRole('button', { name: 'Add' }).click();
+	await expect(form.getByRole('alert')).toHaveText('Release is already in the list.');
+	await expect(page.getByRole('button', { name: 'Remove from Winter' })).toBeVisible();
+	await expect(form.getByRole('option')).toHaveText(['New list']);
+});
+
+test('a new list is not created twice when adding to it fails', async ({ page }) => {
+	const api = await open(page, '/releases/release-1');
+	let failing = true;
+	await page.route('**/v1/lists/list-2/items', (route) =>
+		failing ? route.fulfill({ status: 503, body: 'busy' }) : api.answer(route)
+	);
+	const form = page.getByRole('form', { name: 'Add to a list' });
+	await form.getByLabel('Name').fill('Spring');
+	await form.getByRole('button', { name: 'Add' }).click();
+	await expect(form.getByRole('alert')).toBeVisible();
+	await expect(form.getByLabel('List', { exact: true })).toHaveValue('list-2');
+	failing = false;
+	await form.getByRole('button', { name: 'Add' }).click();
+	await expect(page.getByText('Added to Spring.')).toBeVisible();
+	expect(api.calls.filter((call) => call === 'POST /v1/lists')).toHaveLength(1);
+});
+
+test('list items move and leave, also across loaded pages', async ({ page }) => {
+	await open(page, '/lists/list-1');
+	await expect(titles(page)).toHaveCount(25);
+
+	const down = page.getByRole('button', { name: 'Move Release 1 down' });
+	await down.press('Enter');
+	await expect(position(page, 1)).toHaveText('Position: 2');
+	await expect(down).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(position(page, 1)).toHaveText('Position: 3');
+	await expect(down).toBeFocused();
+
+	const up = page.getByRole('button', { name: 'Move Release 1 up' });
+	await up.press('Enter');
+	await expect(position(page, 1)).toHaveText('Position: 2');
+	await up.press('Enter');
+	await expect(position(page, 1)).toHaveText('Position: 1');
+	await expect(down).toBeFocused();
+
+	await page.getByRole('button', { name: 'Remove Release 2', exact: true }).press('Enter');
+	await expect(page.getByText('Removed Release 2.')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Remove Release 3', exact: true })).toBeFocused();
+	await expect(titles(page)).toHaveCount(25);
+	await expect(page.getByText('Showing 25 of 29')).toBeVisible();
+
+	const far = page
+		.getByRole('form', { name: 'Move Release 1', exact: true })
+		.getByLabel('Move to position');
+	await far.fill('28');
+	await far.press('Enter');
+	await expect(page.getByText('Moved Release 1 to position 28.')).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Releases in this list' })).toBeFocused();
+
+	await page.getByRole('button', { name: 'Load more' }).click();
+	await expect(titles(page)).toHaveText(
+		[...Array.from({ length: 27 }, (_, index) => index + 3), 1, 30].map((n) => `Release ${n}`)
+	);
+});
+
+test('the owner edits and deletes a list', async ({ page }) => {
+	await open(page, '/lists/list-1');
+	const form = page.getByRole('form', { name: 'Edit list' });
+	await form.getByLabel('Name').fill('Autumn');
+	await form.getByRole('button', { name: 'Save list' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Autumn');
+	page.on('dialog', (dialog) => dialog.accept());
+	await page.getByRole('button', { name: 'Delete list' }).click();
+	await expect(page).toHaveURL('/users/ann/lists');
+	await expect(page.getByText('Nothing found.')).toBeVisible();
+});
+
+test('visitors only read a list', async ({ page }) => {
+	const api = await open(page, '/lists/list-1', { signedIn: false });
+	await expect(titles(page)).toHaveCount(25);
+	await expect(page.getByRole('main').getByRole('button')).toHaveText(['Load more']);
+	expect(api.calls.filter((call) => call.includes('/v1/me'))).toEqual([]);
+});
+
+test('a profile shows reviews, lists and charts', async ({ page }) => {
+	await open(page, '/users/ann');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ann');
+	await expect(page.getByText('Score in this review: 91')).toBeVisible();
+
+	const sections = page.getByRole('navigation', { name: 'Profile' });
+	await sections.getByRole('link', { name: 'Lists' }).click();
+	const form = page.getByRole('form', { name: 'New list' });
+	await form.getByLabel('Name').fill('Spring');
+	await form.getByRole('button', { name: 'Create list' }).click();
+	await expect(page.getByRole('link', { name: 'Spring' })).toBeVisible();
+	await expect(form.getByLabel('Name')).toHaveValue('');
+
+	await sections.getByRole('link', { name: 'Charts' }).click();
+	const ranks = page.getByRole('list', { name: 'Chart' }).getByText(/^Rank:/);
+	await expect(ranks).toHaveText(['Rank: 1', 'Rank: 1', 'Rank: 3']);
+	await expect(page.getByLabel('Year', { exact: true })).toHaveValue('2020');
+	await page.getByLabel('Year', { exact: true }).selectOption('1997');
+	await page.getByRole('button', { name: 'Apply' }).click();
+	await expect(page).toHaveURL('/users/ann/charts?kind=album&year=1997');
+	await expect(page.getByRole('link', { name: '1997 no. 1' })).toBeVisible();
+	await page.getByRole('link', { name: 'Tracks' }).click();
+	await expect(page).toHaveURL('/users/ann/charts?kind=track');
+	await expect(page.getByRole('link', { name: '2001 no. 1' })).toBeVisible();
+	await page.goBack();
+	await expect(page.getByLabel('Year', { exact: true })).toHaveValue('1997');
+});
+
+test('visitors cannot create lists, and unknown users are not found', async ({ page }) => {
+	await open(page, '/users/ann/lists', { signedIn: false });
+	await expect(page.getByRole('link', { name: 'Winter' })).toBeVisible();
+	await expect(page.getByRole('form', { name: 'New list' })).toBeHidden();
+	await page.goto('/users/nobody');
+	await expect(page.getByRole('alert')).toHaveText('Not found.');
+});
+
+test('listened releases can be unmarked with the keyboard', async ({ page }) => {
+	const api = new Api();
+	api.listened = ['release-3', 'release-1', 'release-2'];
+	api.reviewed = ['release-2'];
+	await open(page, '/listened', { api });
+	const listed = page.getByRole('list', { name: 'Listened releases' }).getByRole('link');
+	await expect(listed).toHaveText(['Release 3', 'Release 1', 'Release 2']);
+	await page.getByRole('button', { name: 'Unmark Release 3 as listened' }).press('Enter');
+	await expect(listed).toHaveText(['Release 1', 'Release 2']);
+	await expect(page.getByRole('button', { name: 'Unmark Release 1 as listened' })).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Unmark Release 2 as listened' })).toHaveCount(0);
+	await expect(page.getByText('Reviewed, listened since')).toBeVisible();
+});
+
+test('listened asks visitors to sign in', async ({ page }) => {
+	const api = await open(page, '/listened', { signedIn: false });
+	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
+	expect(api.calls).toEqual([]);
+});

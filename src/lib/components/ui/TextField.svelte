@@ -2,7 +2,7 @@
 	import type { HTMLInputAttributes } from 'svelte/elements';
 	import Cluster from './Cluster.svelte';
 
-	type TextValue = { type?: 'text' | 'search'; value: string };
+	type TextValue = { type?: 'text' | 'search' | 'password' | 'url'; value: string };
 	type NumberValue = { type: 'number'; value: number | null };
 	type Props = Omit<HTMLInputAttributes, 'type' | 'value' | 'name'> & {
 		label: string;

@@ -9,6 +9,7 @@ This repo is public. Never commit passwords, keys or tokens. Everything in the b
 - `src/routes`: the pages
 - `src/lib/components`: the shared components that pages are made of
 - `src/lib/theme/tokens.css`: every visual value, as variables
+- `src/lib/state`: loading, paging, actions and the session
 - `src/lib/api/schema.d.ts`: generated from the API contract. Never edit it by hand
 - `tools`: generates it. The pinned contract version is `contractsRef` in `tools/package.json`
 - `static/.htaccess`: how Apache serves the build, in production and locally
@@ -21,6 +22,8 @@ SvelteKit is configured in `vite.config.ts`. There is no `svelte.config.js`.
 
 - The UI is deliberately undesigned. Make no design decisions.
 - Build pages from the components in `src/lib/components`. Put visual values only in `src/lib/theme/tokens.css`.
+- Never store a token or put one in an address. Read ADR 2 before changing sign-in.
+- Show text written by users as plain text or through `src/lib/markdown.ts`, never with `{@html}` directly.
 - If something is missing from the API, fix it in the API. Do not work around it here.
 - There is no server. Every page runs in the browser, so do not add `+server.ts`, `+page.server.ts` or `+layout.server.ts` files.
 - Imports from `#lib` need the file extension, such as `#lib/format.ts`.
