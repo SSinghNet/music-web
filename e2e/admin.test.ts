@@ -933,7 +933,8 @@ test('an artist is edited, and the photo is set and removed', async ({ page }) =
 			upload_url: 'https://storage.example/upload-1',
 			headers: {}
 		},
-		'DELETE /v1/admin/artists/artist-1/image': {}
+		'DELETE /v1/admin/artists/artist-1/image': {},
+		'GET /v1/admin/artists/artist-1/edits': { fields: [] }
 	});
 	await page.route('https://storage.example/**', (route) =>
 		route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' } })
@@ -971,7 +972,33 @@ test('an artist is edited, and the photo is set and removed', async ({ page }) =
 	await page.getByRole('button', { name: 'Remove photo' }).click();
 	await answerQuestion(page, 'Remove photo');
 	await expect(page.getByText('No photo.')).toBeVisible();
-	expect(calls.at(-1)?.call).toBe('DELETE /v1/admin/artists/artist-1/image');
+	expect(calls.map(({ call }) => call)).toContain('DELETE /v1/admin/artists/artist-1/image');
+});
+
+test('fields of an artist that were edited by hand are updated automatically again', async ({
+	page
+}) => {
+	const artist = { id: 'artist-1', name: 'By hand', sort_name: '', image_url: '', links: [] };
+	let fields = ['ARTIST_FIELD_NAME', 'ARTIST_FIELD_BIO'];
+	const { bodies } = await open(page, '/admin/artists/artist-1', {
+		'GET /v1/artists/artist-1': { artist },
+		'GET /v1/admin/artists/artist-1/edits': () => ({ fields }),
+		'POST /v1/admin/artists/artist-1/edits/reset': () => {
+			fields = ['ARTIST_FIELD_BIO'];
+			return { artist };
+		}
+	});
+	const form = page.getByRole('form', { name: 'Edited by hand' });
+	await form.getByRole('button', { name: 'Update automatically again' }).click();
+	await expect(form.getByText('Choose at least one field.')).toBeVisible();
+	await form.getByLabel('Name').click();
+	await form.getByRole('button', { name: 'Update automatically again' }).click();
+	await expect(page.getByText('The artist will be looked up again shortly.')).toBeVisible();
+	await expect(form.getByLabel('Name')).toBeHidden();
+	await expect(form.getByLabel('Bio')).toBeVisible();
+	expect(bodies('POST /v1/admin/artists/artist-1/edits/reset')).toEqual([
+		{ fields: ['ARTIST_FIELD_NAME'] }
+	]);
 });
 
 test('only the admin sees the link to edit an artist', async ({ page }) => {
