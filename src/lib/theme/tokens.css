@@ -100,6 +100,19 @@
 	--badge-background: #f2545b;
 	--badge-text: #181a1c;
 
+	--button-size: 2.25rem;
+	--button-padding: 0.375rem 0.875rem;
+	--button-font-weight: 550;
+	--button-text: var(--color-text);
+	--button-background: light-dark(#fbfbfa, #2f3235);
+	--button-hover-background: light-dark(#dcdeda, #3e4246);
+	--button-border: 1px solid var(--color-border);
+	--button-primary-text: var(--badge-text);
+	--button-primary-background: var(--badge-background);
+	--button-primary-hover-background: #f67a7f;
+	--button-focus-outline: 2px solid var(--color-text);
+	--button-disabled-opacity: 0.5;
+
 	--control-font-family: initial;
 	--control-text: initial;
 	--control-background: initial;
@@ -146,11 +159,11 @@
 	--dialog-margin: 1rem;
 	--overlay-background: rgb(0 0 0 / 0.6);
 
-	--spinner-display: none;
+	--spinner-display: inline-block;
 	--spinner-size: 1em;
-	--spinner-border: solid;
+	--spinner-border: 2px solid;
 	--spinner-radius: 50%;
-	--spinner-animation: none;
+	--spinner-animation: spin 800ms linear infinite;
 }
 
 @media (prefers-color-scheme: light) {

@@ -1,3 +1,64 @@
+.button {
+	display: inline-grid;
+	place-items: center;
+	box-sizing: border-box;
+	min-block-size: var(--button-size);
+	border: var(--button-border);
+	border-radius: var(--card-radius);
+	padding: var(--button-padding);
+	background: var(--button-background);
+	color: var(--button-text);
+	font-family: inherit;
+	font-size: var(--font-size-small);
+	font-weight: var(--button-font-weight);
+	line-height: 1.25;
+	text-align: center;
+	cursor: pointer;
+	transition: background-color var(--card-transition);
+}
+
+.button:hover {
+	background: var(--button-hover-background);
+}
+
+.button:focus-visible {
+	outline: var(--button-focus-outline);
+	outline-offset: 2px;
+}
+
+.button.primary {
+	border-color: transparent;
+	background: var(--button-primary-background);
+	color: var(--button-primary-text);
+}
+
+.button.primary:hover {
+	background: var(--button-primary-hover-background);
+}
+
+.button:disabled {
+	opacity: var(--button-disabled-opacity);
+	cursor: not-allowed;
+}
+
+.button.busy {
+	cursor: progress;
+}
+
+.button > .button-label,
+.button > .spinner {
+	grid-area: 1 / 1;
+}
+
+.button.busy > .button-label {
+	opacity: 0;
+}
+
+.button.menu-trigger {
+	display: inline-flex;
+	align-items: center;
+}
+
 .field,
 .checkbox-field {
 	position: relative;

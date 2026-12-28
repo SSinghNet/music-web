@@ -34,7 +34,7 @@
 >
 	<Stack>
 		{@render children()}
-		<div><Button type="submit" busy={submission.busy}>{submitLabel}</Button></div>
+		<div><Button type="submit" kind="primary" busy={submission.busy}>{submitLabel}</Button></div>
 		<Message>
 			{#if submission.busy && waiting}
 				<span class="spinner" aria-hidden="true"></span>{waiting}

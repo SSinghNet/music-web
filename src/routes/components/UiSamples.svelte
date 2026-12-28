@@ -87,7 +87,11 @@
 
 <Sample {folder} name="Button">
 	<State label="Normal"><Button>Press</Button></State>
+	<State label="Primary"><Button kind="primary">Save</Button></State>
+	<State label="Busy"><Button busy>Press</Button></State>
+	<State label="Primary, busy"><Button kind="primary" busy>Save</Button></State>
 	<State label="Disabled"><Button disabled>Press</Button></State>
+	<State label="Primary, disabled"><Button kind="primary" disabled>Save</Button></State>
 	<State label="Long text"><Button>{data.longText}</Button></State>
 </Sample>
 

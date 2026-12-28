@@ -22,9 +22,8 @@
 <Button
 	aria-label={label}
 	{disabled}
-	aria-disabled={click.busy}
+	busy={click.busy}
 	onclick={() => {
-		if (click.busy) return;
 		if (question) asking = true;
 		else void click.run();
 	}}

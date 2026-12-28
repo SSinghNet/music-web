@@ -35,7 +35,7 @@
 				<AlertDialog.Title class="dialog-title">{question}</AlertDialog.Title>
 				<div class="dialog-actions">
 					<AlertDialog.Cancel class="button">Cancel</AlertDialog.Cancel>
-					<AlertDialog.Action class="button" onclick={confirm}>
+					<AlertDialog.Action class="button primary" onclick={confirm}>
 						{@render children()}
 					</AlertDialog.Action>
 				</div>
