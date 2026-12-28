@@ -1,0 +1,38 @@
+@import './tokens.css';
+
+body {
+	max-inline-size: var(--content-max-width);
+	background-color: var(--color-background);
+	color: var(--color-text);
+	font-family: var(--font-family-body);
+}
+
+a:link {
+	color: var(--color-link);
+}
+
+a:visited {
+	color: var(--color-link-visited);
+}
+
+a:active {
+	color: var(--color-link-active);
+}
+
+button,
+input,
+select {
+	border: var(--control-border, revert);
+	border-radius: var(--control-radius, revert);
+	background-color: var(--control-background, revert);
+	color: var(--control-text, revert);
+	font-family: var(--control-font-family, revert);
+}
+
+fieldset {
+	border: var(--group-border, revert);
+}
+
+:focus-visible {
+	outline-color: var(--color-focus, revert);
+}

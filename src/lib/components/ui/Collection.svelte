@@ -1,0 +1,32 @@
+<script lang="ts" generics="T">
+	import type { Snippet } from 'svelte';
+
+	type Props = {
+		items: T[];
+		key: (item: T) => string;
+		item: Snippet<[T]>;
+		label?: string;
+	};
+
+	let { items, key, item, label }: Props = $props();
+</script>
+
+<ul role="list" aria-label={label}>
+	{#each items as entry (key(entry))}
+		<li>{@render item(entry)}</li>
+	{/each}
+</ul>
+
+<style>
+	ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-item-size), 100%), 1fr));
+		gap: var(--space-medium);
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		min-inline-size: 0;
+	}
+</style>

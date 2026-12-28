@@ -1,0 +1,209 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+
+const credit = { artist_id: 'artist-1', name: 'Björk', join_phrase: '' };
+const release = (n: number) => ({
+	id: `release-${n}`,
+	title: `Release ${n}`,
+	artist_credits: [credit],
+	type: 'RELEASE_TYPE_ALBUM',
+	release_date: { year: 1997, month: 9, day: 22 },
+	disambiguation: '',
+	edition_note: '',
+	cover_url: ''
+});
+const releases = [1, 2, 3].map(release);
+const tag = { id: 'tag-1', name: 'trip hop', release_count: 3 };
+const artist = { id: 'artist-1', name: 'Björk', disambiguation: '', image_url: '' };
+
+const answers: Record<string, (query: URLSearchParams) => object> = {
+	'/v1/new-music': () => ({
+		items: [
+			{
+				id: 'item-1',
+				release: releases[0],
+				source: 'NPR',
+				link: 'https://example.com/review',
+				publish_date: '2026-12-11T00:00:00Z',
+				special_label: 'Best New Album'
+			}
+		],
+		next_page_token: '',
+		total_size: 1
+	}),
+	'/v1/new-music/filters': () => ({
+		sources: ['NPR', 'Pitchfork'],
+		special_labels: ['Best New Album']
+	}),
+	'/v1/releases': (query) =>
+		query.get('page_token')
+			? { releases: releases.slice(2), next_page_token: '', total_size: 3 }
+			: { releases: releases.slice(0, 2), next_page_token: 'more', total_size: 3 },
+	'/v1/releases/release-1': () => ({
+		release: {
+			...releases[0],
+			secondary_types: ['Live'],
+			first_release_date: { year: 1997, month: 0, day: 0 },
+			tags: [{ id: 'tag-1', name: 'trip hop', source: 'TAG_SOURCE_MUSICBRAINZ' }],
+			links: [{ type: 'other', url: 'javascript:alert(1)' }],
+			description: {
+				text: 'About it.',
+				source_url: 'https://example.com/wiki',
+				license: 'CC BY-SA'
+			},
+			stats: {
+				review_count: 0,
+				listen_count: '1200',
+				listener_count: '30',
+				musicbrainz_votes: 0
+			},
+			media: [
+				{
+					position: 1,
+					format: 'CD',
+					title: '',
+					tracks: [
+						{
+							position: 1,
+							number: '1',
+							title: 'Hunter',
+							duration: '255.2s',
+							artist_credits: [credit],
+							recording_id: ''
+						}
+					]
+				}
+			],
+			other_editions: [],
+			musicbrainz: { release_group_id: '', edition_id: '', recording_id: '' }
+		}
+	}),
+	'/v1/artists': () => ({ artists: [artist], next_page_token: '', total_size: 1 }),
+	'/v1/artists/artist-1': () => ({
+		artist: {
+			...artist,
+			sort_name: 'Björk',
+			country: 'IS',
+			ended: false,
+			image_url: '/missing.jpg',
+			links: [],
+			musicbrainz_id: '',
+			image_credit: {
+				author: 'A Photographer',
+				license: 'CC BY 2.0',
+				license_url: 'https://example.com/license',
+				source_url: 'https://example.com/photo'
+			}
+		}
+	}),
+	'/v1/artists/artist-1/releases': () => ({ releases, next_page_token: '', total_size: 3 }),
+	'/v1/tags': () => ({ tags: [tag], next_page_token: '', total_size: 1 }),
+	'/v1/tags/tag-1': () => ({ tag }),
+	'/v1/tags/tag-1/releases': () => ({ releases, next_page_token: '', total_size: 3 }),
+	'/v1/search': (query) => {
+		const type = query.get('types');
+		return {
+			releases: type === 'SEARCH_TYPE_RELEASE' ? releases : [],
+			artists: type === 'SEARCH_TYPE_ARTIST' ? [artist] : [],
+			tags: [],
+			lists: [],
+			next_page_token: '',
+			total_releases: type === 'SEARCH_TYPE_RELEASE' ? 3 : 0,
+			total_artists: type === 'SEARCH_TYPE_ARTIST' ? 1 : 0,
+			total_tags: 0,
+			total_lists: 0
+		};
+	}
+};
+
+async function answer(route: Route) {
+	const url = new URL(route.request().url());
+	const found = answers[url.pathname];
+	await route.fulfill(
+		found
+			? { json: found(url.searchParams) }
+			: { status: 404, json: { code: 5, message: 'not found', details: [] } }
+	);
+}
+
+const asked = (page: Page, path: string) =>
+	page.waitForRequest((request) => new URL(request.url()).pathname === path);
+
+test.beforeEach(async ({ page }) => {
+	await page.route('**/v1/**', answer);
+});
+
+test('the start page shows new music and filters it', async ({ page }) => {
+	await page.goto('/');
+	await expect(page).toHaveURL('/new-music');
+	await expect(page.getByRole('link', { name: 'Release 1' })).toBeVisible();
+	await expect(page.getByRole('article').getByText('Best New Album')).toBeVisible();
+	await page.getByLabel('Pitchfork').check();
+	await page.getByLabel('Track', { exact: true }).check();
+	const request = asked(page, '/v1/new-music');
+	await page.getByRole('button', { name: 'Apply' }).click();
+	const query = new URL((await request).url()).searchParams;
+	expect(query.getAll('sources')).toEqual(['Pitchfork']);
+	expect(query.getAll('types')).toEqual(['RELEASE_TYPE_TRACK']);
+	await expect(page).toHaveURL('/new-music?source=Pitchfork&type=track');
+	await expect(page.getByLabel('Pitchfork')).toBeChecked();
+	await page.goBack();
+	await expect(page.getByLabel('Pitchfork')).not.toBeChecked();
+});
+
+test('releases load more and sort', async ({ page }) => {
+	await page.goto('/releases?sort=title&from=1990');
+	await expect(page.getByLabel('Sort by')).toHaveValue('title');
+	await expect(page.getByText('Showing 2 of 3')).toBeVisible();
+	await page.getByRole('button', { name: 'Load more' }).click();
+	await expect(page.getByText('Showing 3 of 3')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden();
+	const request = asked(page, '/v1/releases');
+	await page.getByLabel('Sort by').selectOption('Highest score');
+	await page.getByRole('button', { name: 'Apply' }).click();
+	const query = new URL((await request).url()).searchParams;
+	expect(query.get('sort')).toBe('RELEASE_SORT_HIGHEST_SCORE');
+	expect(query.get('released_from.year')).toBe('1990');
+});
+
+test('a release opens from a direct link and leads to its artist and tag', async ({ page }) => {
+	await page.goto('/releases/release-1');
+	await expect(page).toHaveTitle('Release 1');
+	await expect(page.getByText('Album, Live')).toBeVisible();
+	await expect(page.getByText('4:15')).toBeVisible();
+	await expect(page.locator('a[href^="javascript"]')).toHaveCount(0);
+	await page.getByRole('link', { name: 'trip hop' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('trip hop');
+	await page.getByRole('link', { name: 'Björk' }).first().click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Björk');
+	await expect(page.getByRole('link', { name: 'A Photographer' })).toBeVisible();
+	await expect(page.getByText('No image').first()).toBeVisible();
+});
+
+test('search shows each kind of result', async ({ page }) => {
+	await page.goto('/artists');
+	await page.getByRole('searchbox', { name: 'Search' }).fill('bjork');
+	await page.getByRole('button', { name: 'Search' }).click();
+	await expect(page).toHaveURL('/search?q=bjork');
+	await expect(page.getByRole('list', { name: 'Releases' }).getByRole('article')).toHaveCount(3);
+	await expect(page.getByRole('list', { name: 'Artists' }).getByRole('article')).toHaveCount(1);
+	await expect(page.getByText('Nothing found.')).toBeVisible();
+});
+
+test('a failed request can be tried again', async ({ page }) => {
+	let failing = true;
+	await page.route('**/v1/releases/release-1', (route) =>
+		failing ? route.fulfill({ status: 503, body: 'busy' }) : answer(route)
+	);
+	await page.goto('/releases/release-1');
+	await expect(page.getByRole('alert')).toContainText('could not answer');
+	failing = false;
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Release 1');
+});
+
+test('missing things and pages say so', async ({ page }) => {
+	await page.goto('/releases/nothing');
+	await expect(page.getByRole('alert')).toHaveText('Not found.');
+	await page.goto('/nowhere');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+});

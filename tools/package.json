@@ -1,0 +1,16 @@
+{
+	"name": "music-web-tools",
+	"private": true,
+	"type": "module",
+	"config": {
+		"contractsRef": "v0.10.0"
+	},
+	"scripts": {
+		"generate": "node generate.js"
+	},
+	"devDependencies": {
+		"openapi-typescript": "^7.13.0",
+		"swagger2openapi": "^7.0.8",
+		"typescript": "^5.9.3"
+	}
+}

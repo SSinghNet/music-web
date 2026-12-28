@@ -1,0 +1,33 @@
+#!/bin/sh
+base=${1:-http://localhost:8000}
+failed=0
+
+expect() {
+	path=$1 status=$2 header=$3
+	response=$(curl -sS -i "$base$path")
+	if ! printf '%s' "$response" | head -n 1 | grep -q " $status "; then
+		echo "$path: expected status $status"
+		failed=1
+	fi
+	if [ -n "$header" ] && ! printf '%s' "$response" | grep -qi "^$header"; then
+		echo "$path: expected header $header"
+		failed=1
+	fi
+}
+
+expect_app() {
+	expect "$1" 200 'cache-control: no-cache'
+	if ! printf '%s' "$response" | grep -q '/_app/immutable/entry/start'; then
+		echo "$1: expected the app"
+		failed=1
+	fi
+}
+
+expect_app /
+expect_app /releases/x
+expect /_app/immutable/missing.js 404
+expect /_app/missing 404
+script=$(curl -sS "$base/" | grep -o '/_app/immutable/entry/start[^"]*' | head -n 1)
+expect "$script" 200 'cache-control: public, max-age=31536000, immutable'
+
+exit $failed
