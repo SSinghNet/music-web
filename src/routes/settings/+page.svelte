@@ -6,6 +6,7 @@
 		Sessions
 	} from '#lib/components/account/index.ts';
 	import { PageTitle, SignedIn } from '#lib/components/shared/index.ts';
+	import { ExportData } from '#lib/components/social/index.ts';
 	import { Heading, Stack } from '#lib/components/ui/index.ts';
 </script>
 
@@ -28,6 +29,10 @@
 			<section>
 				<Heading level={2}>Sessions</Heading>
 				<Sessions />
+			</section>
+			<section>
+				<Heading level={2}>Your data</Heading>
+				<ExportData />
 			</section>
 		{/snippet}
 	</SignedIn>

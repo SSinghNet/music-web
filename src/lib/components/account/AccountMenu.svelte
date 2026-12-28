@@ -12,6 +12,7 @@
 
 	const links = $derived([
 		{ href: resolve('/users/[username]', { username: profile.username }), name: 'Profile' },
+		{ href: resolve('/feed'), name: 'Feed' },
 		{ href: resolve('/listened'), name: 'Listened' },
 		{ href: resolve('/spotify'), name: 'Spotify' },
 		{ href: resolve('/settings'), name: 'Settings' },
