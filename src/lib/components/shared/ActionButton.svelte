@@ -9,10 +9,11 @@
 		question?: string;
 		disabled?: boolean;
 		label?: string;
+		kind?: 'normal' | 'quiet';
 		children: Snippet;
 	};
 
-	let { action, question, disabled = false, label, children }: Props = $props();
+	let { action, question, disabled = false, label, kind, children }: Props = $props();
 
 	const click = new Action(() => action());
 
@@ -22,6 +23,7 @@
 <Button
 	aria-label={label}
 	{disabled}
+	{kind}
 	busy={click.busy}
 	onclick={() => {
 		if (question) asking = true;

@@ -36,6 +36,17 @@
 	background: var(--button-primary-hover-background);
 }
 
+.button.quiet {
+	border-color: transparent;
+	background: none;
+	color: var(--color-text-muted);
+}
+
+.button.quiet:hover {
+	background: var(--button-hover-background);
+	color: var(--color-text);
+}
+
 .button:disabled {
 	opacity: var(--button-disabled-opacity);
 	cursor: not-allowed;

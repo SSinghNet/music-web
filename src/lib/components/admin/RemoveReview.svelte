@@ -18,7 +18,11 @@
 
 {#if session.admin}
 	<div id={rowId(reviewId)}>
-		<ActionButton action={remove} question="Remove this review? This cannot be undone.">
+		<ActionButton
+			kind="quiet"
+			action={remove}
+			question="Remove this review? This cannot be undone."
+		>
 			Remove review
 		</ActionButton>
 	</div>

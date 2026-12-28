@@ -15,6 +15,7 @@
 
 <style>
 	p {
+		max-inline-size: var(--reading-width);
 		margin-block: 0 var(--space-small);
 		line-height: var(--reading-line-height);
 	}

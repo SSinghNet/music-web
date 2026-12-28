@@ -35,7 +35,7 @@
 	}
 
 	.rows > li {
-		padding-block: var(--panel-padding);
+		padding-block: var(--entry-padding);
 	}
 
 	.rows > li:first-child {

@@ -93,6 +93,7 @@
 <Sample {folder} name="Button">
 	<State label="Normal"><Button>Press</Button></State>
 	<State label="Primary"><Button kind="primary">Save</Button></State>
+	<State label="Quiet"><Button kind="quiet">Remove</Button></State>
 	<State label="Busy"><Button busy>Press</Button></State>
 	<State label="Primary, busy"><Button kind="primary" busy>Save</Button></State>
 	<State label="Disabled"><Button disabled>Press</Button></State>
@@ -160,8 +161,8 @@
 
 <Sample {folder} name="Columns">
 	<Columns>
-		<p>One</p>
-		<p>Two</p>
+		{#snippet side()}<p>Side</p>{/snippet}
+		<p>Main</p>
 	</Columns>
 </Sample>
 
@@ -332,7 +333,9 @@
 </Sample>
 
 <Sample {folder} name="Section">
-	<State label="Normal"><Section title="Sample section"><p>Text</p></Section></State>
+	<State label="Normal">
+		<Section title="Sample section"><p>Text <a href="/">Link</a></p></Section>
+	</State>
 	<State label="In a panel"><Section title="Sample panel" panel><p>Text</p></Section></State>
 </Sample>
 

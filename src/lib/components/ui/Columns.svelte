@@ -1,20 +1,36 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children: Snippet } = $props();
+	let { side, children }: { side: Snippet; children: Snippet } = $props();
 </script>
 
-<div class="columns">{@render children()}</div>
+<div class="columns">
+	<div class="main">{@render children()}</div>
+	<div class="side">{@render side()}</div>
+</div>
 
 <style>
 	.columns {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(var(--column-min-width), 100%), 1fr));
+		display: flex;
+		flex-wrap: wrap;
 		align-items: start;
-		gap: var(--space-large);
+		gap: var(--section-gap) var(--column-gap);
+		padding-block-start: var(--space-small);
 	}
 
-	.columns > :global(*) {
+	.main,
+	.side {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--section-gap);
 		min-inline-size: 0;
+	}
+
+	.main {
+		flex: 999 1 min(var(--main-min-width), 100%);
+	}
+
+	.side {
+		flex: 1 1 min(var(--side-width), 100%);
 	}
 </style>

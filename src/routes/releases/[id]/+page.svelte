@@ -37,6 +37,7 @@
 
 <Loaded resource={data.release} title="Release">
 	{#snippet children(release)}
+		{const links = $derived(release.links.filter(({ type }) => type !== 'review'))}
 		<Stack as="article">
 			<ReleaseHeader {release}><AdminReleaseLink releaseId={release.id} /></ReleaseHeader>
 			{#if data.release.error}
@@ -44,17 +45,22 @@
 				<div><Button onclick={data.release.load}>Try again</Button></div>
 			{/if}
 			<Columns>
-				<Stack>
-					<Section title="Reviews" panel>
-						<PagedCollection pager={data.reviews} label="Reviews" counted={false} rows>
-							{#snippet item(review)}
-								<ReviewEntry {review}>
-									<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
-								</ReviewEntry>
-							{/snippet}
-							{#snippet empty()}<p>No reviews yet.</p>{/snippet}
-						</PagedCollection>
+				<Section title="Reviews">
+					<PagedCollection pager={data.reviews} label="Reviews" counted={false} rows>
+						{#snippet item(review)}
+							<ReviewEntry {review}>
+								<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
+							</ReviewEntry>
+						{/snippet}
+						{#snippet empty()}<p>No reviews yet.</p>{/snippet}
+					</PagedCollection>
+				</Section>
+				{#if release.description?.text}
+					<Section title="About">
+						<SourcedText content={release.description} />
 					</Section>
+				{/if}
+				{#snippet side()}
 					<Section title="Your activity" panel>
 						<SignedIn>
 							{#snippet children()}
@@ -64,10 +70,10 @@
 							{/snippet}
 						</SignedIn>
 					</Section>
-				</Stack>
-				{#if release.description?.text}
-					<Section title="About" panel><SourcedText content={release.description} /></Section>
-				{/if}
+					{#if links.length > 0}
+						<Section title="Links"><LinkList {links} /></Section>
+					{/if}
+				{/snippet}
 			</Columns>
 			{#if release.other_editions.length > 0}
 				<Section title="Other editions">
@@ -79,9 +85,6 @@
 						{#snippet item(edition)}<ReleaseCard release={edition} />{/snippet}
 					</Collection>
 				</Section>
-			{/if}
-			{#if release.links.length > 0}
-				<Section title="Links" panel><LinkList links={release.links} /></Section>
 			{/if}
 		</Stack>
 	{/snippet}

@@ -271,7 +271,7 @@ test('visitors read reviews without anything personal being asked for', async ({
 	const api = await open(page, '/releases/release-1', { signedIn: false });
 	const reviews = page.getByRole('list', { name: 'Reviews' });
 	await expect(reviews.getByText('60', { exact: false })).toBeVisible();
-	await expect(reviews.getByText('Loud')).toHaveCount(0);
+	await expect(reviews.getByText('Loud')).toBeVisible();
 	await expect(reviews.getByRole('link', { name: 'Bob', exact: true })).toHaveAttribute(
 		'href',
 		'/users/bob'

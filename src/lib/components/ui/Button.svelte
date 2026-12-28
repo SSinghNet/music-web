@@ -4,7 +4,7 @@
 
 	type Props = Omit<HTMLButtonAttributes, 'type' | 'children'> & {
 		type?: 'button' | 'submit' | 'reset';
-		kind?: 'normal' | 'primary';
+		kind?: 'normal' | 'primary' | 'quiet';
 		busy?: boolean;
 		children: Snippet;
 	};

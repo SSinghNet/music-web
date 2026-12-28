@@ -150,7 +150,7 @@
 		gap: var(--space-medium) var(--space-large);
 		box-sizing: border-box;
 		min-inline-size: 0;
-		padding: var(--release-header-padding);
+		padding: var(--panel-padding);
 	}
 
 	.summary {
@@ -223,7 +223,7 @@
 		flex-wrap: wrap;
 		gap: calc(var(--space-small) / 2) var(--space-medium);
 		margin: 0;
-		padding: var(--release-tags-padding) var(--release-header-padding);
+		padding: var(--release-tags-padding) var(--panel-padding);
 		font-size: var(--release-tags-font-size);
 		list-style: none;
 		background: var(--tag-strip-background);

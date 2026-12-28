@@ -9,6 +9,7 @@
 	let { media, releaseCredits = [] }: Props = $props();
 
 	const shownWhenNarrow = 6;
+	const shownWhenWide = 18;
 
 	let open = $state(false);
 
@@ -30,11 +31,16 @@
 
 <section class={['tracks', { open }]} aria-label="Tracks">
 	{#each discs as disc (disc.position)}
-		<div class={{ extra: disc.before >= shownWhenNarrow }}>
+		<div class={{ extra: disc.before >= shownWhenNarrow, far: disc.before >= shownWhenWide }}>
 			{#if media.length > 1}<div class="disc">{disc.name}</div>{/if}
 			<ol role="list" aria-label={media.length > 1 ? disc.name : undefined}>
 				{#each disc.tracks as track, index (track.position)}
-					<li class={{ extra: disc.before + index >= shownWhenNarrow }}>
+					<li
+						class={{
+							extra: disc.before + index >= shownWhenNarrow,
+							far: disc.before + index >= shownWhenWide
+						}}
+					>
 						<span class="number">{track.number || track.position}</span>
 						<div class="title">
 							{track.title}
@@ -49,7 +55,7 @@
 		</div>
 	{/each}
 	{#if total > shownWhenNarrow}
-		<div class="toggle">
+		<div class={['toggle', { always: total > shownWhenWide }]}>
 			<Button aria-expanded={open} onclick={() => (open = !open)}>
 				{open ? 'Show fewer tracks' : `Show all ${total} tracks`}
 			</Button>
@@ -111,7 +117,8 @@
 		min-inline-size: 0;
 	}
 
-	.toggle {
+	.tracks:not(.open) .far,
+	.toggle:not(.always) {
 		display: none;
 	}
 
@@ -120,7 +127,7 @@
 			display: none;
 		}
 
-		.toggle {
+		.toggle:not(.always) {
 			display: block;
 		}
 	}

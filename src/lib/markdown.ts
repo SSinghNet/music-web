@@ -36,3 +36,9 @@ export function safeHtml(markdown: string): string {
 		ALLOW_DATA_ATTR: false
 	});
 }
+
+export function plainText(markdown: string): string {
+	const spaced = safeHtml(markdown).replace(/<(br|hr|\/(p|li|blockquote|pre))\b[^>]*>/g, '$& ');
+	const { body } = new DOMParser().parseFromString(spaced, 'text/html');
+	return (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+}

@@ -9,22 +9,35 @@
 	const id = $props.id();
 </script>
 
-<section class="section" aria-labelledby={id}>
+<section class={['section', { panel }]} aria-labelledby={id}>
 	<Heading level={2}><span {id}>{title}</span></Heading>
-	<div class={{ panel }}>{@render children()}</div>
+	<div class="content">{@render children()}</div>
 </section>
 
 <style>
 	.section {
+		--color-link: var(--color-text);
+		--color-link-visited: var(--color-text);
+
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-small);
+		gap: var(--space-medium);
+	}
+
+	.section :global(:focus-visible) {
+		outline-color: var(--color-text);
 	}
 
 	.section > :global(.heading) {
 		margin: 0;
 		font-size: var(--section-title-size);
 		font-weight: var(--font-weight-strong);
+		line-height: 1.15;
+	}
+
+	.section:not(.panel) > :global(.heading) {
+		border-block-end: var(--row-border);
+		padding-block-end: var(--space-small);
 	}
 
 	.panel {
@@ -34,11 +47,17 @@
 		background: var(--card-background);
 	}
 
-	.panel > :global(:first-child) {
+	.content :global(h3) {
+		margin-block: var(--space-small);
+		font-size: var(--font-size-title);
+		font-weight: var(--font-weight-strong);
+	}
+
+	.content > :global(:first-child) {
 		margin-block-start: 0;
 	}
 
-	.panel > :global(:last-child) {
+	.content > :global(:last-child) {
 		margin-block-end: 0;
 	}
 </style>
