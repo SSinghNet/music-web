@@ -457,7 +457,7 @@ test('a page has a title while it loads and when it fails', async ({ page }) => 
 	await expect(page).toHaveTitle('Artist · SSingh.Net Music');
 	await expect(page.locator('#svelte-announcer')).toHaveText('Artist · SSingh.Net Music');
 	fail();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Artist · SSingh.Net Music');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Artist');
 	await expect(page.getByRole('alert')).toHaveText('Not found.');
 });
 
