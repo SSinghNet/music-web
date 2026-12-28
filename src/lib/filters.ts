@@ -1,0 +1,79 @@
+import type {
+	NewMusicFilters,
+	ReleaseFilters,
+	ReleaseSort,
+	ReleaseType
+} from '#lib/api/catalog.ts';
+
+const types: Record<string, { api: ReleaseType; label: string }> = {
+	album: { api: 'RELEASE_TYPE_ALBUM', label: 'Album' },
+	ep: { api: 'RELEASE_TYPE_EP', label: 'EP' },
+	single: { api: 'RELEASE_TYPE_SINGLE', label: 'Single' },
+	track: { api: 'RELEASE_TYPE_TRACK', label: 'Track' },
+	broadcast: { api: 'RELEASE_TYPE_BROADCAST', label: 'Broadcast' },
+	other: { api: 'RELEASE_TYPE_OTHER', label: 'Other' }
+};
+
+const sorts: Record<string, { api: ReleaseSort; label: string }> = {
+	newest: { api: 'RELEASE_SORT_NEWEST', label: 'Newest' },
+	oldest: { api: 'RELEASE_SORT_OLDEST', label: 'Oldest' },
+	title: { api: 'RELEASE_SORT_TITLE', label: 'Title' },
+	score: { api: 'RELEASE_SORT_HIGHEST_SCORE', label: 'Highest score' },
+	added: { api: 'RELEASE_SORT_RECENTLY_ADDED', label: 'Recently added' }
+};
+
+const options = (choices: Record<string, { label: string }>) =>
+	Object.entries(choices).map(([value, { label }]) => ({ value, label }));
+
+export const typeOptions = options(types);
+export const sortOptions = options(sorts);
+
+export function typeLabel(type: ReleaseType): string {
+	return Object.values(types).find(({ api }) => api === type)?.label ?? '';
+}
+
+export type ReleaseChoices = { types: string[]; sort: string; from: string; to: string };
+export type NewMusicChoices = { types: string[]; sources: string[]; labels: string[] };
+
+export function releaseChoices(params: URLSearchParams): ReleaseChoices {
+	const sort = params.get('sort') ?? '';
+	return {
+		types: knownTypes(params),
+		sort: Object.hasOwn(sorts, sort) ? sort : 'newest',
+		from: year(params.get('from')),
+		to: year(params.get('to'))
+	};
+}
+
+export function newMusicChoices(params: URLSearchParams): NewMusicChoices {
+	return {
+		types: knownTypes(params),
+		sources: params.getAll('source').filter(Boolean),
+		labels: params.getAll('label').filter(Boolean)
+	};
+}
+
+export function releaseFilters(choices: ReleaseChoices): ReleaseFilters {
+	return {
+		types: choices.types.map((type) => types[type].api),
+		sort: sorts[choices.sort].api,
+		fromYear: choices.from ? Number(choices.from) : undefined,
+		toYear: choices.to ? Number(choices.to) : undefined
+	};
+}
+
+export function newMusicFilters(choices: NewMusicChoices): NewMusicFilters {
+	return { ...choices, types: choices.types.map((type) => types[type].api) };
+}
+
+export function withChosen(offered: string[], chosen: string[]) {
+	return [...new Set([...offered, ...chosen])].map((value) => ({ value, label: value }));
+}
+
+function knownTypes(params: URLSearchParams): string[] {
+	return [...new Set(params.getAll('type'))].filter((type) => Object.hasOwn(types, type));
+}
+
+function year(raw: string | null): string {
+	return raw !== null && /^\d{1,4}$/.test(raw) && Number(raw) > 0 ? raw : '';
+}

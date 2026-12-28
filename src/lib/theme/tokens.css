@@ -1,0 +1,34 @@
+:root {
+	--color-background: Canvas;
+	--color-text: CanvasText;
+	--color-text-muted: currentColor;
+	--color-link: LinkText;
+	--color-link-visited: VisitedText;
+	--color-link-active: ActiveText;
+	--color-border: currentColor;
+	--color-error: currentColor;
+	--color-focus: initial;
+
+	--font-family-body: inherit;
+	--font-family-heading: inherit;
+
+	--space-small: 0.5rem;
+	--space-medium: 1rem;
+	--space-large: 2rem;
+
+	--border-width: 0;
+	--border-style: solid;
+	--radius: 0;
+
+	--control-font-family: initial;
+	--control-text: initial;
+	--control-background: initial;
+	--control-border: initial;
+	--control-radius: initial;
+	--group-border: initial;
+
+	--content-max-width: none;
+	--collection-item-size: 10rem;
+	--cover-size: 10rem;
+	--artist-image-size: 10rem;
+}
