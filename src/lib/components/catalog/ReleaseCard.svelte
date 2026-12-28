@@ -7,10 +7,13 @@
 	import { formatDate, formatNumber } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
 
-	let { release, children }: { release: ReleaseSummary; children?: Snippet } = $props();
+	type Props = { release: ReleaseSummary; top?: Snippet; children?: Snippet };
+
+	let { release, top, children }: Props = $props();
 </script>
 
 <article class="release-card">
+	{@render top?.()}
 	<Image src={release.cover_url} alt="" size="cover" />
 	<div class="about">
 		<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>

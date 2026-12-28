@@ -44,7 +44,7 @@
 	--group-border: initial;
 
 	--content-max-width: none;
-	--collection-item-size: 10rem;
+	--collection-item-size: clamp(10rem, 22vw, 17rem);
 	--cover-size: 10rem;
 	--artist-image-size: 10rem;
 	--avatar-size: 10rem;

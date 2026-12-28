@@ -21,6 +21,15 @@ export function formatDay(timestamp: string | undefined): string {
 	);
 }
 
+export function formatShortDay(timestamp: string | undefined): string {
+	if (!timestamp) return '';
+	return new Intl.DateTimeFormat(language, {
+		timeZone: 'UTC',
+		month: 'short',
+		day: 'numeric'
+	}).format(new Date(timestamp));
+}
+
 export function formatLocalDay(timestamp: string | undefined): string {
 	if (!timestamp) return '';
 	return new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date(timestamp));
