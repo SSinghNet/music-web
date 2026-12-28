@@ -369,7 +369,10 @@
 </Sample>
 
 <Sample {folder} name="ReadingPage">
-	<ReadingPage><p>{data.longText}</p></ReadingPage>
+	<State label="For reading"><ReadingPage><p>{data.longText}</p></ReadingPage></State>
+	<State label="For a short form">
+		<ReadingPage narrow><p>{data.longText}</p></ReadingPage>
+	</State>
 </Sample>
 
 <Sample {folder} name="Section">

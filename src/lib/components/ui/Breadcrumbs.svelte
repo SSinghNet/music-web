@@ -37,7 +37,7 @@
 	li {
 		display: flex;
 		align-items: center;
-		min-inline-size: var(--breadcrumb-min-width);
+		min-inline-size: 0;
 	}
 
 	li:first-child {
