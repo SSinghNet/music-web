@@ -15,8 +15,7 @@
 	const order = untrack(() => tagSort(sort));
 	const tags = keep(
 		`admin tags ${order} ${searched}`,
-		() =>
-			new Pager((token) => (searched ? searchTags(searched, token) : listSortedTags(order, token)))
+		() => new Pager((page) => (searched ? searchTags(searched, page) : listSortedTags(order, page)))
 	);
 </script>
 

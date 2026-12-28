@@ -22,8 +22,8 @@ export const resourceOf = <T>(value: T) => new Resource<T>(async () => value);
 export const latestOf = <T>(value: T) => new Latest<T>(async () => value);
 
 export function pagerOf<T extends { id: string }>(items: T[], first = items.length) {
-	return new Pager<T>(async (token): Promise<Page<T>> => {
-		const start = Number(token);
+	return new Pager<T>(async (page): Promise<Page<T>> => {
+		const start = (page - 1) * first;
 		const end = start + first;
 		return {
 			items: items.slice(start, end),
@@ -34,8 +34,8 @@ export function pagerOf<T extends { id: string }>(items: T[], first = items.leng
 }
 
 export function pagerThatFailsAfter<T extends { id: string }>(items: T[]) {
-	const pager = new Pager<T>(async (token) => {
-		if (token) throw unavailable;
+	const pager = new Pager<T>(async (page) => {
+		if (page > 1) throw unavailable;
 		return { items, next: 'more', total: items.length * 2 };
 	});
 	void pager.reload().then(() => pager.show(2));

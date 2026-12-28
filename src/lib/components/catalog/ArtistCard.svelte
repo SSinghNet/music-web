@@ -1,20 +1,40 @@
 <script lang="ts">
+	import { Tooltip } from 'bits-ui';
 	import { resolve } from '$app/paths';
 	import type { ArtistSummary } from '#lib/api/catalog.ts';
 	import ArtistPicture from './ArtistPicture.svelte';
 	import CoverTint from './CoverTint.svelte';
+	import { photoCredit } from './photo-credit.ts';
 
 	let { artist }: { artist: ArtistSummary } = $props();
 
 	const href = $derived(resolve('/artists/[id]', { id: artist.id }));
+	const credit = $derived(photoCredit(artist.image_credit));
 </script>
 
 <article class="artist-card">
 	<CoverTint src={artist.image_url} lazy />
 	{#if artist.image_url}
-		<a class="photo" {href} aria-label="Photo credit for {artist.name}">
-			<ArtistPicture src={artist.image_url} />
-		</a>
+		<Tooltip.Root ignoreNonKeyboardFocus>
+			<Tooltip.Trigger>
+				{#snippet child({ props })}
+					<a
+						{...props}
+						type={undefined}
+						class="photo"
+						{href}
+						aria-label="Photo of {artist.name}: {credit}"
+					>
+						<ArtistPicture src={artist.image_url} />
+					</a>
+				{/snippet}
+			</Tooltip.Trigger>
+			<Tooltip.Portal>
+				<Tooltip.Content class="tooltip" sideOffset={6} collisionPadding={8}>
+					Photo: {credit}
+				</Tooltip.Content>
+			</Tooltip.Portal>
+		</Tooltip.Root>
 	{:else}
 		<ArtistPicture src="" />
 	{/if}

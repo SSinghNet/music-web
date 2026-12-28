@@ -13,7 +13,7 @@
 
 	const entries = keep(
 		untrack(() => `chart ${userId} ${kind} ${year}`),
-		() => new Pager((token) => listChart(userId, kind, year, token))
+		() => new Pager((page) => listChart(userId, kind, year, page))
 	);
 
 	const own = $derived(session.profile?.id === userId);

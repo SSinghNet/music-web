@@ -80,8 +80,9 @@ class Api {
 	};
 
 	#page<T>(name: string, rows: T[], query: URLSearchParams) {
-		const from = Number(query.get('page_token') ?? 0);
-		const to = from + Number(query.get('page_size') ?? 25);
+		const size = Number(query.get('page_size') ?? 25);
+		const to = Number(query.get('page') ?? 1) * size;
+		const from = to - size;
 		return {
 			[name]: rows.slice(from, to),
 			next_page_token: to < rows.length ? String(to) : '',
@@ -614,7 +615,7 @@ test('a long list keeps its place and the focus far down', async ({ page }) => {
 	await open(page, '/lists/list-1', { api });
 	for (const number of [2, 3, 4, 5]) {
 		await page.getByRole('button', { name: 'Next page' }).press('Enter');
-		await expect(page.getByText(`Page ${number} of 6`)).toBeVisible();
+		await expect(page.getByLabel('Page, 1 to 6')).toHaveValue(String(number));
 	}
 	const up = page.getByRole('button', { name: 'Move Release 110 up' });
 	await up.press('Enter');

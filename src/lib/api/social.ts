@@ -26,9 +26,9 @@ export async function unfollow(userId: string): Promise<void> {
 export async function listFollows(
 	userId: string,
 	direction: FollowDirection,
-	token: string
+	page: number
 ): Promise<Page<UserSummary>> {
-	const params = { path: { user_id: userId }, query: { page_token: token } };
+	const params = { path: { user_id: userId }, query: { page } };
 	const found = await read(
 		direction === 'followers'
 			? client.GET('/v1/users/{user_id}/followers', { params })

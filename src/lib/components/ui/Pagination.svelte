@@ -2,6 +2,7 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ChevronsLeft from '@lucide/svelte/icons/chevrons-left';
+	import ChevronsRight from '@lucide/svelte/icons/chevrons-right';
 	import IconButton from './IconButton.svelte';
 
 	type Props = {
@@ -14,6 +15,16 @@
 	};
 
 	let { label, page, pages, last = page === pages, busy = false, onshow }: Props = $props();
+
+	let typed = $derived(String(page));
+
+	function goToTyped(event: SubmitEvent) {
+		event.preventDefault();
+		if (busy || pages === undefined) return;
+		const wanted = /^\d+$/.test(typed.trim()) ? Math.min(Math.max(Number(typed), 1), pages) : page;
+		typed = String(wanted);
+		if (wanted !== page) onshow(wanted);
+	}
 </script>
 
 <nav class="pagination" aria-label="{label} pages">
@@ -33,7 +44,23 @@
 		locked={busy}
 		onclick={() => onshow(page - 1)}
 	/>
-	<span class="place">Page {page}{pages === undefined ? '' : ` of ${pages}`}</span>
+	{#if pages === undefined}
+		<span class="place">Page {page}</span>
+	{:else}
+		<form class="place" onsubmit={goToTyped}>
+			<span aria-hidden="true">Page</span>
+			<input
+				class="field-control number"
+				inputmode="numeric"
+				autocomplete="off"
+				aria-label="Page, 1 to {pages}"
+				bind:value={typed}
+				onfocus={(event) => event.currentTarget.select()}
+				onblur={() => (typed = String(page))}
+			/>
+			<span aria-hidden="true">of {pages}</span>
+		</form>
+	{/if}
 	<IconButton
 		icon={ChevronRight}
 		label="Next page"
@@ -42,6 +69,16 @@
 		locked={busy}
 		onclick={() => onshow(page + 1)}
 	/>
+	{#if pages !== undefined}
+		<IconButton
+			icon={ChevronsRight}
+			label="Last page"
+			kind="quiet"
+			disabled={last}
+			locked={busy}
+			onclick={() => onshow(pages)}
+		/>
+	{/if}
 </nav>
 
 <style>
@@ -53,8 +90,18 @@
 	}
 
 	.place {
+		display: flex;
+		align-items: center;
+		gap: var(--page-number-gap);
 		color: var(--color-text-muted);
 		font-size: var(--font-size-small);
 		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.number {
+		inline-size: var(--page-number-width);
+		padding-inline: var(--page-number-padding);
+		text-align: center;
 	}
 </style>

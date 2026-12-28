@@ -12,7 +12,7 @@
 	let { query = '' }: { query?: string } = $props();
 
 	const searched = untrack(() => query);
-	const users = keep(`users ${searched}`, () => new Pager((token) => listUsers(searched, token)));
+	const users = keep(`users ${searched}`, () => new Pager((page) => listUsers(searched, page)));
 </script>
 
 <Columns>

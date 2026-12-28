@@ -10,7 +10,7 @@
 
 	const users = keep(
 		untrack(() => `${direction} ${userId}`),
-		() => new Pager((token) => listFollows(userId, direction, token))
+		() => new Pager((page) => listFollows(userId, direction, page))
 	);
 </script>
 

@@ -649,7 +649,7 @@ test('an artist is searched for, more are loaded at the end, and one is added', 
 		'GET /v1/releases/release-1': { release },
 		'GET /v1/admin/releases/release-1/covers': { covers: [] },
 		'GET /v1/search': (route) => {
-			const later = new URL(route.request().url()).searchParams.get('page_token') === 'next';
+			const later = new URL(route.request().url()).searchParams.get('page') === '2';
 			return {
 				releases: [],
 				tags: [],

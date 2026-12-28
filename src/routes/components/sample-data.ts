@@ -149,11 +149,19 @@ export const newMusic: Record<string, NewMusicItem> = {
 	)
 };
 
+export const imageCredit = {
+	author: 'Sample Photographer',
+	license: 'CC BY 4.0',
+	license_url: 'https://example.com/license',
+	source_url: 'https://example.com/photo'
+};
+
 export const artist: ArtistSummary = {
 	id: 'sample-1',
 	name: 'Sample Artist',
 	disambiguation: '',
-	image_url: squareImage
+	image_url: squareImage,
+	image_credit: imageCredit
 };
 export const artists: Record<string, ArtistSummary> = {
 	Normal: artist,
@@ -211,13 +219,6 @@ export const description = {
 	source_url: 'https://example.com/text',
 	license: 'CC BY-SA 4.0'
 };
-export const imageCredit = {
-	author: 'Sample Photographer',
-	license: 'CC BY 4.0',
-	license_url: 'https://example.com/license',
-	source_url: 'https://example.com/photo'
-};
-
 export const newMusicMentions: NewMusicMention[] = [
 	{
 		id: 'sample-mention-1',
@@ -629,6 +630,7 @@ export const sources = ingestStatus.sources.map(({ source }) => source);
 
 export const fullArtist: Artist = {
 	...artist,
+	type: 'ARTIST_TYPE_GROUP',
 	sort_name: 'Artist, Sample',
 	country: 'GB',
 	begin_date: { year: 1999, month: 0, day: 0 },

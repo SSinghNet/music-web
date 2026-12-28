@@ -6,7 +6,7 @@
 
 	type Props = {
 		label: string;
-		search: (query: string, token: string) => Promise<Page<T>>;
+		search: (query: string, page: number) => Promise<Page<T>>;
 		describe: (item: T) => string;
 		unavailable?: (item: T) => boolean;
 		chosen: T | undefined;
@@ -30,7 +30,7 @@
 		found = undefined;
 		if (!query) return;
 		timer = setTimeout(() => {
-			found = new GrowingList((token) => search(query, token));
+			found = new GrowingList((page) => search(query, page));
 		}, typingPause);
 	}
 

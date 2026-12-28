@@ -84,7 +84,7 @@ async function useEveryControl(page: Page): Promise<number> {
 		}
 
 		for (let control = next(); control; control = next()) {
-			if (used.size > 3000) throw new Error('The controls never end.');
+			if (used.size > 4000) throw new Error('The controls never end.');
 			used.add(control);
 			if (control.matches('[type="submit"]')) fill();
 			const pointer = { bubbles: true, cancelable: true, button: 0, pointerType: 'mouse' };

@@ -159,13 +159,13 @@ test.describe('signed in', () => {
 		await page.getByRole('button', { name: 'Next page' }).click();
 		await expect(recent.getByRole('article')).toHaveCount(20);
 		await page.getByRole('button', { name: 'Next page' }).click();
-		await expect(page.getByText('Page 3 of 3')).toBeVisible();
+		await expect(page.getByLabel('Page, 1 to 3')).toHaveValue('3');
 		await expect(recent.getByRole('article')).toHaveCount(10);
 		await expect(page.getByRole('button', { name: 'Next page' })).toBeDisabled();
 		await expect(recent).toBeFocused();
 
 		await page.getByRole('button', { name: 'Refresh plays' }).click();
-		await expect(page.getByText('Page 1 of 3')).toBeVisible();
+		await expect(page.getByLabel('Page, 1 to 3')).toHaveValue('1');
 		expect(calls('GET /v1/me/spotify/plays')).toHaveLength(2);
 		const stored = await page.evaluate(() =>
 			JSON.stringify([{ ...localStorage }, { ...sessionStorage }, history.state])

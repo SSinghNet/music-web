@@ -161,8 +161,9 @@ function paged<Name extends string, T>(
 	size = items.length
 ) {
 	const all = empty ? [] : items;
-	const start = Number(query.get('page_token') ?? '');
-	const end = start + Math.max(size, Number(query.get('page_size') ?? ''));
+	const rows = Math.max(size, Number(query.get('page_size') ?? ''));
+	const start = (Number(query.get('page') ?? 1) - 1) * rows;
+	const end = start + rows;
 	return {
 		[name]: all.slice(start, end),
 		next_page_token: end < all.length ? String(end) : '',
