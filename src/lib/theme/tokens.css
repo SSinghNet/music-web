@@ -43,7 +43,8 @@
 	--source-stereogum-background: light-dark(#e8dcbc, #4a3c1f);
 	--source-the-needle-drop-background: light-dark(#cfe0c8, #2d4429);
 	--source-other-background: light-dark(#cfd2cd, #393c3f);
-	--found-padding: 0.25rem;
+	--found-padding-block: 0.25rem;
+	--found-padding-inline: 0.5rem;
 	--found-font-size: 0.75rem;
 	--card-text-muted: light-dark(#45494d, #c4c8c3);
 	--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.5) brightness(0.6);

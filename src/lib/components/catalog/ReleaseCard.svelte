@@ -18,7 +18,9 @@
 </script>
 
 <article class="release-card">
-	{#if release.cover_url}<img class="tint" src={release.cover_url} alt="" loading="lazy" />{/if}
+	<div class="panel">
+		{#if release.cover_url}<img class="tint" src={release.cover_url} alt="" loading="lazy" />{/if}
+	</div>
 	{#if top}<div class="top">{@render top()}</div>{/if}
 	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
 	<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
@@ -48,19 +50,27 @@
 		align-content: start;
 		row-gap: 0;
 		box-sizing: border-box;
+		transition: translate var(--card-transition);
+	}
+
+	.panel {
+		position: relative;
+		z-index: -1;
+		grid-area: 2 / 1 / 8 / 2;
 		border: var(--card-border);
 		border-radius: var(--card-radius);
 		background: var(--card-background);
 		box-shadow: var(--card-shadow);
 		overflow: hidden;
-		transition:
-			translate var(--card-transition),
-			box-shadow var(--card-transition);
+		transition: box-shadow var(--card-transition);
 	}
 
 	.release-card:hover {
-		box-shadow: var(--card-shadow-raised);
 		translate: 0 var(--card-lift);
+	}
+
+	.release-card:hover .panel {
+		box-shadow: var(--card-shadow-raised);
 	}
 
 	.release-card :global(:focus-visible) {
@@ -70,7 +80,6 @@
 	.tint {
 		position: absolute;
 		inset: 0;
-		z-index: -1;
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
@@ -80,15 +89,22 @@
 	}
 
 	.top {
+		align-self: end;
 		grid-row: 1;
+		grid-column: 1;
 	}
 
 	.cover {
+		margin: 1px 1px 0;
+		border-radius: var(--card-radius) var(--card-radius) 0 0;
+		overflow: hidden;
 		grid-row: 2;
+		grid-column: 1;
 	}
 
 	.title {
 		grid-row: 3;
+		grid-column: 1;
 		padding: var(--card-padding) var(--card-padding) 0;
 		color: var(--color-text);
 		font-size: var(--font-size-title);
@@ -98,6 +114,7 @@
 
 	.artists {
 		grid-row: 4;
+		grid-column: 1;
 		padding-inline: var(--card-padding);
 	}
 
@@ -118,6 +135,7 @@
 
 	.details {
 		grid-row: 5;
+		grid-column: 1;
 		padding: calc(var(--space-small) / 2) var(--card-padding) var(--card-padding);
 	}
 
@@ -135,6 +153,7 @@
 
 	.more {
 		grid-row: 6;
+		grid-column: 1;
 		font-size: var(--font-size-small);
 	}
 
@@ -143,6 +162,7 @@
 		align-items: center;
 		justify-content: space-between;
 		grid-row: 7;
+		grid-column: 1;
 	}
 
 	.score strong {
