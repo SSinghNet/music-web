@@ -8,6 +8,7 @@ function recordRequests(page: Page): string[] {
 	page.on('request', (request) => {
 		if (!isOurs(request.url())) requests.push(`${request.method()} ${request.url()}`);
 	});
+	page.on('popup', (popup) => requests.push(`popup ${popup.url()}`));
 	page.on('download', (download) => requests.push(`download ${download.suggestedFilename()}`));
 	return requests;
 }
