@@ -15,6 +15,38 @@ export interface paths {
         patch: operations["AdminService_UpdateArtist"];
         trace?: never;
     };
+    "/v1/admin/artists/{id}/edits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminService_ListArtistEdits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/artists/{id}/edits/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminService_ResetArtistFields"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/artists/{id}/image": {
         parameters: {
             query?: never;
@@ -1377,6 +1409,11 @@ export interface components {
         ArtistCreditsEdit: {
             values: components["schemas"]["ArtistCredit"][];
         };
+        /**
+         * @default ARTIST_FIELD_UNSPECIFIED
+         * @enum {string}
+         */
+        ArtistField: "ARTIST_FIELD_UNSPECIFIED" | "ARTIST_FIELD_NAME" | "ARTIST_FIELD_SORT_NAME" | "ARTIST_FIELD_BIO" | "ARTIST_FIELD_IMAGE";
         ArtistStatistics: {
             artist?: components["schemas"]["ArtistSummary"];
             /** Format: int32 */
@@ -1637,6 +1674,9 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
             cover_urls: string[];
+        };
+        ListArtistEditsResponse: {
+            fields: components["schemas"]["ArtistField"][];
         };
         ListArtistReleasesResponse: {
             releases: components["schemas"]["ReleaseSummary"][];
@@ -2039,6 +2079,12 @@ export interface components {
         };
         RemoveListItemResponse: Record<string, never>;
         RemoveReleaseTagResponse: Record<string, never>;
+        ResetArtistFieldsBody: {
+            fields?: components["schemas"]["ArtistField"][];
+        };
+        ResetArtistFieldsResponse: {
+            artist?: components["schemas"]["Artist"];
+        };
         ResolvePendingItemBody: {
             musicbrainz?: components["schemas"]["MusicBrainzReference"];
             /** Format: int32 */
@@ -2372,6 +2418,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UpdateArtistResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_ListArtistEdits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListArtistEditsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_ResetArtistFields: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetArtistFieldsBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResetArtistFieldsResponse"];
                 };
             };
             /** @description An unexpected error response. */
