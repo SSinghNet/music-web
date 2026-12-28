@@ -131,14 +131,16 @@ class Api {
 				return this.#page('reviews', this.reviews, query);
 			case 'GET /v1/me/release-states':
 				return {
-					states: [
-						{
-							release_id: 'release-1',
-							review: this.reviews[mine],
-							listened_at: this.listened.includes('release-1') || mine >= 0 ? at : undefined,
-							marked: this.listened.includes('release-1')
-						}
-					]
+					states: query.getAll('release_ids').map((id) => {
+						const mineToo = this.reviewed.includes(id) ? review(ann, 80, 'Fine') : undefined;
+						const written = id === 'release-1' && mine >= 0 ? this.reviews[mine] : mineToo;
+						return {
+							release_id: id,
+							review: written,
+							listened_at: this.listened.includes(id) || written ? at : undefined,
+							marked: this.listened.includes(id)
+						};
+					})
 				};
 			case 'PUT /v1/releases/release-1/review': {
 				const saved = review(ann, body.score ?? 0, body.text_markdown ?? '');
@@ -522,9 +524,16 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await open(page, '/users/ann');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ann');
 	const card = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
-	await expect(card.getByText('Has a review')).toBeVisible();
-	await expect(card.getByText('Score: 91')).toBeVisible();
+	await expect(card.getByText('Your score 91')).toBeVisible();
 	await expect(card.getByText('Good')).toHaveCount(0);
+	await card.getByRole('button', { name: 'Reviewed: details of Release 1' }).press('Enter');
+	const details = page.getByRole('dialog', { name: 'Release 1' });
+	await expect(details.getByText('Average score')).toHaveCount(0);
+	await details.getByRole('button', { name: 'Edit' }).click();
+	await expect(details.getByLabel('Score, 0 to 100')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(details).toHaveCount(0);
+	await expect(card.getByRole('button', { name: /^Reviewed/ })).toBeFocused();
 
 	const sections = page.getByRole('navigation', { name: 'Profile' });
 	await expect(sections.getByRole('link')).toHaveText([
@@ -575,25 +584,34 @@ test('listened releases can be unmarked with the keyboard', async ({ page }) => 
 		page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `Release ${n}` }) });
 	await expect(listed).toHaveText(['Release 3', 'Release 1', 'Release 2', 'Release 4']);
 	await expect(page.getByText('You have listened to 4 releases')).toBeVisible();
-	await expect(row(4).getByText('Reviewed, listened since')).toBeVisible();
-	await expect(row(4).getByRole('button')).toHaveCount(0);
-	await expect(row(1).getByText('Also reviewed, so it stays listened')).toBeVisible();
+	await expect(row(4).getByText('Your score 80')).toBeVisible();
+	await expect(row(3).getByText(/score/)).toHaveCount(0);
+	const details = page.getByRole('dialog');
+	const unmark = async (button: string) => {
+		await details.getByRole('button', { name: 'Edit' }).press('Enter');
+		await details.getByRole('button', { name: button }).press('Enter');
+		await expect(details.getByRole('button', { name: button })).toHaveCount(0);
+		await page.keyboard.press('Escape');
+	};
 
-	await page.getByRole('button', { name: 'Unmark Release 3 as listened' }).press('Enter');
+	await page.getByRole('button', { name: 'Listened: details of Release 3' }).press('Enter');
+	await expect(details.getByText('December 1, 2026')).toBeVisible();
+	await unmark('Unmark as listened');
 	await expect(listed).toHaveText(['Release 1', 'Release 2', 'Release 4']);
+	await expect(page.getByText('Release 3 is no longer listened.')).toBeVisible();
 	await expect(page.getByText('You have listened to 3 releases')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Remove the mark on Release 1' })).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Reviewed: details of Release 1' })).toBeFocused();
 
 	await page.keyboard.press('Enter');
-	await expect(page.getByText('It is still listened, because you reviewed it.')).toBeVisible();
+	await expect(details.getByText('Fine')).toBeVisible();
+	await unmark('Remove mark');
 	await expect(listed).toHaveText(['Release 2', 'Release 1', 'Release 4']);
-	await expect(row(1).getByText('Reviewed, listened since')).toBeVisible();
-	await expect(row(1).getByRole('button')).toHaveCount(0);
 	await expect(page.getByText('You have listened to 3 releases')).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Unmark Release 2 as listened' })).toBeFocused();
 
-	await page.keyboard.press('Enter');
-	await expect(listed).toHaveText(['Release 1', 'Release 4']);
+	api.reviewed = [];
+	await page.getByRole('button', { name: 'Listened: details of Release 2' }).press('Enter');
+	await unmark('Unmark as listened');
+	await expect(listed).toHaveCount(0);
 	await expect(page.getByRole('region', { name: 'Listened releases' })).toBeFocused();
 });
 

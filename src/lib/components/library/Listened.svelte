@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { getListenedCount } from '#lib/api/account.ts';
-	import { listListened, unmarkListened, type ListenedRelease } from '#lib/api/library.ts';
+	import { listListened, type ListenedRelease } from '#lib/api/library.ts';
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
-	import { ActionButton, Loaded, PagedCollection } from '#lib/components/shared/index.ts';
+	import { Loaded, PagedCollection } from '#lib/components/shared/index.ts';
 	import { Message, Stack } from '#lib/components/ui/index.ts';
-	import { formatLocalDay, formatNumber } from '#lib/format.ts';
+	import { formatNumber } from '#lib/format.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
@@ -16,17 +16,12 @@
 	let region = $state<HTMLElement>();
 	let message = $state('');
 
-	async function unmark({ id, release, reviewed }: ListenedRelease) {
+	async function refresh({ id, release }: ListenedRelease) {
 		message = '';
-		const next = neighbours(
-			releases.items.filter(({ marked }) => marked),
-			id
-		);
-		await unmarkListened(id);
-		message = reviewed
-			? `The mark on ${release.title} is removed. It is still listened, because you reviewed it.`
-			: `${release.title} is no longer marked as listened.`;
+		const next = neighbours(releases.items, id);
 		await Promise.all([releases.reload(), total.load()]);
+		if (releases.items.some((item) => item.id === id)) return;
+		message = `${release.title} is no longer listened.`;
 		await restoreFocus(next, region);
 	}
 </script>
@@ -44,27 +39,13 @@
 		<Message>{message}</Message>
 		<PagedCollection pager={releases} label="Listened releases">
 			{#snippet item(entry)}
-				<ReleaseCard release={entry.release}>
-					<div>
-						{entry.marked ? 'Marked' : 'Reviewed, listened since'}
-						{formatLocalDay(entry.markedAt)}
-					</div>
-					{#if entry.marked}
-						{#if entry.reviewed}
-							<div>Also reviewed, so it stays listened without the mark.</div>
-						{/if}
-						<div id={entry.id}>
-							<ActionButton
-								label={entry.reviewed
-									? `Remove the mark on ${entry.release.title}`
-									: `Unmark ${entry.release.title} as listened`}
-								action={() => unmark(entry)}
-							>
-								{entry.reviewed ? 'Remove mark' : 'Unmark'}
-							</ActionButton>
-						</div>
-					{/if}
-				</ReleaseCard>
+				<ReleaseCard
+					release={entry.release}
+					listened
+					myScore={entry.score}
+					checkId={entry.id}
+					onchange={() => refresh(entry)}
+				/>
 			{/snippet}
 		</PagedCollection>
 	</Stack>

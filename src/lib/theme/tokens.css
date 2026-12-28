@@ -46,6 +46,9 @@
 	--found-padding-block: 0.25rem;
 	--found-padding-inline: 0.5rem;
 	--found-font-size: 0.75rem;
+	--footnote-font-size: 0.75rem;
+	--check-size: 1.5rem;
+	--check-border: 1.5px solid currentColor;
 	--type-border: 1px solid light-dark(rgb(24 26 28 / 0.35), rgb(229 230 228 / 0.35));
 	--type-font-size: 0.75rem;
 	--card-text-muted: light-dark(#45494d, #c4c8c3);
@@ -106,15 +109,18 @@
 	--option-disabled-text: GrayText;
 	--separator: thin solid;
 
-	--dialog-background: var(--color-background);
+	--text-area-size: 8rem;
+	--dialog-background: var(--color-surface);
 	--dialog-text: var(--color-text);
-	--dialog-border: solid;
-	--dialog-radius: var(--radius);
-	--dialog-shadow: none;
-	--dialog-padding: 1em;
+	--dialog-border: var(--card-border);
+	--dialog-radius: 0.5rem;
+	--dialog-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
+	--dialog-padding: 1.25rem;
+	--dialog-min-width: 24rem;
+	--dialog-title-size: 1.25rem;
 	--dialog-max-width: 40rem;
 	--dialog-margin: 1rem;
-	--overlay-background: rgb(0 0 0 / 0.1);
+	--overlay-background: rgb(0 0 0 / 0.6);
 
 	--spinner-display: none;
 	--spinner-size: 1em;

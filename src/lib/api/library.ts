@@ -17,6 +17,7 @@ export type ListenedRelease = {
 	markedAt?: string;
 	reviewed: boolean;
 	marked: boolean;
+	score?: number;
 };
 
 export type TagSort = Exclude<Schemas['TagSort'], 'TAG_SORT_UNSPECIFIED'>;
@@ -85,13 +86,35 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 	const found = await read(
 		client.GET('/v1/me/listened', { params: { query: { page_token: token, page_size: size } } })
 	);
+	const scores = await myScores(
+		found.releases.flatMap(({ release, reviewed }) => (release && reviewed ? [release.id] : []))
+	);
 	return {
 		items: found.releases.flatMap(({ release, marked_at, reviewed, marked }) =>
-			release ? [{ id: release.id, release, markedAt: marked_at, reviewed, marked }] : []
+			release
+				? [
+						{
+							id: release.id,
+							release,
+							markedAt: marked_at,
+							reviewed,
+							marked,
+							score: scores.get(release.id)
+						}
+					]
+				: []
 		),
 		next: found.next_page_token,
 		total: found.total_size
 	};
+}
+
+async function myScores(releaseIds: string[]): Promise<Map<string, number | undefined>> {
+	if (releaseIds.length === 0) return new Map();
+	const found = await read(
+		client.GET('/v1/me/release-states', { params: { query: { release_ids: releaseIds } } })
+	);
+	return new Map(found.states.map((state) => [state.release_id, state.review?.score]));
 }
 
 export async function getUserByUsername(username: string): Promise<Profile> {

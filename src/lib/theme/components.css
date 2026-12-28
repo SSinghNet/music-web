@@ -116,6 +116,7 @@
 	box-sizing: border-box;
 	inline-size: fit-content;
 	block-size: fit-content;
+	min-inline-size: min(var(--dialog-min-width), 100% - 2 * var(--dialog-margin));
 	max-inline-size: min(var(--dialog-max-width), 100% - 2 * var(--dialog-margin));
 	max-block-size: calc(100% - 2 * var(--dialog-margin));
 	margin: auto;
@@ -130,6 +131,9 @@
 }
 
 .dialog-title {
+	font-size: var(--dialog-title-size);
+	font-weight: var(--font-weight-strong);
+	line-height: 1.25;
 	font-family: var(--font-family-heading);
 }
 

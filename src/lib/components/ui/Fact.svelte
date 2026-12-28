@@ -16,4 +16,9 @@
 	.fact-term {
 		color: var(--color-text-muted);
 	}
+
+	.fact-value {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
 </style>

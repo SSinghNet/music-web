@@ -2,6 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
+	import type { Review } from '#lib/api/library.ts';
+	import ReleaseActivity from '#lib/components/library/ReleaseActivity.svelte';
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate, formatNumber } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
@@ -10,14 +12,36 @@
 	type Props = {
 		release: ReleaseSummary;
 		ribbon?: string;
-		average?: boolean;
+		review?: Review;
+		chartScore?: number;
+		myScore?: number;
+		listened?: boolean;
+		checkId?: string;
+		onchange?: () => void;
 		top?: Snippet;
 		children?: Snippet;
 	};
 
-	let { release, ribbon, average = true, top, children }: Props = $props();
+	let {
+		release,
+		ribbon,
+		review,
+		chartScore,
+		myScore,
+		listened = false,
+		checkId,
+		onchange,
+		top,
+		children
+	}: Props = $props();
 
 	const type = $derived(typeLabel(release.type));
+	const reviewed = $derived(
+		review !== undefined ||
+			chartScore !== undefined ||
+			myScore !== undefined ||
+			release.average_score !== undefined
+	);
 	const edition = $derived(release.edition_note || release.disambiguation);
 </script>
 
@@ -28,18 +52,26 @@
 	{#if top}<div class="top">{@render top()}</div>{/if}
 	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
 	<div class="about">
-		<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
-		<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
-		{#if edition}<div class="edition">{edition}</div>{/if}
+		<div class="names">
+			<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
+			<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
+			{#if edition}<div class="edition">{edition}</div>{/if}
+		</div>
+		{#if reviewed || listened}
+			<ReleaseActivity id={checkId} {release} {review} {chartScore} {reviewed} {onchange} />
+		{/if}
 	</div>
 	<div class="facts">
 		<span>{formatDate(release.release_date, 'short')}</span>
 		{#if type}<span class="type">{type}</span>{/if}
 	</div>
 	{#if children}<div class="more">{@render children()}</div>{/if}
-	{#if average && release.average_score !== undefined}
-		<div class="score">
-			<span>Average score:</span> <strong>{formatNumber(release.average_score)}</strong>
+	{#if myScore !== undefined}
+		<div class="footnote">
+			<span>Your score {myScore}</span>
+			{#if release.average_score !== undefined}
+				<span>Average {formatNumber(release.average_score)}</span>
+			{/if}
 		</div>
 	{/if}
 </article>
@@ -113,9 +145,18 @@
 	}
 
 	.about {
+		display: flex;
+		align-items: start;
+		justify-content: space-between;
+		gap: var(--space-small);
 		grid-row: 3;
 		grid-column: 1;
 		padding: var(--card-padding) var(--card-padding) 0;
+	}
+
+	.names {
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
 	}
 
 	.title {
@@ -162,37 +203,28 @@
 	}
 
 	.edition,
-	.facts,
-	.score {
+	.facts {
 		color: var(--card-text-muted);
 		font-size: var(--font-size-small);
-	}
-
-	.more,
-	.score {
-		border-block-start: var(--card-border);
-		padding: var(--card-padding);
 	}
 
 	.more {
 		grid-row: 5;
 		grid-column: 1;
+		border-block-start: var(--card-border);
+		padding: var(--card-padding);
 		font-size: var(--font-size-small);
 	}
 
-	.score {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
+	.footnote {
 		grid-row: 6;
 		grid-column: 1;
-	}
-
-	.score strong {
-		border-radius: var(--card-radius);
-		padding: 0.125em 0.5em;
-		background: var(--badge-background);
-		color: var(--badge-text);
-		font-weight: var(--font-weight-strong);
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 var(--space-small);
+		padding: 0 var(--card-padding) calc(var(--space-small) / 2);
+		color: var(--card-text-muted);
+		font-size: var(--footnote-font-size);
 	}
 </style>

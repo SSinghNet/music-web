@@ -7,8 +7,9 @@
 		Listened,
 		MyRelease,
 		PlainText,
+		ReleaseActivity,
+		ReleaseDetails,
 		ReviewCard,
-		ReviewSummary,
 		ReviewText,
 		UserCharts,
 		UserLink,
@@ -134,11 +135,22 @@
 	</State>
 </Sample>
 
-<Sample {folder} name="ReviewSummary">
-	<States of={data.reviews}>
-		{#snippet show(review)}<ReviewSummary {review} />{/snippet}
-	</States>
-	<State label="With the reviewer"><ReviewSummary review={data.review} named /></State>
+<Sample {folder} name="ReleaseActivity">
+	<State label="Reviewed">
+		<ReleaseActivity release={data.release} review={data.review} />
+	</State>
+	<State label="Listened"><ReleaseActivity release={data.release} reviewed={false} /></State>
+</Sample>
+
+<Sample {folder} name="ReleaseDetails">
+	<State label="Yours"><ReleaseDetails release={data.release} /></State>
+	<State label="By someone else">
+		<ReleaseDetails
+			release={data.release}
+			review={{ ...data.review, user: data.longUser }}
+			chartScore={90}
+		/>
+	</State>
 </Sample>
 
 <Sample {folder} name="ReviewText">
