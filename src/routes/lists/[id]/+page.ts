@@ -6,8 +6,5 @@ import type { PageLoad } from './$types';
 
 export const load: PageLoad = ({ params }) => ({
 	list: keep(`list ${params.id}`, () => new Resource(() => getList(params.id))),
-	items: keep(
-		`list items ${params.id}`,
-		() => new Pager((token) => listListItems(params.id, token))
-	)
+	items: keep(`list items ${params.id}`, () => new Pager((page) => listListItems(params.id, page)))
 });

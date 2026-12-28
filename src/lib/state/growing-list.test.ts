@@ -17,7 +17,7 @@ it('loads pages until there are no more', async () => {
 	await pager.load();
 	expect(pager).toMatchObject({ items: rows('a', 'b', 'c'), hasMore: false });
 	await pager.load();
-	expect(fetchPage.mock.calls).toEqual([[''], ['token']]);
+	expect(fetchPage.mock.calls).toEqual([[1], [2]]);
 });
 
 it('leaves out rows that moved to a later page', async () => {

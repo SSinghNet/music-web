@@ -19,10 +19,8 @@ export function getIngestStatus(): Promise<IngestStatus> {
 	return read(client.GET('/v1/admin/ingest'));
 }
 
-export async function listScrapeJobs(token: string): Promise<Page<ScrapeJob>> {
-	const found = await read(
-		client.GET('/v1/admin/scrape-jobs', { params: { query: { page_token: token } } })
-	);
+export async function listScrapeJobs(page: number): Promise<Page<ScrapeJob>> {
+	const found = await read(client.GET('/v1/admin/scrape-jobs', { params: { query: { page } } }));
 	return { items: found.jobs, next: found.next_page_token, total: found.total_size };
 }
 
@@ -47,7 +45,7 @@ export async function searchMetadata(q: string, token: string): Promise<Page<Met
 		artist
 	}));
 	const items: MetadataEntry[] = [...releases, ...artists];
-	return { items, next: found.next_page_token, total: items.length };
+	return { items, next: found.next_page_token, total: 0 };
 }
 
 export async function listEditions(releaseGroupId: string): Promise<MetadataEdition[]> {
@@ -87,10 +85,10 @@ export async function mergeTag(id: string, intoId: string): Promise<Tag> {
 	return present(merged.tag);
 }
 
-export async function listUsers(q: string, token: string): Promise<Page<User>> {
+export async function listUsers(q: string, page: number): Promise<Page<User>> {
 	const found = await read(
 		client.GET('/v1/admin/users', {
-			params: { query: { q: q || undefined, page_token: token } }
+			params: { query: { q: q || undefined, page } }
 		})
 	);
 	return { items: found.users.map(userRow), next: found.next_page_token, total: found.total_size };

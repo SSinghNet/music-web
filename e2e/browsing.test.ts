@@ -61,7 +61,7 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 	'/v1/releases': (query) =>
 		query.get('page_size') === '1'
 			? yearEnd(query)
-			: query.get('page_token')
+			: query.get('page') === '2'
 				? { releases: releases.slice(2), next_page_token: '', total_size: 3 }
 				: { releases: releases.slice(0, 2), next_page_token: 'more', total_size: 3 },
 	'/v1/releases/release-1': () => ({
@@ -117,8 +117,10 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 	'/v1/artists/artist-1': () => ({
 		artist: {
 			...artist,
+			type: 'ARTIST_TYPE_PERSON',
 			sort_name: 'Björk',
 			country: 'IS',
+			begin_date: { year: 1965, month: 11, day: 21 },
 			ended: false,
 			image_url: '/missing.jpg',
 			links: [],
@@ -244,6 +246,25 @@ test('a release opens from a direct link and leads to its artist and tag', async
 	await expect(page.getByRole('link', { name: 'A Photographer' })).toBeVisible();
 	await expect(page.locator('.artist-header .artist-picture svg')).toBeVisible();
 	await expect(page.getByText('Iceland')).toBeVisible();
+	await expect(page.getByText(/^Born .*1965$/)).toBeVisible();
+});
+
+test('a photo in the list of artists names its author and license', async ({ page }) => {
+	const image_credit = { author: 'Ann', license: 'CC BY 2.0', license_url: '', source_url: '' };
+	await page.route('**/v1/artists?*', (route) =>
+		route.fulfill({
+			json: {
+				artists: [{ ...artist, image_url: '/icon.svg', image_credit }],
+				next_page_token: '',
+				total_size: 1
+			}
+		})
+	);
+	await page.goto('/artists');
+	const photo = page.getByRole('link', { name: 'Photo of Björk: Ann, CC BY 2.0' });
+	await expect(photo).toHaveAttribute('href', '/artists/artist-1');
+	await photo.hover();
+	await expect(page.getByText('Photo: Ann, CC BY 2.0')).toBeVisible();
 });
 
 test('tags are sorted by name or by most releases', async ({ page }) => {
@@ -375,7 +396,7 @@ async function serveMany(page: Page) {
 		if (url.searchParams.get('page_size') === '1') return route.fallback();
 		calls.push(url.pathname);
 		if (!/^\/v1\/(artists\/artist-1\/)?releases$/.test(url.pathname)) return route.fallback();
-		const from = Number(url.searchParams.get('page_token') ?? 0);
+		const from = (Number(url.searchParams.get('page') ?? 1) - 1) * 25;
 		await route.fulfill({
 			json: {
 				releases: many.slice(from, from + 25),
@@ -422,9 +443,36 @@ test('turning pages with the keyboard goes to the start of the list', async ({ p
 	await expect(page.getByText('Showing 51 to 60 of 60')).toBeVisible();
 	await expect(next).toBeDisabled();
 	await page.getByRole('button', { name: 'Previous page' }).press('Enter');
-	await expect(page.getByText('Page 2 of 3')).toBeVisible();
+	await expect(page.getByLabel('Page, 1 to 3')).toHaveValue('2');
 	await page.getByRole('button', { name: 'First page' }).press('Enter');
-	await expect(page.getByText('Page 1 of 3')).toBeVisible();
+	await expect(page.getByLabel('Page, 1 to 3')).toHaveValue('1');
+});
+
+test('a list goes straight to a page number and to the last page', async ({ page }) => {
+	const calls = await serveMany(page);
+	await page.goto('/releases');
+	const number = page.getByLabel('Page, 1 to 3');
+	await number.fill('3');
+	await number.press('Enter');
+	await expect(page.getByText('Showing 51 to 60 of 60')).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Releases', exact: true })).toBeFocused();
+	await page.getByRole('button', { name: 'First page' }).click();
+	await expect(page.getByText('Showing 1 to 25 of 60')).toBeVisible();
+	await page.getByRole('button', { name: 'Last page' }).click();
+	await expect(page.getByText('Showing 51 to 60 of 60')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Last page' })).toBeDisabled();
+	expect(calls.filter((path) => path === '/v1/releases')).toHaveLength(4);
+
+	await number.fill('two');
+	await number.press('Enter');
+	await expect(number).toHaveValue('3');
+	await number.fill('99');
+	await number.press('Enter');
+	await expect(number).toHaveValue('3');
+	await number.fill('2');
+	await number.blur();
+	await expect(number).toHaveValue('3');
+	expect(calls.filter((path) => path === '/v1/releases')).toHaveLength(4);
 });
 
 test('filtering the releases of an artist does not load the artist again', async ({ page }) => {

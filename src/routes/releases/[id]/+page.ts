@@ -9,6 +9,6 @@ export const load: PageLoad = ({ params }) => ({
 	release: keep(`release ${params.id}`, () => new Resource(() => getRelease(params.id))),
 	reviews: keep(
 		`release reviews ${params.id}`,
-		() => new Pager((token) => listReleaseReviews(params.id, token))
+		() => new Pager((page) => listReleaseReviews(params.id, page))
 	)
 });

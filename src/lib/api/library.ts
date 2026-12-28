@@ -25,10 +25,10 @@ export type TagSort = Exclude<Schemas['TagSort'], 'TAG_SORT_UNSPECIFIED'>;
 
 const largestPage = 100;
 
-export async function listReleaseReviews(releaseId: string, token: string): Promise<Page<Review>> {
+export async function listReleaseReviews(releaseId: string, page: number): Promise<Page<Review>> {
 	const found = await read(
 		client.GET('/v1/releases/{release_id}/reviews', {
-			params: { path: { release_id: releaseId }, query: { page_token: token } }
+			params: { path: { release_id: releaseId }, query: { page } }
 		})
 	);
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
@@ -87,10 +87,8 @@ export function unmarkListened(releaseId: string): Promise<void> {
 	);
 }
 
-export async function listListened(token: string): Promise<Page<ListenedRelease>> {
-	const found = await read(
-		client.GET('/v1/me/listened', { params: { query: { page_token: token } } })
-	);
+export async function listListened(page: number): Promise<Page<ListenedRelease>> {
+	const found = await read(client.GET('/v1/me/listened', { params: { query: { page } } }));
 	return {
 		items: found.releases.flatMap(({ release, marked_at, reviewed, marked }) =>
 			release
@@ -128,10 +126,8 @@ export function removeToListen(releaseId: string): Promise<void> {
 	);
 }
 
-export async function listToListen(token: string): Promise<Page<ToListenRelease>> {
-	const found = await read(
-		client.GET('/v1/me/to-listen', { params: { query: { page_token: token } } })
-	);
+export async function listToListen(page: number): Promise<Page<ToListenRelease>> {
+	const found = await read(client.GET('/v1/me/to-listen', { params: { query: { page } } }));
 	return {
 		items: found.releases.flatMap(({ release, saved_at }) =>
 			release ? [{ id: release.id, release, savedAt: saved_at }] : []
@@ -148,10 +144,10 @@ export async function getUserByUsername(username: string): Promise<Profile> {
 	return present(found.profile);
 }
 
-export async function listUserReviews(userId: string, token: string): Promise<Page<Review>> {
+export async function listUserReviews(userId: string, page: number): Promise<Page<Review>> {
 	const found = await read(
 		client.GET('/v1/users/{user_id}/reviews', {
-			params: { path: { user_id: userId }, query: { page_token: token } }
+			params: { path: { user_id: userId }, query: { page } }
 		})
 	);
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
@@ -170,11 +166,11 @@ export async function listChart(
 	userId: string,
 	kind: ChartKind,
 	year: number,
-	token: string
+	page: number
 ): Promise<Page<ChartEntry>> {
 	const found = await read(
 		client.GET('/v1/users/{user_id}/charts', {
-			params: { path: { user_id: userId }, query: { kind, year, page_token: token } }
+			params: { path: { user_id: userId }, query: { kind, year, page } }
 		})
 	);
 	return {
@@ -186,10 +182,10 @@ export async function listChart(
 	};
 }
 
-export async function listUserLists(userId: string, token: string): Promise<Page<List>> {
+export async function listUserLists(userId: string, page: number): Promise<Page<List>> {
 	const found = await read(
 		client.GET('/v1/users/{user_id}/lists', {
-			params: { path: { user_id: userId }, query: { page_token: token } }
+			params: { path: { user_id: userId }, query: { page } }
 		})
 	);
 	return { items: found.lists, next: found.next_page_token, total: found.total_size };
@@ -231,10 +227,10 @@ export function deleteList(id: string): Promise<void> {
 	return removed(read(client.DELETE('/v1/lists/{id}', { params: { path: { id } } })));
 }
 
-export async function listListItems(listId: string, token: string): Promise<Page<ListItem>> {
+export async function listListItems(listId: string, page: number): Promise<Page<ListItem>> {
 	const found = await read(
 		client.GET('/v1/lists/{list_id}/items', {
-			params: { path: { list_id: listId }, query: { page_token: token } }
+			params: { path: { list_id: listId }, query: { page } }
 		})
 	);
 	return { items: found.items, next: found.next_page_token, total: found.total_size };
@@ -273,10 +269,8 @@ export function removeListItem(listId: string, itemId: string): Promise<void> {
 	);
 }
 
-export async function listSortedTags(sort: TagSort, token: string): Promise<Page<Tag>> {
-	const found = await read(
-		client.GET('/v1/tags', { params: { query: { sort, page_token: token } } })
-	);
+export async function listSortedTags(sort: TagSort, page: number): Promise<Page<Tag>> {
+	const found = await read(client.GET('/v1/tags', { params: { query: { sort, page } } }));
 	return { items: found.tags, next: found.next_page_token, total: found.total_size };
 }
 

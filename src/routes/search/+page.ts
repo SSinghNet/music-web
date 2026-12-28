@@ -11,14 +11,14 @@ export const load: PageLoad = ({ url }) => {
 		results: {
 			releases: keep(
 				`releases found ${query}`,
-				() => new Pager((token) => searchReleases(query, token))
+				() => new Pager((page) => searchReleases(query, page))
 			),
 			artists: keep(
 				`artists found ${query}`,
-				() => new Pager((token) => searchArtists(query, token))
+				() => new Pager((page) => searchArtists(query, page))
 			),
-			tags: keep(`tags found ${query}`, () => new Pager((token) => searchTags(query, token))),
-			lists: keep(`lists found ${query}`, () => new Pager((token) => searchLists(query, token)))
+			tags: keep(`tags found ${query}`, () => new Pager((page) => searchTags(query, page))),
+			lists: keep(`lists found ${query}`, () => new Pager((page) => searchLists(query, page)))
 		}
 	};
 };

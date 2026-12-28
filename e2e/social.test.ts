@@ -132,7 +132,7 @@ class Api {
 				return { users, next_page_token: '', total_size: users.length };
 			}
 			case 'GET /v1/users/user-bob/following':
-				return query.get('page_token')
+				return query.get('page') === '2'
 					? { users: [cat], next_page_token: '', total_size: 2 }
 					: { users: [ann], next_page_token: 'more', total_size: 2 };
 			case 'GET /v1/me/sessions':

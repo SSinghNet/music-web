@@ -8,10 +8,10 @@ export class GrowingList<T extends { id: string }> {
 	loading = $state(false);
 	started = $state(false);
 	hasMore = $state(true);
-	#next = '';
-	#fetchPage: (token: string) => Promise<Page<T>>;
+	#loaded = 0;
+	#fetchPage: (page: number) => Promise<Page<T>>;
 
-	constructor(fetchPage: (token: string) => Promise<Page<T>>) {
+	constructor(fetchPage: (page: number) => Promise<Page<T>>) {
 		this.#fetchPage = fetchPage;
 		void this.load();
 	}
@@ -21,11 +21,11 @@ export class GrowingList<T extends { id: string }> {
 		this.loading = true;
 		this.error = undefined;
 		try {
-			const page = await this.#fetchPage(this.#next);
+			const page = await this.#fetchPage(this.#loaded + 1);
 			const known = new Set(this.items.map((item) => item.id));
 			this.items = [...this.items, ...page.items.filter((item) => !known.has(item.id))];
 			this.total = page.total;
-			this.#next = page.next;
+			this.#loaded += 1;
 			this.hasMore = page.next !== '';
 			this.started = true;
 		} catch (error) {

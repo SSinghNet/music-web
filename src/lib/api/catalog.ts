@@ -30,7 +30,7 @@ export type ReleaseFilters = {
 
 export async function listNewMusic(
 	filters: NewMusicFilters,
-	token: string,
+	page: number,
 	size?: number
 ): Promise<Page<NewMusicItem>> {
 	const found = await read(
@@ -41,7 +41,7 @@ export async function listNewMusic(
 					special_labels: filters.labels,
 					types: filters.types,
 					page_size: size,
-					page_token: token
+					page
 				}
 			}
 		})
@@ -55,7 +55,7 @@ export function getNewMusicFilters() {
 
 export async function listReleases(
 	filters: ReleaseFilters,
-	token: string
+	page: number
 ): Promise<Page<ReleaseSummary>> {
 	const found = await read(
 		client.GET('/v1/releases', {
@@ -66,7 +66,7 @@ export async function listReleases(
 					'released_from.year': filters.fromYear,
 					'released_to.year': filters.toYear,
 					page_size: fullRows,
-					page_token: token
+					page
 				}
 			}
 		})
@@ -94,8 +94,8 @@ export async function getRelease(id: string): Promise<Release> {
 	);
 }
 
-export async function listArtists(token: string): Promise<Page<ArtistSummary>> {
-	const found = await read(client.GET('/v1/artists', { params: { query: { page_token: token } } }));
+export async function listArtists(page: number): Promise<Page<ArtistSummary>> {
+	const found = await read(client.GET('/v1/artists', { params: { query: { page } } }));
 	return { items: found.artists, next: found.next_page_token, total: found.total_size };
 }
 
@@ -106,21 +106,21 @@ export async function getArtist(id: string): Promise<Artist> {
 export async function listArtistReleases(
 	id: string,
 	filters: ReleaseFilters,
-	token: string
+	page: number
 ): Promise<Page<ReleaseSummary>> {
 	const found = await read(
 		client.GET('/v1/artists/{id}/releases', {
 			params: {
 				path: { id },
-				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page_token: token }
+				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page }
 			}
 		})
 	);
 	return { items: found.releases, next: found.next_page_token, total: found.total_size };
 }
 
-export async function listTags(token: string): Promise<Page<Tag>> {
-	const found = await read(client.GET('/v1/tags', { params: { query: { page_token: token } } }));
+export async function listTags(page: number): Promise<Page<Tag>> {
+	const found = await read(client.GET('/v1/tags', { params: { query: { page } } }));
 	return { items: found.tags, next: found.next_page_token, total: found.total_size };
 }
 
@@ -131,42 +131,40 @@ export async function getTag(id: string): Promise<Tag> {
 export async function listTagReleases(
 	id: string,
 	filters: ReleaseFilters,
-	token: string
+	page: number
 ): Promise<Page<ReleaseSummary>> {
 	const found = await read(
 		client.GET('/v1/tags/{id}/releases', {
 			params: {
 				path: { id },
-				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page_token: token }
+				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page }
 			}
 		})
 	);
 	return { items: found.releases, next: found.next_page_token, total: found.total_size };
 }
 
-function search(q: string, type: Schemas['SearchType'], token: string) {
-	return read(
-		client.GET('/v1/search', { params: { query: { q, types: [type], page_token: token } } })
-	);
+function search(q: string, type: Schemas['SearchType'], page: number) {
+	return read(client.GET('/v1/search', { params: { query: { q, types: [type], page } } }));
 }
 
-export async function searchReleases(q: string, token: string): Promise<Page<ReleaseSummary>> {
-	const found = await search(q, 'SEARCH_TYPE_RELEASE', token);
+export async function searchReleases(q: string, page: number): Promise<Page<ReleaseSummary>> {
+	const found = await search(q, 'SEARCH_TYPE_RELEASE', page);
 	return { items: found.releases, next: found.next_page_token, total: found.total_releases };
 }
 
-export async function searchArtists(q: string, token: string): Promise<Page<ArtistSummary>> {
-	const found = await search(q, 'SEARCH_TYPE_ARTIST', token);
+export async function searchArtists(q: string, page: number): Promise<Page<ArtistSummary>> {
+	const found = await search(q, 'SEARCH_TYPE_ARTIST', page);
 	return { items: found.artists, next: found.next_page_token, total: found.total_artists };
 }
 
-export async function searchLists(q: string, token: string): Promise<Page<Schemas['List']>> {
-	const found = await search(q, 'SEARCH_TYPE_LIST', token);
+export async function searchLists(q: string, page: number): Promise<Page<Schemas['List']>> {
+	const found = await search(q, 'SEARCH_TYPE_LIST', page);
 	return { items: found.lists, next: found.next_page_token, total: found.total_lists };
 }
 
-export async function searchTags(q: string, token: string): Promise<Page<Tag>> {
-	const found = await search(q, 'SEARCH_TYPE_TAG', token);
+export async function searchTags(q: string, page: number): Promise<Page<Tag>> {
+	const found = await search(q, 'SEARCH_TYPE_TAG', page);
 	return { items: found.tags, next: found.next_page_token, total: found.total_tags };
 }
 

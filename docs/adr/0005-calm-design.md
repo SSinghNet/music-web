@@ -21,5 +21,5 @@ The app was built undesigned, with every visual value in one file. The owner the
 ## Consequences
 
 - An icon button needs a label for screen readers and a tooltip.
-- The API gives a token only for the next page, so a list can go to the first, previous and next page, but not to a page number.
+- A list can go to the first, previous, next and last page, and to a page number typed between them. The feed and the MusicBrainz search have no count, so they only go forward, back and to the start.
 - The font and the Spotify logos are served from the app's own files.

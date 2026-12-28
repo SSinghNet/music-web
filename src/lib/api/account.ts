@@ -31,10 +31,8 @@ export async function getListenedCount(): Promise<number> {
 	return (await read(client.GET('/v1/me'))).listened_count;
 }
 
-export async function listSessions(token: string): Promise<Page<SignInSession>> {
-	const found = await read(
-		client.GET('/v1/me/sessions', { params: { query: { page_token: token } } })
-	);
+export async function listSessions(page: number): Promise<Page<SignInSession>> {
+	const found = await read(client.GET('/v1/me/sessions', { params: { query: { page } } }));
 	return { items: found.sessions, next: found.next_page_token, total: found.total_size };
 }
 

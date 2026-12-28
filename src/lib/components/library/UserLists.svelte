@@ -13,7 +13,7 @@
 
 	const lists = keep(
 		untrack(() => `user lists ${userId}`),
-		() => new Pager((token) => listUserLists(userId, token))
+		() => new Pager((page) => listUserLists(userId, page))
 	);
 
 	let message = $state('');

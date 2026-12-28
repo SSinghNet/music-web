@@ -12,7 +12,7 @@ export class GroupedNewMusic {
 	constructor(choices: NewMusicChoices) {
 		this.groups = newMusicGroups(choices).map(({ name, filters }) => ({
 			name,
-			pager: new Pager((token) => listNewMusic(filters, token, groupSize))
+			pager: new Pager((page) => listNewMusic(filters, page, groupSize))
 		}));
 	}
 

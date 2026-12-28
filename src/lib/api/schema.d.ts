@@ -1448,6 +1448,7 @@ export interface components {
             links: components["schemas"]["Link"][];
             musicbrainz_id: string;
             image_credit?: components["schemas"]["ImageCredit"];
+            type: components["schemas"]["ArtistType"];
         };
         ArtistCredit: {
             artist_id: string;
@@ -1474,7 +1475,13 @@ export interface components {
             name: string;
             disambiguation: string;
             image_url: string;
+            image_credit?: components["schemas"]["ImageCredit"];
         };
+        /**
+         * @default ARTIST_TYPE_UNSPECIFIED
+         * @enum {string}
+         */
+        ArtistType: "ARTIST_TYPE_UNSPECIFIED" | "ARTIST_TYPE_PERSON" | "ARTIST_TYPE_GROUP" | "ARTIST_TYPE_ORCHESTRA" | "ARTIST_TYPE_CHOIR" | "ARTIST_TYPE_CHARACTER" | "ARTIST_TYPE_OTHER";
         ChangePasswordRequest: {
             current_password?: string;
             new_password?: string;
@@ -2773,6 +2780,7 @@ export interface operations {
                 page_size?: number;
                 page_token?: string;
                 q?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -3536,6 +3544,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -3670,6 +3679,7 @@ export interface operations {
                 page_size?: number;
                 page_token?: string;
                 q?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -3863,6 +3873,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -3928,6 +3939,7 @@ export interface operations {
                 sort?: "RELEASE_SORT_UNSPECIFIED" | "RELEASE_SORT_NEWEST" | "RELEASE_SORT_OLDEST" | "RELEASE_SORT_TITLE" | "RELEASE_SORT_HIGHEST_SCORE" | "RELEASE_SORT_RECENTLY_ADDED";
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {
@@ -4191,6 +4203,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {
@@ -4546,6 +4559,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -4579,6 +4593,7 @@ export interface operations {
                 release_id?: string;
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -4737,6 +4752,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -5019,6 +5035,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -5086,6 +5103,7 @@ export interface operations {
                 "published_to.day"?: number;
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -5184,6 +5202,7 @@ export interface operations {
                 sort?: "RELEASE_SORT_UNSPECIFIED" | "RELEASE_SORT_NEWEST" | "RELEASE_SORT_OLDEST" | "RELEASE_SORT_TITLE" | "RELEASE_SORT_HIGHEST_SCORE" | "RELEASE_SORT_RECENTLY_ADDED";
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -5375,6 +5394,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {
@@ -5504,6 +5524,7 @@ export interface operations {
                 types?: ("SEARCH_TYPE_UNSPECIFIED" | "SEARCH_TYPE_RELEASE" | "SEARCH_TYPE_ARTIST" | "SEARCH_TYPE_TAG" | "SEARCH_TYPE_LIST")[];
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -5537,6 +5558,7 @@ export interface operations {
                 page_size?: number;
                 page_token?: string;
                 sort?: "TAG_SORT_UNSPECIFIED" | "TAG_SORT_NAME" | "TAG_SORT_MOST_RELEASES";
+                page?: number;
             };
             header?: never;
             path?: never;
@@ -5602,6 +5624,7 @@ export interface operations {
                 sort?: "RELEASE_SORT_UNSPECIFIED" | "RELEASE_SORT_NEWEST" | "RELEASE_SORT_OLDEST" | "RELEASE_SORT_TITLE" | "RELEASE_SORT_HIGHEST_SCORE" | "RELEASE_SORT_RECENTLY_ADDED";
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {
@@ -5766,6 +5789,7 @@ export interface operations {
                 page_size?: number;
                 page_token?: string;
                 kind?: "CHART_KIND_UNSPECIFIED" | "CHART_KIND_ALBUM" | "CHART_KIND_TRACK";
+                page?: number;
             };
             header?: never;
             path: {
@@ -5800,6 +5824,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {
@@ -5834,6 +5859,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {
@@ -5868,6 +5894,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {
@@ -5902,6 +5929,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                page?: number;
             };
             header?: never;
             path: {

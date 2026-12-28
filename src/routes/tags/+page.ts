@@ -8,6 +8,6 @@ export const load: PageLoad = ({ url }) => {
 	const sort = tagSortChoice(url.searchParams);
 	return {
 		sort,
-		tags: keep(`tags ${sort}`, () => new Pager((token) => listSortedTags(tagSort(sort), token)))
+		tags: keep(`tags ${sort}`, () => new Pager((page) => listSortedTags(tagSort(sort), page)))
 	};
 };

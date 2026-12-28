@@ -21,7 +21,7 @@
 		const wanted = pendingFilters(choices);
 		return keep(
 			`pending ${JSON.stringify(choices)}`,
-			() => new Pager((token) => listPending(wanted, token))
+			() => new Pager((page) => listPending(wanted, page))
 		);
 	});
 

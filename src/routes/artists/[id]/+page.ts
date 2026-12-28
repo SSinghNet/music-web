@@ -11,7 +11,7 @@ export const load: PageLoad = ({ params, url }) => {
 		choices,
 		releases: keep(
 			`artist releases ${params.id} ${JSON.stringify(choices)}`,
-			() => new Pager((token) => listArtistReleases(params.id, filters, token))
+			() => new Pager((page) => listArtistReleases(params.id, filters, page))
 		)
 	};
 };

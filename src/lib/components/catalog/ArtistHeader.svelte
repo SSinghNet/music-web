@@ -2,16 +2,13 @@
 	import type { Snippet } from 'svelte';
 	import type { Artist } from '#lib/api/catalog.ts';
 	import { PageTitle } from '#lib/components/shared/index.ts';
-	import { formatDate } from '#lib/format.ts';
+	import { artistDates } from './artist-dates.ts';
 	import ArtistPicture from './ArtistPicture.svelte';
 	import { countryName } from './country.ts';
 	import CoverTint from './CoverTint.svelte';
 	import ImageCredit from './ImageCredit.svelte';
 
 	let { artist, children }: { artist: Artist; children?: Snippet } = $props();
-
-	const began = $derived(formatDate(artist.begin_date));
-	const ended = $derived(formatDate(artist.end_date));
 </script>
 
 <header class="artist-header">
@@ -26,8 +23,7 @@
 		</div>
 		<div class="facts">
 			{#if artist.country}<span>{countryName(artist.country)}</span>{/if}
-			{#if began}<span>Born or formed {began}</span>{/if}
-			{#if ended}<span>Died or disbanded {ended}</span>{/if}
+			{#each artistDates(artist) as date (date)}<span>{date}</span>{/each}
 			{#if children}<div class="more">{@render children()}</div>{/if}
 		</div>
 		{#if artist.image_credit}

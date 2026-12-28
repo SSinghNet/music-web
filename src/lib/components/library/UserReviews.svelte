@@ -10,7 +10,7 @@
 
 	const reviews = keep(
 		untrack(() => `user reviews ${userId}`),
-		() => new Pager((token) => listUserReviews(userId, token))
+		() => new Pager((page) => listUserReviews(userId, page))
 	);
 </script>
 

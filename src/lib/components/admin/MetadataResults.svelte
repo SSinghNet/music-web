@@ -16,7 +16,7 @@
 		Stack,
 		Waiting
 	} from '#lib/components/ui/index.ts';
-	import { Pager } from '#lib/state/pager.svelte.ts';
+	import { byToken, Pager } from '#lib/state/pager.svelte.ts';
 	import CandidateCard from './CandidateCard.svelte';
 
 	type Props = { query: string; actions: Snippet<[MetadataCandidate]> };
@@ -26,7 +26,7 @@
 	let { query, actions }: Props = $props();
 
 	const searched = untrack(() => query);
-	const found = new Pager((token) => searchMetadata(searched, token));
+	const found = new Pager(byToken((token) => searchMetadata(searched, token)));
 	let list = $state<HTMLElement>();
 	const releases = $derived(
 		found.items.filter((entry): entry is ReleaseEntry => entry.release !== undefined)

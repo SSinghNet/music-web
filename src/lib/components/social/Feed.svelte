@@ -4,10 +4,10 @@
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { Message } from '#lib/components/ui/index.ts';
 	import { keep } from '#lib/state/kept.ts';
-	import { Pager } from '#lib/state/pager.svelte.ts';
+	import { byToken, Pager } from '#lib/state/pager.svelte.ts';
 	import ActivityCard from './ActivityCard.svelte';
 
-	const activities = keep('feed', () => new Pager(listFeed));
+	const activities = keep('feed', () => new Pager(byToken(listFeed)));
 </script>
 
 <PagedCollection pager={activities} label="Feed" counted={false}>
