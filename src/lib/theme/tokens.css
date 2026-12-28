@@ -113,7 +113,11 @@
 	--button-focus-outline: 2px solid var(--color-text);
 	--button-disabled-opacity: 0.5;
 
-	--filter-gap: 0.75rem 2rem;
+	--filter-gap: 0.75rem 1.5rem;
+	--filter-padding: 0.75rem;
+	--chip-size: 2rem;
+	--chip-padding: 0 0.75rem;
+	--chip-radius: 1rem;
 	--field-gap: 0.25rem;
 	--field-max-width: 24rem;
 	--field-number-width: 6rem;

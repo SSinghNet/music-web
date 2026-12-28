@@ -11,23 +11,39 @@
 	let to = $derived(choices.to);
 </script>
 
-<FilterForm label="Filter releases">
-	<CheckboxGroup legend="Type" name="type" options={typeOptions} bind:values={types} />
-	<Select label="Sort by" name="sort" options={sortOptions} bind:value={sort} />
-	{#if years}
-		<TextField
-			label="From year"
-			name="from"
-			inputmode="numeric"
-			pattern={'[0-9]{1,4}'}
-			bind:value={from}
+<FilterForm
+	label="Filter releases"
+	clearable={choices.types.length > 0 || choices.from !== '' || choices.to !== ''}
+>
+	{#snippet children(apply)}
+		<CheckboxGroup
+			legend="Type"
+			name="type"
+			options={typeOptions}
+			bind:values={types}
+			chips
+			onchange={apply}
 		/>
-		<TextField
-			label="To year"
-			name="to"
-			inputmode="numeric"
-			pattern={'[0-9]{1,4}'}
-			bind:value={to}
-		/>
-	{/if}
+		<Select label="Sort by" name="sort" options={sortOptions} bind:value={sort} onchange={apply} />
+		{#if years}
+			<TextField
+				label="From year"
+				name="from"
+				inputmode="numeric"
+				maxlength={4}
+				size={4}
+				pattern={'[0-9]{4}'}
+				bind:value={from}
+			/>
+			<TextField
+				label="To year"
+				name="to"
+				inputmode="numeric"
+				maxlength={4}
+				size={4}
+				pattern={'[0-9]{4}'}
+				bind:value={to}
+			/>
+		{/if}
+	{/snippet}
 </FilterForm>

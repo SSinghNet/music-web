@@ -12,7 +12,15 @@
 <Stack>
 	<PageTitle title="Tags" />
 	<FilterForm label="Sort tags">
-		<Select label="Sort by" name="sort" options={tagSortOptions} bind:value={sort} />
+		{#snippet children(apply)}
+			<Select
+				label="Sort by"
+				name="sort"
+				options={tagSortOptions}
+				bind:value={sort}
+				onchange={apply}
+			/>
+		{/snippet}
 	</FilterForm>
 	<PagedCollection pager={data.tags} label="Tags">
 		{#snippet item(tag)}<TagItem {tag} />{/snippet}

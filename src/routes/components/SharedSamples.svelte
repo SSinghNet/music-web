@@ -125,7 +125,7 @@
 </Sample>
 
 <Sample {folder} name="FilterForm">
-	<FilterForm label="Sample filter">
+	<FilterForm label="Sample filter" clearable>
 		<TextField label="Name" name="name" value="" />
 		<TextField label="Year" name="year" value="2026" />
 	</FilterForm>

@@ -54,6 +54,11 @@
 	opacity: 0;
 }
 
+a.button:any-link {
+	color: var(--button-text);
+	text-decoration: none;
+}
+
 .button.menu-trigger {
 	display: inline-flex;
 	align-items: center;
@@ -231,6 +236,47 @@ fieldset.group > .cluster {
 .checkbox:disabled ~ .checkbox-label {
 	opacity: var(--button-disabled-opacity);
 	cursor: not-allowed;
+}
+
+.chips > .cluster {
+	min-block-size: var(--button-size);
+}
+
+fieldset.chips > .cluster {
+	align-items: center;
+	gap: calc(var(--space-small) * 0.75);
+}
+
+.chips .checkbox-field {
+	min-block-size: var(--chip-size);
+	padding: var(--chip-padding);
+}
+
+.chips .checkbox {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	border-radius: var(--chip-radius);
+	transition: background-color var(--card-transition);
+}
+
+.chips .checkbox:hover:not([data-state='checked'], :disabled) {
+	background: var(--button-hover-background);
+}
+
+.chips .checkbox-mark {
+	display: none;
+}
+
+.chips .checkbox-label {
+	position: relative;
+	font-size: var(--font-size-small);
+	pointer-events: none;
+}
+
+.chips .checkbox[data-state='checked'] ~ .checkbox-label {
+	color: var(--badge-text);
 }
 
 .select-mark {

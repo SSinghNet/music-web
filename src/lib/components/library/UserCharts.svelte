@@ -35,13 +35,16 @@
 		{#snippet children(offered)}
 			{#if shown}
 				<FilterForm label="Choose a year">
-					<input type="hidden" name="kind" value={kind} />
-					<Select
-						label="Year"
-						name="year"
-						options={withChosen(offered.map(String), [shown])}
-						bind:value={year}
-					/>
+					{#snippet children(apply)}
+						<input type="hidden" name="kind" value={kind} />
+						<Select
+							label="Year"
+							name="year"
+							options={withChosen(offered.map(String), [shown])}
+							bind:value={year}
+							onchange={apply}
+						/>
+					{/snippet}
 				</FilterForm>
 				{#key `${kind} ${shown}`}
 					<ChartEntries {userId} kind={chartKind(kind)} year={Number(shown)} />

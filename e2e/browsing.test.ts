@@ -164,16 +164,17 @@ test('the start page shows new music and filters it', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 2, name: 'Tracks' })).toHaveCount(0);
 	await expect(page.getByRole('article').getByText('Best New Album')).toBeVisible();
 	await page.getByLabel('Pitchfork').check();
-	await page.getByLabel('Track', { exact: true }).check();
+	await expect(page).toHaveURL('/new-music?source=Pitchfork');
 	const request = asked(page, '/v1/new-music');
-	await page.getByRole('button', { name: 'Apply' }).click();
+	await page.getByLabel('Track', { exact: true }).press('Space');
 	const query = new URL((await request).url()).searchParams;
 	expect(query.getAll('sources')).toEqual(['Pitchfork']);
 	expect(query.getAll('types')).toEqual(['RELEASE_TYPE_TRACK']);
 	await expect(page).toHaveURL('/new-music?source=Pitchfork&type=track');
 	await expect(page.getByLabel('Pitchfork')).toBeChecked();
 	await page.goBack();
-	await expect(page.getByLabel('Pitchfork')).not.toBeChecked();
+	await expect(page.getByLabel('Track', { exact: true })).not.toBeChecked();
+	await expect(page.getByLabel('Pitchfork')).toBeChecked();
 });
 
 test('releases load more and sort', async ({ page }) => {
@@ -201,7 +202,6 @@ test('releases load more and sort', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(sort).toHaveText('Highest score');
 	await expect(sort).toBeFocused();
-	await page.getByRole('button', { name: 'Apply' }).click();
 	const query = new URL((await request).url()).searchParams;
 	expect(query.get('sort')).toBe('RELEASE_SORT_HIGHEST_SCORE');
 	expect(query.get('released_from.year')).toBe('1990');
@@ -237,7 +237,6 @@ test('tags are sorted by name or by most releases', async ({ page }) => {
 	await sort.press('Enter');
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');
-	await page.getByRole('button', { name: 'Apply' }).press('Enter');
 	await expect(page).toHaveURL('/tags?sort=releases');
 	await expect(tags).toHaveText(['zouk', 'trip hop']);
 	await expect(sort).toHaveText('Most releases');
@@ -283,7 +282,6 @@ test('a closed select changes by typing', async ({ page }) => {
 	await expect(sort).toHaveText('Newest');
 	await sort.press('r');
 	await expect(sort).toHaveText('Recently added');
-	await page.getByRole('button', { name: 'Apply' }).click();
 	await expect(page).toHaveURL(/[?&]sort=added/);
 });
 
@@ -362,7 +360,6 @@ test('filtering the releases of an artist does not load the artist again', async
 	const calls = await serveMany(page);
 	await page.goto('/artists/artist-1');
 	await page.getByLabel('Album').check();
-	await page.getByRole('button', { name: 'Apply' }).click();
 	await expect(page).toHaveURL(/type=album/);
 	await expect(page.getByText('Showing 25 of 60')).toBeVisible();
 	expect(calls.filter((path) => path === '/v1/artists/artist-1')).toHaveLength(1);
@@ -443,4 +440,26 @@ test('a narrow screen shows the first tracks until all are asked for', async ({ 
 	await expect(shown).toHaveCount(8);
 	await expect(toggle).toHaveText('Show fewer tracks');
 	await expect(toggle).toBeFocused();
+});
+
+test('filters apply by themselves, wait for a whole year and can be cleared', async ({ page }) => {
+	await page.goto('/releases');
+	const album = page.getByRole('checkbox', { name: 'Album' });
+	await album.press('Space');
+	await expect(page).toHaveURL('/releases?type=album&sort=newest&from=&to=');
+	await expect(album).toBeFocused();
+	const from = page.getByLabel('From year');
+	await from.pressSequentially('199');
+	await page.waitForTimeout(700);
+	await expect(page).toHaveURL(/from=&/);
+	await from.pressSequentially('0');
+	await expect(page).toHaveURL(/from=1990&/);
+	await expect(from).toBeFocused();
+	await page.getByRole('link', { name: 'Clear filters' }).click();
+	await expect(page).toHaveURL('/releases');
+	await expect(album).not.toBeChecked();
+	await expect(from).toHaveValue('');
+	await page.goBack();
+	await expect(album).toBeChecked();
+	await expect(from).toHaveValue('1990');
 });

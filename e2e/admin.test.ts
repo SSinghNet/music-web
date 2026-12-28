@@ -177,7 +177,7 @@ test('pending filters stay in the address and go to the API', async ({ page }) =
 	await form.getByLabel('Escalated').check();
 	await form.getByLabel('nme').check();
 	await form.getByLabel('Created from').fill('2026-12-01');
-	await form.getByRole('button', { name: 'Apply' }).click();
+	await form.getByLabel('Created from').press('Enter');
 	await expect(page).toHaveURL(
 		'/admin/pending?q=winter&kind=unmatched&status=escalated&source=nme&from=2026-12-01&to='
 	);

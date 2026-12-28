@@ -109,6 +109,9 @@
 	<State label="Normal">
 		<CheckboxGroup legend="Choices" name="checkboxes" {options} bind:values={checked} />
 	</State>
+	<State label="Chips">
+		<CheckboxGroup legend="Chips" name="chips" {options} chips bind:values={checked} />
+	</State>
 	<State label="Many items">
 		<CheckboxGroup legend="Many choices" name="many" options={manyOptions} values={['3']} />
 	</State>

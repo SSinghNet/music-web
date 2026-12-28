@@ -16,20 +16,36 @@
 	<PageTitle title="New music" />
 	<Loaded resource={data.offered}>
 		{#snippet children(offered)}
-			<FilterForm label="Filter new music">
-				<CheckboxGroup
-					legend="Source"
-					name="source"
-					options={withChosen(offered.sources, data.choices.sources)}
-					bind:values={sources}
-				/>
-				<CheckboxGroup
-					legend="Label"
-					name="label"
-					options={withChosen(offered.special_labels, data.choices.labels)}
-					bind:values={labels}
-				/>
-				<CheckboxGroup legend="Type" name="type" options={typeOptions} bind:values={types} />
+			<FilterForm
+				label="Filter new music"
+				clearable={Object.values(data.choices).some((chosen) => chosen.length > 0)}
+			>
+				{#snippet children(apply)}
+					<CheckboxGroup
+						legend="Source"
+						name="source"
+						options={withChosen(offered.sources, data.choices.sources)}
+						bind:values={sources}
+						chips
+						onchange={apply}
+					/>
+					<CheckboxGroup
+						legend="Label"
+						name="label"
+						options={withChosen(offered.special_labels, data.choices.labels)}
+						bind:values={labels}
+						chips
+						onchange={apply}
+					/>
+					<CheckboxGroup
+						legend="Type"
+						name="type"
+						options={typeOptions}
+						bind:values={types}
+						chips
+						onchange={apply}
+					/>
+				{/snippet}
 			</FilterForm>
 		{/snippet}
 	</Loaded>

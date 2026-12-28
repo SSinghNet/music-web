@@ -569,7 +569,6 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await expect(page.getByLabel('Year', { exact: true })).toHaveText('2020');
 	await page.getByLabel('Year', { exact: true }).click();
 	await page.getByRole('option', { name: '1997' }).click();
-	await page.getByRole('button', { name: 'Apply' }).click();
 	await expect(page).toHaveURL('/users/ann/charts?kind=album&year=1997');
 	await expect(page.getByRole('link', { name: '1997 no. 1' })).toBeVisible();
 	await page.getByRole('link', { name: 'Tracks' }).click();

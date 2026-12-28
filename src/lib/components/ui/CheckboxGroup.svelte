@@ -8,10 +8,11 @@
 		name: string;
 		values: string[];
 		options: Option[];
+		chips?: boolean;
 		onchange?: () => void;
 	};
 
-	let { legend, name, values = $bindable(), options, onchange }: Props = $props();
+	let { legend, name, values = $bindable(), options, chips = false, onchange }: Props = $props();
 
 	function toggle(value: string, checked: boolean) {
 		const others = values.filter((selected) => selected !== value);
@@ -20,7 +21,7 @@
 	}
 </script>
 
-<fieldset class="group">
+<fieldset class={['group', { chips }]}>
 	<legend class="group-label">{legend}</legend>
 	<Cluster>
 		{#each options as { value, label, disabled } (value)}
