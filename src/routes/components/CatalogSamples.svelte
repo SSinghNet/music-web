@@ -3,6 +3,7 @@
 	import {
 		ArtistCard,
 		ArtistCredits,
+		CardTags,
 		ImageCredit,
 		LinkList,
 		NewMusicCard,
@@ -32,6 +33,10 @@
 			total: Object.values(data.newMusic).length
 		}))
 	}));
+	const cardTags = ['hip hop', 'electronic', 'indie rock', 'ambient', 'pop'].map((name) => ({
+		id: name,
+		name
+	}));
 	const coverTypes: ReleaseType[] = [
 		'RELEASE_TYPE_ALBUM',
 		'RELEASE_TYPE_EP',
@@ -51,6 +56,11 @@
 <Sample {folder} name="ArtistCredits">
 	<State label="One"><p><ArtistCredits credits={data.oneArtist} /></p></State>
 	<State label="Many"><p><ArtistCredits credits={data.manyArtists} /></p></State>
+</Sample>
+
+<Sample {folder} name="CardTags">
+	<State label="Few"><CardTags tags={cardTags.slice(0, 2)} /></State>
+	<State label="Many"><CardTags tags={cardTags} /></State>
 </Sample>
 
 <Sample {folder} name="ImageCredit">

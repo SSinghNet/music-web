@@ -1,5 +1,6 @@
 export { default as ArtistCard } from './ArtistCard.svelte';
 export { default as ArtistCredits } from './ArtistCredits.svelte';
+export { default as CardTags } from './CardTags.svelte';
 export { default as ImageCredit } from './ImageCredit.svelte';
 export { default as LinkList } from './LinkList.svelte';
 export { default as NewMusicCard } from './NewMusicCard.svelte';

@@ -1103,6 +1103,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LibraryService_GetReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/search": {
         parameters: {
             query?: never;
@@ -1614,6 +1630,9 @@ export interface components {
         GetReleaseResponse: {
             release?: components["schemas"]["Release"];
         };
+        GetReviewResponse: {
+            review?: components["schemas"]["Review"];
+        };
         GetSpotifyLinkResponse: {
             available: boolean;
             linked: boolean;
@@ -1914,6 +1933,14 @@ export interface components {
             publish_date?: string;
             special_label: string;
         };
+        NewMusicMention: {
+            id: string;
+            source: string;
+            link: string;
+            /** Format: date-time */
+            publish_date?: string;
+            special_label: string;
+        };
         /**
          * @description Represents a JSON `null`.
          *
@@ -2022,6 +2049,7 @@ export interface components {
             media: components["schemas"]["Medium"][];
             other_editions: components["schemas"]["ReleaseSummary"][];
             musicbrainz?: components["schemas"]["MusicBrainzReference"];
+            new_music: components["schemas"]["NewMusicMention"][];
         };
         /**
          * @default RELEASE_SORT_UNSPECIFIED
@@ -2060,6 +2088,7 @@ export interface components {
             cover_url: string;
             /** Format: double */
             average_score?: number;
+            tags: components["schemas"]["ReleaseTag"][];
         };
         ReleaseTag: {
             id: string;
@@ -5283,6 +5312,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListReleaseReviewsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    LibraryService_GetReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetReviewResponse"];
                 };
             };
             /** @description An unexpected error response. */

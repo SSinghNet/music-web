@@ -9,6 +9,7 @@
 	import { myRelease, requestMyRelease } from '#lib/state/my-releases.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
+	import CardTags from './CardTags.svelte';
 	import Scores from './Scores.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 
@@ -67,6 +68,7 @@
 			<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
 			<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
 			{#if edition}<div class="edition">{edition}</div>{/if}
+			<CardTags tags={release.tags ?? []} />
 		</div>
 		{#if reviewed || listened || mine?.listened_at}
 			<ReleaseActivity id={checkId} {release} {review} {reviewed} onchange={change} />
