@@ -4,7 +4,7 @@ import { listReleaseStates, type ReleaseState } from '#lib/api/library.ts';
 const largestRequest = 100;
 const states = new SvelteMap<string, ReleaseState>();
 const waiting = new Set<string>();
-let owner = '';
+let owner = $state('');
 
 export function myRelease(userId: string | undefined, releaseId: string) {
 	return userId === undefined || userId !== owner ? undefined : states.get(releaseId);

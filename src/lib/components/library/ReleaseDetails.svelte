@@ -55,7 +55,6 @@
 							onreviewchange={async () => onchange?.()}
 							onlistenedchange={onchange}
 						/>
-						<div><Button onclick={() => show(false)}>Done</Button></div>
 					{:else}
 						<FactList>
 							{#if state.review}<Fact term="Your score">{state.review.score}</Fact>{/if}
@@ -72,8 +71,8 @@
 						{:else if !state.review && !state.listened_at}
 							<p>You have not listened to this yet.</p>
 						{/if}
-						<div><Button onclick={() => show(true)}>Edit</Button></div>
 					{/if}
+					<div><Button onclick={() => show(!editing)}>{editing ? 'Done' : 'Edit'}</Button></div>
 				{/snippet}
 			</Loaded>
 		{:else}

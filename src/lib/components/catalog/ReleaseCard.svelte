@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
 	import type { Review } from '#lib/api/library.ts';
@@ -46,7 +46,8 @@
 	const theirs = $derived(isMyReview ? undefined : (review?.score ?? theirScore));
 
 	$effect(() => {
-		if (me !== undefined) requestMyRelease(me, release.id);
+		const [user, id] = [me, release.id];
+		if (user !== undefined) untrack(() => requestMyRelease(user, id));
 	});
 
 	function change() {
