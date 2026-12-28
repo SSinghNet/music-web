@@ -17,7 +17,7 @@
 		display: flex;
 		gap: var(--space-small);
 		margin: 0;
-		padding: 0;
+		padding: var(--score-strip-padding) var(--card-padding);
 		color: var(--card-text-muted);
 		font-size: var(--card-tags-font-size);
 		list-style: none;

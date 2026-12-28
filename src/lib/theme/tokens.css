@@ -48,7 +48,8 @@
 	--found-font-size: 0.75rem;
 	--score-strip-padding: 0.25rem;
 	--score-strip-font-size: 0.75rem;
-	--card-tags-font-size: 0.75rem;
+	--card-tags-font-size: 0.6875rem;
+	--tag-strip-background: light-dark(rgb(255 255 255 / 0.25), rgb(0 0 0 / 0.16));
 	--score-strip-background: light-dark(rgb(255 255 255 / 0.45), rgb(0 0 0 / 0.3));
 	--check-size: 1.5rem;
 	--check-border: 1.5px solid currentColor;

@@ -220,8 +220,13 @@
 	.tags {
 		grid-row: 5;
 		grid-column: 1;
-		margin-block-start: calc(var(--space-small) / 2 - var(--card-padding));
-		padding: 0 var(--card-padding) var(--card-padding);
+		margin-inline: 1px;
+		background: var(--tag-strip-background);
+	}
+
+	.tags:last-child {
+		margin-block-end: 1px;
+		border-radius: 0 0 var(--card-radius) var(--card-radius);
 	}
 
 	.more {
