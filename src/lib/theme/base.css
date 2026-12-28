@@ -37,7 +37,10 @@ textarea {
 }
 
 fieldset {
-	border: var(--group-border, revert);
+	min-inline-size: 0;
+	margin: 0;
+	border: 0;
+	padding: 0;
 }
 
 :focus-visible {

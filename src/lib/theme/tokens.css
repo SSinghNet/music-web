@@ -113,6 +113,7 @@
 	--button-focus-outline: 2px solid var(--color-text);
 	--button-disabled-opacity: 0.5;
 
+	--filter-gap: 0.75rem 2rem;
 	--field-gap: 0.25rem;
 	--field-max-width: 24rem;
 	--field-number-width: 6rem;
@@ -125,7 +126,6 @@
 	--control-background: initial;
 	--control-border: initial;
 	--control-radius: initial;
-	--group-border: initial;
 
 	--content-max-width: none;
 	--collection-item-size: clamp(10rem, 22vw, 17rem);
@@ -133,8 +133,11 @@
 	--artist-image-size: 10rem;
 	--avatar-size: 10rem;
 
-	--checkbox-size: 1.25em;
-	--checkbox-mark: '\2713';
+	--checkbox-size: 1.25rem;
+	--checkbox-radius: 0.25rem;
+	--checkbox-mark-width: 0.4rem;
+	--checkbox-mark-height: 0.7rem;
+	--checkbox-mark-weight: 2px;
 	--select-mark-size: 0.5em;
 	--select-mark-weight: 1.5px;
 	--select-mark-line: solid currentColor;
