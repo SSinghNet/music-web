@@ -20,11 +20,7 @@
 <PagedCollection pager={entries} label="Chart">
 	{#snippet item(entry)}
 		{#if entry.release}
-			<ReleaseCard
-				release={entry.release}
-				chartScore={entry.score}
-				myScore={own ? entry.score : undefined}
-			>
+			<ReleaseCard release={entry.release} theirScore={own ? undefined : entry.score}>
 				<div>Rank: {entry.rank}</div>
 			</ReleaseCard>
 		{/if}

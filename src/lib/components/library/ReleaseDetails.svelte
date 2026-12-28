@@ -15,11 +15,10 @@
 	type Props = {
 		release: ReleaseSummary;
 		review?: Review;
-		chartScore?: number;
 		onchange?: () => void;
 	};
 
-	let { release, review, chartScore, onchange }: Props = $props();
+	let { release, review, onchange }: Props = $props();
 
 	const mine = untrack(() => {
 		const me = session.profile?.id;
@@ -38,8 +37,7 @@
 	}
 </script>
 
-{#snippet scores()}
-	{#if chartScore !== undefined}<Fact term="Score in this chart">{chartScore}</Fact>{/if}
+{#snippet average()}
 	{#if release.average_score !== undefined}
 		<Fact term="Average score">{formatNumber(release.average_score)}</Fact>
 	{/if}
@@ -61,7 +59,7 @@
 					{:else}
 						<FactList>
 							{#if state.review}<Fact term="Your score">{state.review.score}</Fact>{/if}
-							{@render scores()}
+							{@render average()}
 							{#if state.listened_at}
 								<Fact term="Listened">{formatLocalDay(state.listened_at)}</Fact>
 							{/if}
@@ -80,7 +78,7 @@
 			</Loaded>
 		{:else}
 			{#if review}<ReviewCard {review} />{/if}
-			<FactList>{@render scores()}</FactList>
+			<FactList>{@render average()}</FactList>
 		{/if}
 	</Stack>
 </div>

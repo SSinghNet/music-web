@@ -46,7 +46,10 @@
 	--found-padding-block: 0.25rem;
 	--found-padding-inline: 0.5rem;
 	--found-font-size: 0.75rem;
-	--footnote-font-size: 0.75rem;
+	--score-strip-padding: 0.25rem;
+	--score-strip-font-size: 0.75rem;
+	--card-tags-font-size: 0.75rem;
+	--score-strip-background: light-dark(rgb(255 255 255 / 0.45), rgb(0 0 0 / 0.3));
 	--check-size: 1.5rem;
 	--check-border: 1.5px solid currentColor;
 	--type-border: 1px solid light-dark(rgb(24 26 28 / 0.35), rgb(229 230 228 / 0.35));

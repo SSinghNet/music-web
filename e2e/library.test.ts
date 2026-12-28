@@ -524,7 +524,8 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await open(page, '/users/ann');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ann');
 	const card = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
-	await expect(card.getByText('Your score 91')).toBeVisible();
+	await expect(card.getByRole('definition').first()).toHaveText('91');
+	await expect(card.getByText('You', { exact: true })).toBeVisible();
 	await expect(card.getByText('Good')).toHaveCount(0);
 	await card.getByRole('button', { name: 'Reviewed: details of Release 1' }).press('Enter');
 	const details = page.getByRole('dialog', { name: 'Release 1' });
@@ -584,8 +585,8 @@ test('listened releases can be unmarked with the keyboard', async ({ page }) => 
 		page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `Release ${n}` }) });
 	await expect(listed).toHaveText(['Release 3', 'Release 1', 'Release 2', 'Release 4']);
 	await expect(page.getByText('You have listened to 4 releases')).toBeVisible();
-	await expect(row(4).getByText('Your score 80')).toBeVisible();
-	await expect(row(3).getByText(/score/)).toHaveCount(0);
+	await expect(row(4).getByRole('definition')).toHaveText('80');
+	await expect(row(3).getByRole('definition')).toHaveCount(0);
 	const details = page.getByRole('dialog');
 	const unmark = async (button: string) => {
 		await details.getByRole('button', { name: 'Edit' }).press('Enter');

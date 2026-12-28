@@ -7,6 +7,7 @@ export { default as NewMusicGroups } from './NewMusicGroups.svelte';
 export { default as ReleaseCard } from './ReleaseCard.svelte';
 export { default as ReleaseCover } from './ReleaseCover.svelte';
 export { default as ReleaseFilterForm } from './ReleaseFilterForm.svelte';
+export { default as Scores } from './Scores.svelte';
 export { default as SourcedText } from './SourcedText.svelte';
 export { default as TagItem } from './TagItem.svelte';
 export { default as TagLink } from './TagLink.svelte';

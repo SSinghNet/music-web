@@ -10,6 +10,7 @@
 		ReleaseCard,
 		ReleaseCover,
 		ReleaseFilterForm,
+		Scores,
 		SourcedText,
 		TagItem,
 		TagLink,
@@ -113,6 +114,12 @@
 			choices={{ types: ['album', 'ep'], sort: 'score', from: '1999', to: '2026' }}
 		/>
 	</State>
+</Sample>
+
+<Sample {folder} name="Scores">
+	<State label="Yours and the average"><Scores yours={91} average={72.5} /></State>
+	<State label="Someone else's"><Scores yours={40} theirs={100} average={70} /></State>
+	<State label="Only the average"><Scores average={0} /></State>
 </Sample>
 
 <Sample {folder} name="SourcedText">

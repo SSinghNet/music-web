@@ -42,7 +42,6 @@
 				<ReleaseCard
 					release={entry.release}
 					listened
-					myScore={entry.score}
 					checkId={entry.id}
 					onchange={() => refresh(entry)}
 				/>

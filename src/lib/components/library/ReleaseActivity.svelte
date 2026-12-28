@@ -8,12 +8,11 @@
 		id?: string;
 		release: ReleaseSummary;
 		review?: Review;
-		chartScore?: number;
 		reviewed?: boolean;
 		onchange?: () => void;
 	};
 
-	let { id, release, review, chartScore, reviewed = true, onchange }: Props = $props();
+	let { id, release, review, reviewed = true, onchange }: Props = $props();
 
 	let button = $state<HTMLButtonElement>();
 	let open = $state(false);
@@ -43,7 +42,7 @@
 </button>
 
 <Dialog bind:open={() => open, setOpen} title={release.title} returnFocus={() => button}>
-	<ReleaseDetails {release} {review} {chartScore} onchange={() => (changed = true)} />
+	<ReleaseDetails {release} {review} onchange={() => (changed = true)} />
 </Dialog>
 
 <style>

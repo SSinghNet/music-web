@@ -145,11 +145,7 @@
 <Sample {folder} name="ReleaseDetails">
 	<State label="Yours"><ReleaseDetails release={data.release} /></State>
 	<State label="By someone else">
-		<ReleaseDetails
-			release={data.release}
-			review={{ ...data.review, user: data.longUser }}
-			chartScore={90}
-		/>
+		<ReleaseDetails release={data.release} review={{ ...data.review, user: data.longUser }} />
 	</State>
 </Sample>
 

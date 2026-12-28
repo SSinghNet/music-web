@@ -17,7 +17,6 @@ export type ListenedRelease = {
 	markedAt?: string;
 	reviewed: boolean;
 	marked: boolean;
-	score?: number;
 };
 
 export type TagSort = Exclude<Schemas['TagSort'], 'TAG_SORT_UNSPECIFIED'>;
@@ -37,11 +36,15 @@ export async function listReleaseReviews(
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
 }
 
-export async function getReleaseState(releaseId: string): Promise<ReleaseState> {
+export async function listReleaseStates(releaseIds: string[]): Promise<ReleaseState[]> {
 	const found = await read(
-		client.GET('/v1/me/release-states', { params: { query: { release_ids: [releaseId] } } })
+		client.GET('/v1/me/release-states', { params: { query: { release_ids: releaseIds } } })
 	);
-	return present(found.states[0]);
+	return found.states;
+}
+
+export async function getReleaseState(releaseId: string): Promise<ReleaseState> {
+	return present((await listReleaseStates([releaseId]))[0]);
 }
 
 export async function putReview(releaseId: string, score: number, text: string): Promise<Review> {
@@ -86,9 +89,6 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 	const found = await read(
 		client.GET('/v1/me/listened', { params: { query: { page_token: token, page_size: size } } })
 	);
-	const scores = await myScores(
-		found.releases.flatMap(({ release, reviewed }) => (release && reviewed ? [release.id] : []))
-	);
 	return {
 		items: found.releases.flatMap(({ release, marked_at, reviewed, marked }) =>
 			release
@@ -98,8 +98,7 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 							release,
 							markedAt: marked_at,
 							reviewed,
-							marked,
-							score: scores.get(release.id)
+							marked
 						}
 					]
 				: []
@@ -107,14 +106,6 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 		next: found.next_page_token,
 		total: found.total_size
 	};
-}
-
-async function myScores(releaseIds: string[]): Promise<Map<string, number | undefined>> {
-	if (releaseIds.length === 0) return new Map();
-	const found = await read(
-		client.GET('/v1/me/release-states', { params: { query: { release_ids: releaseIds } } })
-	);
-	return new Map(found.states.map((state) => [state.release_id, state.review?.score]));
 }
 
 export async function getUserByUsername(username: string): Promise<Profile> {

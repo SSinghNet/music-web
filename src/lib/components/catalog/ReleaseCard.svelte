@@ -5,16 +5,18 @@
 	import type { Review } from '#lib/api/library.ts';
 	import ReleaseActivity from '#lib/components/library/ReleaseActivity.svelte';
 	import { typeLabel } from '#lib/filters.ts';
-	import { formatDate, formatNumber } from '#lib/format.ts';
+	import { formatDate } from '#lib/format.ts';
+	import { myRelease, requestMyRelease } from '#lib/state/my-releases.svelte.ts';
+	import { session } from '#lib/state/session.svelte.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
+	import Scores from './Scores.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 
 	type Props = {
 		release: ReleaseSummary;
 		ribbon?: string;
 		review?: Review;
-		chartScore?: number;
-		myScore?: number;
+		theirScore?: number;
 		listened?: boolean;
 		checkId?: string;
 		onchange?: () => void;
@@ -26,8 +28,7 @@
 		release,
 		ribbon,
 		review,
-		chartScore,
-		myScore,
+		theirScore,
 		listened = false,
 		checkId,
 		onchange,
@@ -36,12 +37,22 @@
 	}: Props = $props();
 
 	const type = $derived(typeLabel(release.type));
-	const reviewed = $derived(
-		review !== undefined ||
-			chartScore !== undefined ||
-			myScore !== undefined ||
-			release.average_score !== undefined
-	);
+	const me = $derived(session.profile?.id);
+	const mine = $derived(myRelease(me, release.id));
+	const isMyReview = $derived(review?.user !== undefined && review.user.id === me);
+	const reviewed = $derived(review !== undefined || mine?.review !== undefined);
+	const yours = $derived(mine ? mine.review?.score : isMyReview ? review?.score : undefined);
+	const theirs = $derived(isMyReview ? undefined : (review?.score ?? theirScore));
+
+	$effect(() => {
+		if (me !== undefined) requestMyRelease(me, release.id);
+	});
+
+	function change() {
+		if (me !== undefined) requestMyRelease(me, release.id);
+		onchange?.();
+	}
+
 	const edition = $derived(release.edition_note || release.disambiguation);
 </script>
 
@@ -57,8 +68,8 @@
 			<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
 			{#if edition}<div class="edition">{edition}</div>{/if}
 		</div>
-		{#if reviewed || listened}
-			<ReleaseActivity id={checkId} {release} {review} {chartScore} {reviewed} {onchange} />
+		{#if reviewed || listened || mine?.listened_at}
+			<ReleaseActivity id={checkId} {release} {review} {reviewed} onchange={change} />
 		{/if}
 	</div>
 	<div class="facts">
@@ -66,13 +77,8 @@
 		{#if type}<span class="type">{type}</span>{/if}
 	</div>
 	{#if children}<div class="more">{@render children()}</div>{/if}
-	{#if myScore !== undefined}
-		<div class="footnote">
-			<span>Your score {myScore}</span>
-			{#if release.average_score !== undefined}
-				<span>Average {formatNumber(release.average_score)}</span>
-			{/if}
-		</div>
+	{#if yours !== undefined || theirs !== undefined || release.average_score !== undefined}
+		<div class="scores"><Scores {yours} {theirs} average={release.average_score} /></div>
 	{/if}
 </article>
 
@@ -216,15 +222,11 @@
 		font-size: var(--font-size-small);
 	}
 
-	.footnote {
+	.scores {
 		grid-row: 6;
 		grid-column: 1;
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: 0 var(--space-small);
-		padding: 0 var(--card-padding) calc(var(--space-small) / 2);
-		color: var(--card-text-muted);
-		font-size: var(--footnote-font-size);
+		margin: 0 1px 1px;
+		border-radius: 0 0 var(--card-radius) var(--card-radius);
+		overflow: hidden;
 	}
 </style>
