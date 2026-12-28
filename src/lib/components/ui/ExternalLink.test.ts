@@ -9,6 +9,7 @@ test.each(['https://example.com/a', 'http://example.com/a'])('links to %s', (hre
 	render(ExternalLink, { href, children });
 	const link = screen.getByRole('link', { name: 'Spotify' });
 	expect(link.getAttribute('href')).toBe(href);
+	expect(link.getAttribute('target')).toBe('_blank');
 	expect(link.getAttribute('rel')).toBe('noreferrer noopener');
 });
 
