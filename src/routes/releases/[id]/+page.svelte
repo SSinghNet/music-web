@@ -6,8 +6,7 @@
 		NewMusicMentions,
 		ReleaseCard,
 		ReleaseHeader,
-		SourcedText,
-		TrackList
+		SourcedText
 	} from '#lib/components/catalog/index.ts';
 	import { MyRelease, ReviewEntry } from '#lib/components/library/index.ts';
 	import { Loaded, PagedCollection, SignedIn } from '#lib/components/shared/index.ts';
@@ -72,25 +71,8 @@
 						</SignedIn>
 					</Section>
 				</Stack>
-				{#if release.media.length > 0 || release.description?.text}
-					<Stack>
-						{#if release.media.length > 0}
-							<Section title="Tracks" panel>
-								<Stack>
-									{#each release.media as medium (medium.position)}
-										<TrackList
-											{medium}
-											named={release.media.length > 1}
-											releaseCredits={release.artist_credits}
-										/>
-									{/each}
-								</Stack>
-							</Section>
-						{/if}
-						{#if release.description?.text}
-							<Section title="About" panel><SourcedText content={release.description} /></Section>
-						{/if}
-					</Stack>
+				{#if release.description?.text}
+					<Section title="About" panel><SourcedText content={release.description} /></Section>
 				{/if}
 			</Columns>
 			{#if release.other_editions.length > 0}

@@ -408,3 +408,39 @@ test('a script that was put into the page does not run', async ({ page }) => {
 	});
 	expect(ran).toBe(false);
 });
+
+test('a narrow screen shows the first tracks until all are asked for', async ({ page }) => {
+	const tracks = Array.from({ length: 8 }, (_, index) => ({
+		position: index + 1,
+		number: '',
+		title: `Track ${index + 1}`,
+		artist_credits: [credit],
+		recording_id: ''
+	}));
+	await page.route('**/v1/releases/release-1', (route) =>
+		route.fulfill({
+			json: {
+				release: {
+					...releases[0],
+					secondary_types: [],
+					tags: [],
+					links: [],
+					new_music: [],
+					other_editions: [],
+					media: [{ position: 1, format: 'CD', title: '', tracks }]
+				}
+			}
+		})
+	);
+	await page.goto('/releases/release-1');
+	const shown = page.getByRole('region', { name: 'Tracks' }).getByRole('listitem');
+	const toggle = page.getByRole('button', { name: /^Show (all|fewer)/ });
+	await expect(shown).toHaveCount(8);
+	await expect(toggle).toBeHidden();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(shown).toHaveCount(6);
+	await toggle.press('Enter');
+	await expect(shown).toHaveCount(8);
+	await expect(toggle).toHaveText('Show fewer tracks');
+	await expect(toggle).toBeFocused();
+});

@@ -8,6 +8,7 @@
 	import { session } from '#lib/state/session.svelte.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
+	import ReleaseTracks from './ReleaseTracks.svelte';
 	import TagLink from './TagLink.svelte';
 
 	let { release, children }: { release: Release; children?: Snippet } = $props();
@@ -71,6 +72,11 @@
 						</div>
 					{/if}
 				</dl>
+			{/if}
+			{#if release.media.some(({ tracks }) => tracks.length > 0)}
+				<div class="tracks">
+					<ReleaseTracks media={release.media} releaseCredits={release.artist_credits} />
+				</div>
 			{/if}
 		</div>
 	</div>
@@ -144,6 +150,11 @@
 		flex: 1 1 var(--release-summary-min-width);
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-medium);
+		min-inline-size: 0;
+	}
+
+	.tracks {
+		flex: 1 1 100%;
 		min-inline-size: 0;
 	}
 

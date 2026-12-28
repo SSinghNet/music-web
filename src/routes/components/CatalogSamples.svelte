@@ -13,11 +13,11 @@
 		ReleaseCover,
 		ReleaseFilterForm,
 		ReleaseHeader,
+		ReleaseTracks,
 		Scores,
 		SourcedText,
 		TagItem,
-		TagLink,
-		TrackList
+		TagLink
 	} from '#lib/components/catalog/index.ts';
 	import { Collection } from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
@@ -163,6 +163,15 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="ReleaseTracks">
+	<State label="Discs with names, one without tracks">
+		<ReleaseTracks media={[data.medium, data.vinyl, data.emptyMedium]} />
+	</State>
+	<State label="By the artist of the release">
+		<ReleaseTracks media={[data.medium]} releaseCredits={data.oneArtist} />
+	</State>
+</Sample>
+
 <Sample {folder} name="Scores">
 	<State label="Yours and the average"><Scores yours={91} average={72.5} /></State>
 	<State label="Someone else's"><Scores yours={40} theirs={100} average={70} /></State>
@@ -188,13 +197,4 @@
 
 <Sample {folder} name="TagLink">
 	<TagLink tag={data.tag} />
-</Sample>
-
-<Sample {folder} name="TrackList">
-	<State label="With a name"><TrackList medium={data.medium} named /></State>
-	<State label="Vinyl numbers, no name"><TrackList medium={data.vinyl} named={false} /></State>
-	<State label="By the artist of the release">
-		<TrackList medium={data.medium} named={false} releaseCredits={data.oneArtist} />
-	</State>
-	<State label="No tracks"><TrackList medium={data.emptyMedium} named /></State>
 </Sample>
