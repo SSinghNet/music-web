@@ -21,6 +21,10 @@
 		gap: var(--space-small);
 	}
 
+	.cluster:has(> :global(.icon-button)) {
+		align-items: center;
+	}
+
 	.cluster:has(> :global(.field):not(:global(.inline))) {
 		align-items: end;
 	}

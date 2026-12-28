@@ -13,6 +13,7 @@
 	import LibrarySamples from './LibrarySamples.svelte';
 	import { answerRequests } from './answer-requests.ts';
 	import SharedSamples from './SharedSamples.svelte';
+	import SiteSamples from './SiteSamples.svelte';
 	import SocialSamples from './SocialSamples.svelte';
 	import SpotifySamples from './SpotifySamples.svelte';
 	import Tokens from './Tokens.svelte';
@@ -22,6 +23,7 @@
 	const folders = [
 		{ name: 'Text and links', Samples: BasicSamples },
 		{ name: 'ui', Samples: UiSamples },
+		{ name: 'site', Samples: SiteSamples },
 		{ name: 'shared', Samples: SharedSamples },
 		{ name: 'catalog', Samples: CatalogSamples },
 		{ name: 'library', Samples: LibrarySamples },

@@ -20,6 +20,11 @@
 
 	const label = $derived(`${reviewed ? 'Reviewed' : 'Listened'}: details of ${release.title}`);
 
+	function noteChange() {
+		if (open) changed = true;
+		else onchange?.();
+	}
+
 	function setOpen(value: boolean) {
 		open = value;
 		if (value || !changed) return;
@@ -42,7 +47,7 @@
 </button>
 
 <Dialog bind:open={() => open, setOpen} title={release.title} returnFocus={() => button}>
-	<ReleaseDetails {release} {review} onchange={() => (changed = true)} />
+	<ReleaseDetails {release} {review} onchange={noteChange} />
 </Dialog>
 
 <style>

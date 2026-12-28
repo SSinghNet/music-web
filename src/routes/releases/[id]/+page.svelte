@@ -7,7 +7,7 @@
 		ReleaseHeader,
 		SourcedText
 	} from '#lib/components/catalog/index.ts';
-	import { MyRelease, ReviewEntry } from '#lib/components/library/index.ts';
+	import { MyRelease, ReleaseLists, ReviewEntry } from '#lib/components/library/index.ts';
 	import { Loaded, PagedCollection, SignedIn } from '#lib/components/shared/index.ts';
 	import {
 		Button,
@@ -17,6 +17,7 @@
 		Section,
 		Stack
 	} from '#lib/components/ui/index.ts';
+	import { session } from '#lib/state/session.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -39,12 +40,29 @@
 	{#snippet children(release)}
 		{const links = $derived(release.links.filter(({ type }) => type !== 'review'))}
 		<Stack as="article">
-			<ReleaseHeader {release}><AdminReleaseLink releaseId={release.id} /></ReleaseHeader>
+			<ReleaseHeader {release}>
+				<AdminReleaseLink releaseId={release.id} />
+				{#snippet activity()}
+					<SignedIn purpose="review this">
+						{#snippet children()}
+							{#key `${release.id} ${removals}`}
+								<MyRelease releaseId={release.id} onreviewchange={showReviewChange} />
+							{/key}
+						{/snippet}
+					</SignedIn>
+				{/snippet}
+			</ReleaseHeader>
 			{#if data.release.error}
 				<Message kind="error">{data.release.error.message}</Message>
 				<div><Button onclick={data.release.load}>Try again</Button></div>
 			{/if}
 			<Columns>
+				{#snippet side()}
+					{#if session.profile}{#key release.id}<ReleaseLists releaseId={release.id} />{/key}{/if}
+					{#if links.length > 0}
+						<Section title="Links"><LinkList {links} /></Section>
+					{/if}
+				{/snippet}
 				<Section title="Reviews">
 					<PagedCollection pager={data.reviews} label="Reviews" counted={false} rows>
 						{#snippet item(review)}
@@ -60,20 +78,6 @@
 						<SourcedText content={release.description} />
 					</Section>
 				{/if}
-				{#snippet side()}
-					<Section title="Your activity" panel>
-						<SignedIn>
-							{#snippet children()}
-								{#key `${release.id} ${removals}`}
-									<MyRelease releaseId={release.id} onreviewchange={showReviewChange} />
-								{/key}
-							{/snippet}
-						</SignedIn>
-					</Section>
-					{#if links.length > 0}
-						<Section title="Links"><LinkList {links} /></Section>
-					{/if}
-				{/snippet}
 			</Columns>
 			{#if release.other_editions.length > 0}
 				<Section title="Other editions">

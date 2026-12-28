@@ -56,6 +56,13 @@
 		applied = chosen();
 	}
 
+	function clear({ metaKey, ctrlKey, shiftKey }: MouseEvent) {
+		if (metaKey || ctrlKey || shiftKey) return;
+		clearTimeout(timer);
+		form?.reset();
+		form?.focus();
+	}
+
 	onDestroy(() => clearTimeout(timer));
 </script>
 
@@ -75,7 +82,7 @@
 	{@render children(apply, applySoon)}
 	<button type="submit" hidden>Apply</button>
 	{#if clearable}
-		<a class="button" href={cleared} onclick={() => form?.focus()}>Clear filters</a>
+		<a class="button" href={cleared} onclick={clear}>Clear filters</a>
 	{/if}
 </form>
 

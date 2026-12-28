@@ -1,26 +1,25 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { deleteReview, putReview, type Review } from '#lib/api/library.ts';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { ActionButton, ActionForm } from '#lib/components/shared/index.ts';
-	import { Heading, Message, TextArea, TextField } from '#lib/components/ui/index.ts';
+	import { TextField } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
-	import { restoreFocus } from './focus.ts';
+	import MarkdownEditor from './MarkdownEditor.svelte';
 	import { keepReviewDraft, reviewDraft } from './review-drafts.ts';
 
 	type Props = {
 		releaseId: string;
 		review?: Review;
 		onchange: (review?: Review) => Promise<void>;
+		onfinish?: () => void;
 	};
 
-	let { releaseId, review, onchange }: Props = $props();
-
-	const uid = $props.id();
+	let { releaseId, review, onchange, onfinish }: Props = $props();
 
 	const author = untrack(() => session.profile?.id ?? '');
 	let score = $derived(review?.score ?? null);
 	let text = $derived(review?.text_markdown ?? '');
-	let deletions = $state(0);
 
 	const draft = untrack(() => reviewDraft(author, releaseId));
 	if (draft) {
@@ -43,44 +42,43 @@
 		if (typed.score !== sent.score) score = typed.score;
 		if (typed.text !== sent.text) text = typed.text;
 		await shown;
+		if (score === sent.score && text === sent.text) onfinish?.();
 	}
 
 	async function remove() {
 		await deleteReview(releaseId);
-		deletions++;
 		await onchange(undefined);
-		await restoreFocus([uid]);
+		onfinish?.();
 	}
 </script>
 
-<section>
-	<Heading level={3}>Your review</Heading>
-	{#key deletions}
-		<ActionForm
-			label="Your review"
-			submitLabel="Save review"
-			doneMessage="Review saved."
-			action={save}
-			fields={{ score: 'Score', text_markdown: 'Review' }}
-		>
-			<TextField
-				id={uid}
-				label="Score, 0 to 100"
-				name="score"
-				type="number"
-				min={0}
-				max={100}
-				step={1}
-				required
-				bind:value={score}
+<ActionForm
+	label="Your review"
+	submitLabel="Save review"
+	doneMessage="Review saved."
+	action={save}
+	fields={{ score: 'Score', text_markdown: 'Review' }}
+>
+	<TextField
+		label="Score, 0 to 100"
+		name="score"
+		type="number"
+		min={0}
+		max={100}
+		step={1}
+		required
+		bind:value={score}
+	/>
+	<MarkdownEditor label="Review (optional)" name="text_markdown" bind:value={text} />
+	{#snippet actions()}
+		{#if review}
+			<ActionButton
+				icon={Trash2}
+				label="Delete review"
+				kind="quiet"
+				action={remove}
+				question="Delete your review?"
 			/>
-			<TextArea label="Review, in Markdown (optional)" name="text_markdown" bind:value={text} />
-			{#snippet actions()}
-				{#if review}
-					<ActionButton action={remove} question="Delete your review?">Delete review</ActionButton>
-				{/if}
-			{/snippet}
-		</ActionForm>
-	{/key}
-	<Message>{!review && deletions > 0 ? 'Review deleted.' : ''}</Message>
-</section>
+		{/if}
+	{/snippet}
+</ActionForm>

@@ -79,10 +79,9 @@
 
 	--release-cover-size: 26rem;
 	--release-about-min-width: 20rem;
-	--release-summary-min-width: 16rem;
+	--release-summary-min-width: 10rem;
 	--release-title-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
 	--release-artist-size: 1.125rem;
-	--release-score-size: 2rem;
 	--release-tags-padding: 0.5rem;
 	--release-tags-font-size: 0.8125rem;
 	--track-columns: 17rem 2;
@@ -90,6 +89,12 @@
 	--review-score-width: 4rem;
 	--review-excerpt-lines: 3;
 	--review-meter-width: 2.75rem;
+	--editor-size: 16rem;
+	--editor-tools-padding: 0.25rem;
+	--tooltip-background: light-dark(#222426, #e5e6e4);
+	--tooltip-text: light-dark(#e5e6e4, #222426);
+	--tooltip-padding: 0.25rem 0.5rem;
+	--tooltip-max-width: 18rem;
 	--link-padding: 0.25rem 0.625rem;
 	--section-title-size: 1.25rem;
 	--panel-padding: 1.25rem;
@@ -149,7 +154,20 @@
 	--control-border: initial;
 	--control-radius: initial;
 
-	--content-max-width: none;
+	--content-max-width: 120rem;
+	--site-gutter: clamp(0.75rem, 2vw, 1.5rem);
+	--site-main-padding: clamp(0.75rem, 2vw, 1.5rem);
+	--site-border: 1px solid var(--color-border);
+	--site-header-background: var(--color-surface);
+	--site-header-padding: 0.625rem;
+	--site-footer-font-size: 0.75rem;
+	--site-footer-padding: 1rem;
+	--site-name-size: 1.25rem;
+	--site-name-size-narrow: 1.0625rem;
+	--site-search-min-width: 7rem;
+	--site-search-width: 18rem;
+	--site-account-max-width: 10rem;
+	--site-current-width: 2px;
 	--collection-item-size: clamp(10rem, 22vw, 17rem);
 	--cover-size: 10rem;
 	--artist-image-size: 10rem;

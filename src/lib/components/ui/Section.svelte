@@ -2,15 +2,24 @@
 	import type { Snippet } from 'svelte';
 	import Heading from './Heading.svelte';
 
-	type Props = { title: string; panel?: boolean; children: Snippet };
+	type Props = {
+		title: string;
+		panel?: boolean;
+		aside?: Snippet;
+		element?: HTMLElement;
+		children: Snippet;
+	};
 
-	let { title, panel = false, children }: Props = $props();
+	let { title, panel = false, aside, element = $bindable(), children }: Props = $props();
 
 	const id = $props.id();
 </script>
 
-<section class={['section', { panel }]} aria-labelledby={id}>
-	<Heading level={2}><span {id}>{title}</span></Heading>
+<section class={['section', { panel }]} aria-labelledby={id} bind:this={element} tabindex="-1">
+	<div class="top">
+		<Heading level={2}><span {id}>{title}</span></Heading>
+		{@render aside?.()}
+	</div>
 	<div class="content">{@render children()}</div>
 </section>
 
@@ -28,14 +37,24 @@
 		outline-color: var(--color-text);
 	}
 
-	.section > :global(.heading) {
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.top > :global(.button) {
+		margin-block: calc(-1 * var(--space-small));
+	}
+
+	.top > :global(.heading) {
 		margin: 0;
 		font-size: var(--section-title-size);
 		font-weight: var(--font-weight-strong);
 		line-height: 1.15;
 	}
 
-	.section:not(.panel) > :global(.heading) {
+	.section:not(.panel) > .top {
 		border-block-end: var(--row-border);
 		padding-block-end: var(--space-small);
 	}

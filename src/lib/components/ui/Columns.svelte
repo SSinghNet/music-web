@@ -26,6 +26,10 @@
 		min-inline-size: 0;
 	}
 
+	.side:empty {
+		display: none;
+	}
+
 	.main {
 		flex: 999 1 min(var(--main-min-width), 100%);
 	}

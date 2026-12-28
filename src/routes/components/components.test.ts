@@ -1,6 +1,6 @@
 import { render } from '@testing-library/svelte';
 import { expect, it } from 'vitest';
-import Page from './+page.svelte';
+import Page from './WithTooltips.svelte';
 import { cssOf, kindOf } from './tokens.ts';
 
 const indexes = import.meta.glob<Record<string, unknown>>('/src/lib/components/*/index.ts', {

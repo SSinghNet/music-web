@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import {
 		Avatar,
 		Badge,
@@ -17,6 +18,7 @@
 		FactList,
 		FileField,
 		Heading,
+		IconButton,
 		Image,
 		Menu,
 		MenuItem,
@@ -248,6 +250,17 @@
 		<Heading {level}>Heading of level {level}</Heading>
 	{/each}
 	<Heading level={2}>{data.longText}</Heading>
+</Sample>
+
+<Sample {folder} name="IconButton">
+	<State label="Normal"><IconButton icon={Check} label="Check" /></State>
+	<State label="Quiet"><IconButton icon={Check} label="Quiet check" kind="quiet" /></State>
+	<State label="Pressed"><IconButton icon={Check} label="Pressed check" pressed /></State>
+	<State label="Busy"><IconButton icon={Check} label="Busy check" busy /></State>
+	<State label="Disabled"><IconButton icon={Check} label="Disabled check" disabled /></State>
+	<State label="Link">
+		<IconButton icon={Check} label="Check link" href={resolve('/components')} />
+	</State>
 </Sample>
 
 <Sample {folder} name="Image">

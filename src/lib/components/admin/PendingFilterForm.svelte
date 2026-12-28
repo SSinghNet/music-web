@@ -7,12 +7,16 @@
 
 	let { choices, sources }: { choices: PendingChoices; sources: string[] } = $props();
 
-	let query = $derived(choices.query);
+	const chosenQuery = $derived(choices.query);
+	const chosenFrom = $derived(choices.from);
+	const chosenTo = $derived(choices.to);
+
+	let query = $derived(chosenQuery);
 	let kinds = $derived(choices.kinds);
 	let statuses = $derived(choices.statuses);
 	let chosenSources = $derived(choices.sources);
-	let from = $derived(choices.from);
-	let to = $derived(choices.to);
+	let from = $derived(chosenFrom);
+	let to = $derived(chosenTo);
 
 	const clearable = $derived(countChosen(...Object.values(choices)) > 0);
 </script>

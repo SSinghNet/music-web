@@ -1,34 +1,25 @@
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import type { Release } from '#lib/api/catalog.ts';
 	import { PageTitle } from '#lib/components/shared/index.ts';
 	import { typeLabel } from '#lib/filters.ts';
-	import { formatDate, formatDuration, formatNumber } from '#lib/format.ts';
-	import { myRelease, requestMyRelease } from '#lib/state/my-releases.svelte.ts';
-	import { session } from '#lib/state/session.svelte.ts';
+	import { formatDate, formatDuration } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
 	import NewMusicMentions from './NewMusicMentions.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 	import ReleaseTracks from './ReleaseTracks.svelte';
 	import TagLink from './TagLink.svelte';
 
-	let { release, children }: { release: Release; children?: Snippet } = $props();
+	type Props = { release: Release; activity?: Snippet; children?: Snippet };
 
-	const me = $derived(session.profile?.id);
-	const yours = $derived(myRelease(me, release.id)?.review?.score);
-	const stats = $derived(release.stats);
-	const average = $derived(stats?.average_score);
+	let { release, activity, children }: Props = $props();
+
 	const types = $derived(
 		[typeLabel(release.type), ...release.secondary_types].filter(Boolean).join(', ')
 	);
 	const released = $derived(formatDate(release.release_date));
 	const firstReleased = $derived(formatDate(release.first_release_date));
 	const editions = $derived([release.edition_note, release.disambiguation].filter(Boolean));
-
-	$effect(() => {
-		const [user, id] = [me, release.id];
-		if (user !== undefined) untrack(() => requestMyRelease(user, id));
-	});
 </script>
 
 <div>
@@ -53,28 +44,11 @@
 							<span>First released {firstReleased}</span>
 						{/if}
 						{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
+						{#if children}<div class="more">{@render children()}</div>{/if}
 					</div>
-					{#if children}<div class="more">{@render children()}</div>{/if}
 				</div>
-				{#if yours !== undefined || average !== undefined}
-					<dl class="scores">
-						{#if yours !== undefined}
-							<div>
-								<dt>You</dt>
-								<dd><span class="score">{formatNumber(yours)}</span></dd>
-							</div>
-						{/if}
-						{#if stats && average !== undefined}
-							<div>
-								<dt>Average</dt>
-								<dd>
-									<span class="score">{formatNumber(average)}</span>
-									from {formatNumber(stats.review_count)}
-									{stats.review_count === 1 ? 'review' : 'reviews'}
-								</dd>
-							</div>
-						{/if}
-					</dl>
+				{#if activity}
+					<div class="activity" role="group" aria-label="Your activity">{@render activity()}</div>
 				{/if}
 				{#if release.media.some(({ tracks }) => tracks.length > 0)}
 					<div class="tracks">
@@ -115,8 +89,11 @@
 		text-decoration: none;
 	}
 
-	.release-header :global(a:hover),
-	.more :global(a) {
+	.more {
+		margin-block: calc(-1 * var(--space-small));
+	}
+
+	.release-header :global(a:hover) {
 		text-decoration: underline;
 	}
 
@@ -147,7 +124,7 @@
 		flex-wrap: wrap;
 		align-content: start;
 		align-items: start;
-		gap: var(--space-medium) var(--space-large);
+		gap: var(--space-medium);
 		box-sizing: border-box;
 		min-inline-size: 0;
 		padding: var(--panel-padding);
@@ -159,6 +136,19 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-medium);
 		min-inline-size: 0;
+	}
+
+	.activity {
+		flex: none;
+		max-inline-size: 100%;
+	}
+
+	.activity :global(p) {
+		margin: 0;
+	}
+
+	.activity :global(p a) {
+		text-decoration: underline;
 	}
 
 	.tracks {
@@ -178,9 +168,7 @@
 	}
 
 	.muted,
-	.facts,
-	dt,
-	.scores dd {
+	.facts {
 		color: var(--card-text-muted);
 	}
 
@@ -196,26 +184,6 @@
 		border-radius: var(--card-radius);
 		padding: 0 0.5em;
 		font-size: var(--font-size-small);
-	}
-
-	.scores {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-small) var(--space-large);
-		margin: 0;
-		font-size: var(--font-size-small);
-	}
-
-	dd {
-		margin: 0;
-	}
-
-	.score {
-		color: var(--color-text);
-		font-size: var(--release-score-size);
-		font-weight: var(--font-weight-strong);
-		font-variant-numeric: tabular-nums;
-		line-height: 1.1;
 	}
 
 	.tags {

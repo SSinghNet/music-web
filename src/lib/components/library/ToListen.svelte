@@ -1,8 +1,10 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
 	import { listToListen, removeToListen, type ToListenRelease } from '#lib/api/library.ts';
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { ActionButton, PagedCollection } from '#lib/components/shared/index.ts';
 	import { Message, Stack } from '#lib/components/ui/index.ts';
+	import { formatLocalDay } from '#lib/format.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
 	import { ReloadablePager } from './reloadable-pager.svelte.ts';
@@ -28,13 +30,15 @@
 		<PagedCollection pager={releases} label="Releases to listen to">
 			{#snippet item(entry)}
 				<ReleaseCard release={entry.release}>
-					<div id={entry.id}>
+					<div class="saved" id={entry.id}>
+						<span>{entry.savedAt ? `Saved ${formatLocalDay(entry.savedAt)}` : ''}</span>
 						<ActionButton
+							icon={X}
 							label="Remove {entry.release.title} from your listen list"
+							hint="Remove"
+							kind="quiet"
 							action={() => remove(entry)}
-						>
-							Remove
-						</ActionButton>
+						/>
 					</div>
 				</ReleaseCard>
 			{/snippet}
@@ -44,3 +48,12 @@
 		</PagedCollection>
 	</Stack>
 </section>
+
+<style>
+	.saved {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin-block: calc(-1 * var(--space-small));
+	}
+</style>

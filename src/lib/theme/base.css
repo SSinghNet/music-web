@@ -2,7 +2,7 @@
 @import './components.css';
 
 body {
-	max-inline-size: var(--content-max-width);
+	margin: 0;
 	background-color: var(--color-background);
 	color: var(--color-text);
 	font-family: var(--font-family-body);

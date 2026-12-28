@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test, type Locator, type Page, type Route } from '@playwright/test';
 
 const ann = { id: 'user-1', username: 'ann', display_name: 'Ann', picture_url: '' };
 const bob = { id: 'user-2', username: 'bob', display_name: 'Bob', picture_url: '' };
@@ -274,6 +274,18 @@ const titles = (page: Page) =>
 	page.getByRole('list', { name: 'Releases' }).getByRole('link', { name: /^Release/ });
 const listPicker = (page: Page) => page.getByRole('combobox', { name: 'List', exact: true });
 
+const listened = (page: Page) => page.getByRole('button', { name: 'Listened', exact: true });
+const toListen = (page: Page) => page.getByRole('button', { name: 'To listen', exact: true });
+const write = (page: Page) => page.getByRole('button', { name: 'Write a review' });
+const rewrite = (page: Page) => page.getByRole('button', { name: 'Edit your review' });
+
+async function expectHint(page: Page, button: Locator, hint: string) {
+	await button.blur();
+	await page.mouse.move(0, 0);
+	await button.hover();
+	await expect(page.locator('.tooltip')).toHaveText(hint);
+}
+
 async function expectLists(page: Page, names: string[]) {
 	await listPicker(page).press('ArrowDown');
 	await expect(page.getByRole('option')).toHaveText(names);
@@ -321,7 +333,7 @@ test('your state appears when the session starts after the release', async ({ pa
 	await expect(page.getByRole('list', { name: 'Reviews' })).toBeVisible();
 	expect(api.calls).not.toContain('GET /v1/me/release-states');
 	start();
-	await expect(page.getByRole('form', { name: 'Your review' })).toBeVisible();
+	await expect(write(page)).toBeVisible();
 });
 
 test('a review can be written, edited and deleted', async ({ page }) => {
@@ -329,61 +341,115 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 	const form = page.getByRole('form', { name: 'Your review' });
 	const score = form.getByLabel('Score, 0 to 100');
 	const reviews = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
-	await expect(page.getByText('60 from 1 review')).toBeVisible();
+	await expect(reviews).toHaveCount(1);
+	await expect(page.getByRole('group', { name: 'Your activity' }).getByRole('button')).toHaveCount(
+		3
+	);
 
+	await listened(page).press('Enter');
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'true');
+	await expect(listened(page)).toBeFocused();
+	await expectHint(page, listened(page), 'Listened, marked December 1, 2026');
+	await listened(page).press('Enter');
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'false');
+
+	await write(page).press('Enter');
 	await form.getByRole('button', { name: 'Save review' }).click();
 	expect(await score.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
 	await score.fill('101');
 	expect(await score.evaluate((input: HTMLInputElement) => input.validity.rangeOverflow)).toBe(
 		true
 	);
-
-	await page.getByRole('button', { name: 'Mark as listened', exact: true }).click();
-	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(form).toBeHidden();
+	await expect(write(page)).toBeFocused();
+	await page.keyboard.press('Enter');
 	await expect(score).toHaveValue('101');
-	await page.getByRole('button', { name: 'Unmark as listened' }).click();
-	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
 
 	await score.fill('0');
 	await score.press('Enter');
-	await expect(page.getByText('Listened, because you reviewed it')).toBeVisible();
-	await expect(page.getByRole('button', { name: /mark as listened/i })).toHaveCount(0);
+	await expect(form).toBeHidden();
+	await expect(rewrite(page)).toBeFocused();
 	await expect(page.getByText('Review saved.')).toBeVisible();
-	await expect(page.getByText('30 from 2 reviews')).toBeVisible();
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'true');
+	await expect(listened(page)).toHaveAttribute('aria-disabled', 'true');
+	await expectHint(page, listened(page), 'Listened, because you reviewed it');
 	await expect(reviews).toHaveCount(2);
 
+	await rewrite(page).click();
 	await score.fill('80');
-	await form.getByLabel('Review, in Markdown (optional)').fill('Better now');
+	await form.getByLabel('Review (optional)').fill('Better now');
 	await form.getByRole('button', { name: 'Save review' }).click();
-	await expect(page.getByText('70 from 2 reviews')).toBeVisible();
+	await expect(reviews.first()).toContainText('Score 80');
 	await expect(reviews.first().getByRole('link', { name: 'Read review by Ann' })).toBeVisible();
 
+	await rewrite(page).click();
 	await page.getByRole('button', { name: 'Delete review' }).press('Enter');
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete review' }).press('Enter');
-	await expect(page.getByText('60 from 1 review')).toBeVisible();
+	await expect(form).toBeHidden();
 	await expect(reviews).toHaveCount(1);
-	await expect(page.getByText('Review saved.')).toBeHidden();
+	await expect(page.getByText('Review deleted.')).toBeVisible();
+	await expect(write(page)).toBeFocused();
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'false');
+	await write(page).click();
 	await expect(score).toHaveValue('');
-	await expect(score).toBeFocused();
-	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
+});
+
+test('a review is written with the formatting buttons and previewed', async ({ page }) => {
+	const api = await open(page, '/releases/release-1');
+	await write(page).click();
+	const dialog = page.getByRole('dialog', { name: 'Your review' });
+	const text = dialog.getByLabel('Review (optional)');
+	await dialog.getByLabel('Score, 0 to 100').fill('70');
+	await text.fill('Loud');
+	await text.selectText();
+	await dialog.getByRole('button', { name: 'Bold' }).click();
+	await expect(text).toHaveValue('**Loud**');
+	await expect(text).toBeFocused();
+	await page.keyboard.press('ControlOrMeta+z');
+	await expect(text).toHaveValue('Loud');
+	await text.selectText();
+	await page.keyboard.press('ControlOrMeta+i');
+	await expect(text).toHaveValue('_Loud_');
+	await text.fill('- one');
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('two');
+	await expect(text).toHaveValue('- one\n- two');
+	await dialog.getByRole('button', { name: 'Preview' }).press('Enter');
+	const preview = dialog.getByRole('region', { name: 'Preview' });
+	await expect(preview.getByRole('listitem')).toHaveText(['one', 'two']);
+	await expect(text).toBeHidden();
+	await dialog.getByRole('button', { name: 'Preview' }).press('Enter');
+	await expect(text).toHaveValue('- one\n- two');
+	await dialog.getByRole('button', { name: 'Save review' }).click();
+	await expect(dialog).toBeHidden();
+	expect(api.reviews[0].text_markdown).toBe('- one\n- two');
 });
 
 test('the mark is removed from a reviewed release, which stays listened', async ({ page }) => {
 	await open(page, '/releases/release-1');
 	const form = page.getByRole('form', { name: 'Your review' });
-	await page.getByRole('button', { name: 'Mark as listened', exact: true }).click();
-	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
+	await listened(page).click();
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'true');
+	await write(page).click();
 	await form.getByLabel('Score, 0 to 100').fill('70');
 	await form.getByRole('button', { name: 'Save review' }).click();
-	await expect(page.getByText('Also marked as listened')).toBeVisible();
+	await expect(form).toBeHidden();
+	await expectHint(
+		page,
+		listened(page),
+		'Reviewed, and marked as listened. Press to remove the mark'
+	);
 
-	await page.getByRole('button', { name: 'Remove mark' }).click();
-	await expect(page.getByText('Also marked as listened')).toBeHidden();
-	await expect(page.getByText('Listened, because you reviewed it')).toBeVisible();
+	await listened(page).press('Enter');
+	await expect(listened(page)).toHaveAttribute('aria-disabled', 'true');
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'true');
+	await expect(listened(page)).toBeFocused();
 
+	await rewrite(page).click();
 	await page.getByRole('button', { name: 'Delete review' }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete review' }).click();
-	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a release is added to and removed from your lists', async ({ page }) => {
@@ -400,13 +466,20 @@ test('a release is added to and removed from your lists', async ({ page }) => {
 	const holding = page.getByRole('list', { name: 'Your lists with this release' });
 	const form = page.getByRole('form', { name: 'Add to a list' });
 	await expect(holding.getByRole('link')).toHaveText(['Winter']);
+	const add = page.getByRole('button', { name: 'Add to a list' });
+	await add.click();
 	await expectLists(page, ['New list', 'Summer']);
 
 	await form.getByLabel('Name').fill('Spring');
 	await form.getByRole('button', { name: 'Add' }).click();
+	await expect(form).toBeHidden();
+	await expect(add).toBeFocused();
 	await expect(page.getByText('Added to Spring.')).toBeVisible();
 	await expect(holding.getByRole('link')).toHaveText(['Spring', 'Winter']);
+	await add.click();
 	await expectLists(page, ['New list', 'Summer']);
+	await form.getByLabel('Name').press('Escape');
+	await expect(form).toBeHidden();
 
 	await page.getByRole('button', { name: 'Remove from Spring' }).press('Enter');
 	await expect(page.getByText('Removed from Spring.')).toBeVisible();
@@ -415,6 +488,7 @@ test('a release is added to and removed from your lists', async ({ page }) => {
 	await page.keyboard.press('Enter');
 	await expect(holding).toBeHidden();
 	await expect(page.getByRole('region', { name: 'Your lists' })).toBeFocused();
+	await add.click();
 	await expectLists(page, ['New list', 'Spring', 'Winter', 'Summer']);
 	expect(api.holding).toEqual({});
 });
@@ -424,6 +498,7 @@ test('a list that gained the release elsewhere is explained and moved over', asy
 	api.holding = {};
 	await open(page, '/releases/release-1', { api });
 	const form = page.getByRole('form', { name: 'Add to a list' });
+	await page.getByRole('button', { name: 'Add to a list' }).click();
 	await listPicker(page).fill('nothing');
 	await expect(form.getByText('Nothing found.')).toBeVisible();
 	await listPicker(page).fill('wint');
@@ -437,8 +512,9 @@ test('a list that gained the release elsewhere is explained and moved over', asy
 	api.holding = { 'list-1': 'held-1' };
 	await form.getByRole('button', { name: 'Add' }).click();
 	await expect(form.getByRole('alert')).toHaveText('Release is already in the list.');
-	await expect(page.getByRole('button', { name: 'Remove from Winter' })).toBeVisible();
 	await expectLists(page, ['New list']);
+	await page.getByRole('button', { name: 'Close' }).click();
+	await expect(page.getByRole('button', { name: 'Remove from Winter' })).toBeVisible();
 });
 
 test('a new list is not created twice when adding to it fails', async ({ page }) => {
@@ -448,6 +524,7 @@ test('a new list is not created twice when adding to it fails', async ({ page })
 		failing ? route.fulfill({ status: 503, body: 'busy' }) : api.answer(route)
 	);
 	const form = page.getByRole('form', { name: 'Add to a list' });
+	await page.getByRole('button', { name: 'Add to a list' }).click();
 	await form.getByLabel('Name').fill('Spring');
 	await form.getByRole('button', { name: 'Add' }).click();
 	await expect(form.getByRole('alert')).toBeVisible();
@@ -562,8 +639,12 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await card.getByRole('button', { name: 'Reviewed: details of Release 1' }).press('Enter');
 	const details = page.getByRole('dialog', { name: 'Release 1' });
 	await expect(details.getByText('Average score')).toHaveCount(0);
-	await details.getByRole('button', { name: 'Edit' }).click();
-	await expect(details.getByLabel('Score, 0 to 100')).toBeVisible();
+	await details.getByRole('button', { name: /your review$|a review$/ }).click();
+	const editor = page.getByRole('dialog', { name: 'Your review' });
+	await expect(editor.getByLabel('Score, 0 to 100')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(editor).toHaveCount(0);
+	await expect(details).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(details).toHaveCount(0);
 	await expect(card.getByRole('button', { name: /^Reviewed/ })).toBeFocused();
@@ -619,16 +700,20 @@ test('listened releases can be unmarked with the keyboard', async ({ page }) => 
 	await expect(row(4).getByRole('definition')).toHaveText('80');
 	await expect(row(3).getByRole('definition')).toHaveCount(0);
 	const details = page.getByRole('dialog');
-	const unmark = async (button: string) => {
-		await details.getByRole('button', { name: 'Edit' }).press('Enter');
-		await details.getByRole('button', { name: button }).press('Enter');
-		await expect(details.getByRole('button', { name: button })).toHaveCount(0);
+	const unmark = async (reviewed = false) => {
+		const button = details.getByRole('button', { name: 'Listened', exact: true });
+		await button.press('Enter');
+		await expect(button).toHaveAttribute(
+			reviewed ? 'aria-disabled' : 'aria-pressed',
+			String(reviewed)
+		);
+		await expect(button).not.toHaveClass(/busy/);
 		await page.keyboard.press('Escape');
 	};
 
 	await page.getByRole('button', { name: 'Listened: details of Release 3' }).press('Enter');
 	await expect(details.getByText('December 1, 2026')).toBeVisible();
-	await unmark('Unmark as listened');
+	await unmark();
 	await expect(listed).toHaveText(['Release 1', 'Release 2', 'Release 4']);
 	await expect(page.getByText('Release 3 is no longer listened.')).toBeVisible();
 	await expect(page.getByText('You have listened to 3 releases')).toBeVisible();
@@ -636,13 +721,13 @@ test('listened releases can be unmarked with the keyboard', async ({ page }) => 
 
 	await page.keyboard.press('Enter');
 	await expect(details.getByText('Fine')).toBeVisible();
-	await unmark('Remove mark');
+	await unmark(true);
 	await expect(listed).toHaveText(['Release 2', 'Release 1', 'Release 4']);
 	await expect(page.getByText('You have listened to 3 releases')).toBeVisible();
 
 	api.reviewed = [];
 	await page.getByRole('button', { name: 'Listened: details of Release 2' }).press('Enter');
-	await unmark('Unmark as listened');
+	await unmark();
 	await expect(listed).toHaveCount(0);
 	await expect(page.getByRole('region', { name: 'Listened releases' })).toBeFocused();
 });
@@ -655,32 +740,27 @@ test('listened asks visitors to sign in', async ({ page }) => {
 
 test('a release is saved to listen to, and leaves the list when it is heard', async ({ page }) => {
 	await open(page, '/releases/release-1');
-	const add = page.getByRole('button', { name: 'Add to listen list' });
-	const remove = page.getByRole('button', { name: 'Remove from listen list' });
-	const mark = page.getByRole('button', { name: 'Mark as listened', exact: true });
-	await add.press('Enter');
-	await expect(page.getByText('On your listen list')).toBeVisible();
-	await expect(remove).toBeFocused();
+	await toListen(page).press('Enter');
+	await expect(toListen(page)).toHaveAttribute('aria-pressed', 'true');
+	await expect(toListen(page)).toBeFocused();
 	await page.keyboard.press('Enter');
-	await expect(page.getByText('On your listen list')).toBeHidden();
-	await expect(add).toBeFocused();
+	await expect(toListen(page)).toHaveAttribute('aria-pressed', 'false');
 
-	await add.click();
-	await expect(remove).toBeVisible();
-	await mark.click();
-	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
-	await expect(remove).toBeHidden();
-	await expect(add).toBeHidden();
+	await toListen(page).click();
+	await expect(toListen(page)).toHaveAttribute('aria-pressed', 'true');
+	await listened(page).click();
+	await expect(listened(page)).toHaveAttribute('aria-pressed', 'true');
+	await expect(toListen(page)).toBeHidden();
 
-	await page.getByRole('button', { name: 'Unmark as listened' }).click();
-	await add.click();
-	await expect(remove).toBeVisible();
+	await listened(page).click();
+	await toListen(page).click();
+	await expect(toListen(page)).toHaveAttribute('aria-pressed', 'true');
+	await write(page).click();
 	const form = page.getByRole('form', { name: 'Your review' });
 	await form.getByLabel('Score, 0 to 100').fill('70');
 	await form.getByRole('button', { name: 'Save review' }).click();
-	await expect(page.getByText('Listened, because you reviewed it')).toBeVisible();
-	await expect(remove).toBeHidden();
-	await expect(add).toBeHidden();
+	await expect(listened(page)).toHaveAttribute('aria-disabled', 'true');
+	await expect(toListen(page)).toBeHidden();
 });
 
 test('releases to listen to are listed and removed with the keyboard', async ({ page }) => {
@@ -730,15 +810,18 @@ test('an unsaved review survives a session that ends', async ({ page }) => {
 	await page.addInitScript(() => localStorage.setItem('signed-in-user', 'user-1'));
 	await page.goto('/releases/release-1');
 	const form = page.getByRole('form', { name: 'Your review' });
-	const text = form.getByLabel('Review, in Markdown (optional)');
+	const text = form.getByLabel('Review (optional)');
+	await write(page).click();
 	await form.getByLabel('Score, 0 to 100').fill('70');
 	await text.fill('A long text');
 	ended = true;
 	await form.getByRole('button', { name: 'Save review' }).click();
+	await expect(form).toBeHidden();
 	await page.getByRole('main').getByRole('link', { name: 'Sign in' }).click();
 	await page.getByLabel('Username').fill('ann');
 	await page.getByLabel('Password').fill('secret');
 	await page.getByRole('main').getByRole('button', { name: 'Sign in' }).click();
+	await write(page).click();
 	await expect(text).toHaveValue('A long text');
 	await expect(form.getByLabel('Score, 0 to 100')).toHaveValue('70');
 	await form.getByRole('button', { name: 'Save review' }).click();
@@ -746,6 +829,7 @@ test('an unsaved review survives a session that ends', async ({ page }) => {
 	await page.getByRole('link', { name: 'Tags' }).click();
 	await expect(page).toHaveURL('/tags');
 	await page.goBack();
+	await rewrite(page).click();
 	await expect(text).toHaveValue('A long text');
 });
 
@@ -758,8 +842,9 @@ test('text typed while a review is being saved stays', async ({ page }) => {
 		await api.answer(route);
 	});
 	const form = page.getByRole('form', { name: 'Your review' });
-	const text = form.getByLabel('Review, in Markdown (optional)');
+	const text = form.getByLabel('Review (optional)');
 	const button = form.getByRole('button', { name: 'Save review' });
+	await write(page).click();
 	await form.getByLabel('Score, 0 to 100').fill('70');
 	await text.fill('First');
 	await button.press('Enter');
@@ -767,7 +852,7 @@ test('text typed while a review is being saved stays', async ({ page }) => {
 	await expect(button).toBeFocused();
 	await text.fill('First and second');
 	save();
-	await expect(page.getByText('Review saved.')).toBeVisible();
+	await expect(form.getByText('Review saved.')).toBeVisible();
 	await expect(text).toHaveValue('First and second');
 	expect(api.reviews[0].text_markdown).toBe('First');
 });

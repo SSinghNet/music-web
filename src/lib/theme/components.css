@@ -47,6 +47,49 @@
 	color: var(--color-text);
 }
 
+.icon-button {
+	inline-size: var(--button-size);
+	padding: 0;
+}
+
+.icon-button svg {
+	display: block;
+}
+
+.icon-button[aria-pressed='true'],
+.icon-button[aria-pressed='true']:hover {
+	border-color: var(--badge-background);
+	background: var(--choice-chosen-background);
+	color: var(--color-text);
+}
+
+.icon-button[aria-disabled='true']:not(.busy) {
+	cursor: default;
+}
+
+.tooltip {
+	max-inline-size: var(--tooltip-max-width);
+	border-radius: var(--card-radius);
+	padding: var(--tooltip-padding);
+	background: var(--tooltip-background);
+	color: var(--tooltip-text);
+	font-size: var(--font-size-small);
+}
+
+.dialog.wide {
+	inline-size: 100%;
+}
+
+.dialog-close {
+	position: absolute;
+	inset-block-start: calc(var(--dialog-padding) - var(--space-small));
+	inset-inline-end: calc(var(--dialog-padding) - var(--space-small));
+}
+
+.dialog:has(.dialog-close) .dialog-title {
+	padding-inline-end: var(--button-size);
+}
+
 .button:disabled {
 	opacity: var(--button-disabled-opacity);
 	cursor: not-allowed;
@@ -70,7 +113,14 @@ a.button:any-link {
 	text-decoration: none;
 }
 
+.menu-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .button.menu-trigger {
+	max-inline-size: 100%;
 	display: inline-flex;
 	align-items: center;
 }

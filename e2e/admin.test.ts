@@ -192,6 +192,13 @@ test('pending filters stay in the address and go to the API', async ({ page }) =
 	expect(sent.getAll('sources')).toEqual(['nme']);
 	expect(sent.get('created_from.year')).toBe('2026');
 	expect(sent.has('created_to.year')).toBe(false);
+	await form.getByLabel('Created to').fill('not a date');
+	await form.getByRole('link', { name: 'Clear filters' }).click();
+	await expect(page).toHaveURL('/admin/pending');
+	await expect(form.getByLabel('Created to')).toHaveValue('');
+	await expect(form.getByLabel('Created from')).toHaveValue('');
+	await expect(form.getByLabel('Search titles and artists')).toHaveValue('');
+	await expect(form.getByLabel('Escalated')).not.toBeChecked();
 });
 
 test('items are dismissed after a question, and retried by source', async ({ page }) => {

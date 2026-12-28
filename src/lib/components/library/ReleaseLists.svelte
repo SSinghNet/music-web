@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Plus from '@lucide/svelte/icons/plus';
+	import X from '@lucide/svelte/icons/x';
 	import { resolve } from '$app/paths';
 	import { ApiError } from '#lib/api/errors.ts';
 	import {
@@ -11,11 +13,12 @@
 	} from '#lib/api/library.ts';
 	import { ActionButton, ActionForm, Loaded } from '#lib/components/shared/index.ts';
 	import {
-		Cluster,
 		Collection,
 		Combobox,
-		Heading,
+		Dialog,
+		IconButton,
 		Message,
+		Section,
 		Stack,
 		TextField
 	} from '#lib/components/ui/index.ts';
@@ -23,6 +26,8 @@
 	import { neighbours, restoreFocus } from './focus.ts';
 
 	let { releaseId }: { releaseId: string } = $props();
+
+	const uid = $props.id();
 
 	const lists = new Resource(() => listMyLists(releaseId));
 	const holding = $derived(lists.value?.filter(({ itemId }) => itemId !== '') ?? []);
@@ -32,6 +37,7 @@
 	let chosen = $state('');
 	let name = $state('');
 	let message = $state('');
+	let adding = $state(false);
 
 	function setItem(listId: string, itemId: string) {
 		lists.value = lists.value?.map((mine) =>
@@ -47,6 +53,7 @@
 			setItem(list.id, item.id);
 			message = `Added to ${list.name}.`;
 			chosen = '';
+			adding = false;
 		} catch (error) {
 			if (error instanceof ApiError && error.status === 409) {
 				await lists.load();
@@ -79,30 +86,49 @@
 	}
 </script>
 
-<section bind:this={region} tabindex="-1" aria-label="Your lists">
-	<Heading level={3}>Your lists</Heading>
+<Section title="Your lists" bind:element={region}>
+	{#snippet aside()}
+		<IconButton
+			id={uid}
+			icon={Plus}
+			label="Add to a list"
+			kind="quiet"
+			disabled={!lists.value}
+			onclick={() => (adding = true)}
+		/>
+	{/snippet}
 	<Loaded resource={lists}>
 		{#snippet children()}
 			<Stack>
 				{#if holding.length > 0}
-					<p>This release is in:</p>
 					<Collection
 						items={holding}
 						key={({ list }) => list.id}
 						label="Your lists with this release"
+						rows
 					>
 						{#snippet item(mine)}
-							<div id={mine.itemId}>
-								<Cluster>
-									<a href={resolve('/lists/[id]', { id: mine.list.id })}>{mine.list.name}</a>
-									<ActionButton label="Remove from {mine.list.name}" action={() => remove(mine)}>
-										Remove
-									</ActionButton>
-								</Cluster>
+							<div class="list" id={mine.itemId}>
+								<a href={resolve('/lists/[id]', { id: mine.list.id })}>{mine.list.name}</a>
+								<ActionButton
+									icon={X}
+									label="Remove from {mine.list.name}"
+									kind="quiet"
+									action={() => remove(mine)}
+								/>
 							</div>
 						{/snippet}
 					</Collection>
+				{:else}
+					<p class="none">Not in any of your lists.</p>
 				{/if}
+				<Message>{message}</Message>
+			</Stack>
+			<Dialog
+				title="Add to a list"
+				bind:open={adding}
+				returnFocus={() => document.getElementById(uid)}
+			>
 				<ActionForm label="Add to a list" submitLabel="Add" action={add} fields={{ name: 'Name' }}>
 					<Combobox
 						label="List"
@@ -117,8 +143,21 @@
 						<TextField label="Name" name="name" required bind:value={name} />
 					{/if}
 				</ActionForm>
-				<Message>{message}</Message>
-			</Stack>
+			</Dialog>
 		{/snippet}
 	</Loaded>
-</section>
+</Section>
+
+<style>
+	.list {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-small);
+		margin-block: calc(-1 * var(--space-small));
+	}
+
+	.none {
+		color: var(--color-text-muted);
+	}
+</style>

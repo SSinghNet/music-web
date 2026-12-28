@@ -22,6 +22,7 @@
 	import ListItemControls from '#lib/components/library/ListItemControls.svelte';
 	import ReleaseLists from '#lib/components/library/ReleaseLists.svelte';
 	import ReviewDates from '#lib/components/library/ReviewDates.svelte';
+	import MarkdownEditor from '#lib/components/library/MarkdownEditor.svelte';
 	import ReviewEditor from '#lib/components/library/ReviewEditor.svelte';
 	import { Collection } from '#lib/components/ui/index.ts';
 	import { nothing, pagerOf, succeed } from './fakes.ts';
@@ -100,6 +101,10 @@
 	<State label="Empty">
 		<ListItems listId="sample-list" pager={pagerOf<ListItem>([])} editable />
 	</State>
+</Sample>
+
+<Sample {folder} name="MarkdownEditor">
+	<MarkdownEditor label="Text" name="markdown" value={data.markdown} />
 </Sample>
 
 <Sample {folder} name="MyRelease">

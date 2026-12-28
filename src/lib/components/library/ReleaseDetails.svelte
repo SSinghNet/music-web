@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { tick, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
 	import { getReleaseState, type Review } from '#lib/api/library.ts';
 	import { Loaded } from '#lib/components/shared/index.ts';
-	import { Button, Fact, FactList, Stack } from '#lib/components/ui/index.ts';
+	import { Fact, FactList, Stack } from '#lib/components/ui/index.ts';
 	import { formatLocalDay, formatNumber } from '#lib/format.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
@@ -25,16 +25,6 @@
 		const own = me !== undefined && (!review?.user || review.user.id === me);
 		return own ? new Resource(() => getReleaseState(release.id)) : undefined;
 	});
-
-	let editing = $state(false);
-	let region = $state<HTMLElement>();
-
-	async function show(form: boolean) {
-		if (!form) await mine?.load();
-		editing = form;
-		await tick();
-		region?.focus();
-	}
 </script>
 
 {#snippet average()}
@@ -43,36 +33,32 @@
 	{/if}
 {/snippet}
 
-<div bind:this={region} tabindex="-1" role="group" aria-label="Details">
+<div role="group" aria-label="Details">
 	<Stack>
 		{#if mine}
 			<Loaded resource={mine}>
 				{#snippet children(state)}
-					{#if editing}
-						<MyRelease
-							releaseId={release.id}
-							lists={false}
-							onreviewchange={async () => onchange?.()}
-							onlistenedchange={onchange}
-						/>
-					{:else}
-						<FactList>
-							{#if state.review}<Fact term="Your score">{state.review.score}</Fact>{/if}
-							{@render average()}
-							{#if state.listened_at}
-								<Fact term="Listened">{formatLocalDay(state.listened_at)}</Fact>
-							{/if}
-							{#if state.review}
-								<Fact term="Reviewed"><ReviewDates review={state.review} /></Fact>
-							{/if}
-						</FactList>
-						{#if state.review?.text_markdown}
-							<ReviewText markdown={state.review.text_markdown} />
-						{:else if !state.review && !state.listened_at}
-							<p>You have not listened to this yet.</p>
+					<FactList>
+						{#if state.review}<Fact term="Your score">{state.review.score}</Fact>{/if}
+						{@render average()}
+						{#if state.listened_at}
+							<Fact term="Listened">{formatLocalDay(state.listened_at)}</Fact>
 						{/if}
+						{#if state.review}
+							<Fact term="Reviewed"><ReviewDates review={state.review} /></Fact>
+						{/if}
+					</FactList>
+					{#if state.review?.text_markdown}
+						<ReviewText markdown={state.review.text_markdown} />
+					{:else if !state.review && !state.listened_at}
+						<p>You have not listened to this yet.</p>
 					{/if}
-					<div><Button onclick={() => show(!editing)}>{editing ? 'Done' : 'Edit'}</Button></div>
+					<MyRelease
+						releaseId={release.id}
+						resource={mine}
+						onreviewchange={async () => onchange?.()}
+						onlistenedchange={onchange}
+					/>
 				{/snippet}
 			</Loaded>
 		{:else}

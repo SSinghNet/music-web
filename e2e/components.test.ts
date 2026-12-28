@@ -183,7 +183,7 @@ test('sends nothing but the start of the session when the admin uses it', async 
 		'POST /v1/auth/refresh',
 		'GET /v1/me'
 	]);
-	await expect(page.getByRole('button', { name: 'Root', exact: true })).toBeVisible();
+	await expect(page.getByRole('banner').getByRole('button', { name: 'Root' })).toBeVisible();
 });
 
 test('the account menu at the top works', async ({ page }) => {
@@ -193,13 +193,13 @@ test('the account menu at the top works', async ({ page }) => {
 		route.fulfill({ json: { releases: [], next_page_token: '', total_size: 0 } })
 	);
 	await open(page);
-	await page.getByRole('button', { name: 'Root', exact: true }).click();
+	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();
 	await page.getByRole('menuitem', { name: 'Listened' }).click();
 	await expect(page).toHaveURL(/\/listened$/);
 	await expect(page.getByText('Nothing found.')).toBeVisible();
 
 	await open(page);
-	await page.getByRole('button', { name: 'Root', exact: true }).click();
+	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();
 	await page.getByRole('menuitem', { name: 'Sign out' }).click();
 	await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
 });
@@ -232,7 +232,7 @@ test('the rest of the site still loads after leaving', async ({ page }) => {
 		})
 	);
 	await open(page);
-	const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tags' });
+	const link = page.getByRole('banner').getByRole('link', { name: 'Tags' });
 	await link.hover();
 	await link.click();
 	await expect(page.getByRole('link', { name: 'real rock' })).toBeVisible();

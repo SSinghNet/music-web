@@ -15,6 +15,7 @@ export { default as Fact } from './Fact.svelte';
 export { default as FactList } from './FactList.svelte';
 export { default as FileField } from './FileField.svelte';
 export { default as Heading } from './Heading.svelte';
+export { default as IconButton } from './IconButton.svelte';
 export { default as Image } from './Image.svelte';
 export { default as Menu } from './Menu.svelte';
 export { default as MenuItem } from './MenuItem.svelte';

@@ -25,6 +25,8 @@
 	import { Collection, Heading } from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
+	import { MyRelease } from '#lib/components/library/index.ts';
+	import { succeed } from './fakes.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
@@ -166,7 +168,11 @@
 					musicbrainz_votes: 0
 				}
 			}}
-		/>
+		>
+			{#snippet activity()}
+				<MyRelease releaseId="sample-release" onreviewchange={succeed} />
+			{/snippet}
+		</ReleaseHeader>
 	</State>
 	<State label="Missing image, nothing known">
 		<ReleaseHeader release={{ ...data.bareRelease, cover_url: '' }} />

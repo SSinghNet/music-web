@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { deleteUserReview } from '#lib/api/admin.ts';
 	import { ActionButton } from '#lib/components/shared/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
@@ -19,11 +20,11 @@
 {#if session.admin}
 	<div id={rowId(reviewId)}>
 		<ActionButton
+			icon={Trash2}
+			label="Remove review"
 			kind="quiet"
 			action={remove}
 			question="Remove this review? This cannot be undone."
-		>
-			Remove review
-		</ActionButton>
+		/>
 	</div>
 {/if}
