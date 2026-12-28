@@ -5,15 +5,18 @@
 	import { formatNumber } from '#lib/format.ts';
 	import { plainText } from '#lib/markdown.ts';
 	import ReviewDates from './ReviewDates.svelte';
+	import ReviewText from './ReviewText.svelte';
 	import UserLink from './UserLink.svelte';
 
-	let { review, children }: { review: Review; children?: Snippet } = $props();
+	type Props = { review: Review; full?: boolean; children?: Snippet };
+
+	let { review, full = false, children }: Props = $props();
 
 	const reviewer = $derived(review.user?.display_name || review.user?.username);
 	const text = $derived(plainText(review.text_markdown));
 </script>
 
-<article class="review-entry">
+<article class={['review-entry', { full }]}>
 	<div class="score">
 		<span class="term">Score</span>
 		{formatNumber(review.score)}
@@ -27,7 +30,7 @@
 			</div>
 			{#if children}<div class="more">{@render children()}</div>{/if}
 		</div>
-		{#if text}
+		{#if text && !full}
 			<p class="excerpt">{text}</p>
 			<a
 				class="read"
@@ -38,12 +41,37 @@
 			</a>
 		{/if}
 	</div>
+	{#if full && review.text_markdown}
+		<div class="text"><ReviewText markdown={review.text_markdown} /></div>
+	{/if}
 </article>
 
 <style>
 	.review-entry {
 		display: grid;
 		grid-template-columns: var(--review-score-width) minmax(0, 1fr);
+	}
+
+	.full {
+		--review-score-size: var(--review-score-size-full);
+		--review-score-width: var(--review-score-width-full);
+		--review-meter-width: var(--review-meter-width-full);
+
+		align-items: center;
+		row-gap: var(--review-text-gap);
+	}
+
+	.full .top {
+		align-items: center;
+	}
+
+	.full .byline {
+		display: block;
+	}
+
+	.text {
+		grid-column: 1 / -1;
+		max-inline-size: var(--reading-width);
 	}
 
 	.score {

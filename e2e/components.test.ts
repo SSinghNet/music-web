@@ -138,8 +138,8 @@ for (const width of [390, 1280]) {
 
 test('an address with a component opens at it, also when signed in', async ({ page }) => {
 	await signInAsAdmin(page);
-	await page.goto('/components#library-ReviewCard');
-	await expect(page.locator('#library-ReviewCard')).toBeInViewport({ timeout: 20_000 });
+	await page.goto('/components#library-ReviewEntry');
+	await expect(page.locator('#library-ReviewEntry')).toBeInViewport({ timeout: 20_000 });
 });
 
 test('every link in the contents leads to a sample', async ({ page }) => {
@@ -153,9 +153,9 @@ test('every link in the contents leads to a sample', async ({ page }) => {
 				.filter((id) => !document.getElementById(id))
 		);
 	expect(missing).toEqual([]);
-	await page.getByRole('link', { name: 'ReviewCard', exact: true }).click();
-	await expect(page).toHaveURL(/#library-ReviewCard$/);
-	await expect(page.locator('#library-ReviewCard')).toBeInViewport();
+	await page.getByRole('link', { name: 'ReviewEntry', exact: true }).click();
+	await expect(page).toHaveURL(/#library-ReviewEntry$/);
+	await expect(page.locator('#library-ReviewEntry')).toBeInViewport();
 });
 
 test('sends nothing when every control is used', async ({ page }) => {

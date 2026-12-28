@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import Check from '@lucide/svelte/icons/check';
-	import SquarePen from '@lucide/svelte/icons/square-pen';
 	import { untrack } from 'svelte';
 	import {
 		getReleaseState,
@@ -12,10 +11,10 @@
 		type ReleaseState
 	} from '#lib/api/library.ts';
 	import { ActionButton, Loaded } from '#lib/components/shared/index.ts';
-	import { Cluster, Dialog, IconButton, Message, Stack } from '#lib/components/ui/index.ts';
+	import { Cluster, Message, Stack } from '#lib/components/ui/index.ts';
 	import { formatLocalDay } from '#lib/format.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
-	import ReviewEditor from './ReviewEditor.svelte';
+	import EditReview from './EditReview.svelte';
 
 	type Props = {
 		releaseId: string;
@@ -26,12 +25,9 @@
 
 	let { releaseId, resource, onreviewchange, onlistenedchange }: Props = $props();
 
-	const uid = $props.id();
-
 	const mine = untrack(() => resource) ?? new Resource(() => getReleaseState(releaseId));
 	const review = $derived(mine.value?.review);
 
-	let writing = $state(false);
 	let message = $state('');
 
 	function listenedHint({ listened_at, marked }: ReleaseState): string {
@@ -89,34 +85,17 @@
 						action={state.to_listen_at ? unsave : save}
 					/>
 				{/if}
-				<IconButton
-					id={uid}
-					icon={SquarePen}
-					label={review ? 'Edit your review' : 'Write a review'}
-					onclick={() => {
-						message = '';
-						writing = true;
-					}}
-				/>
-			</Cluster>
-			<Dialog
-				title="Your review"
-				wide
-				bind:open={writing}
-				returnFocus={() => document.getElementById(uid)}
-			>
-				<ReviewEditor
+				<EditReview
 					{releaseId}
 					{review}
+					bind:message
 					onchange={async (changed) => {
 						mine.value = { ...state, review: changed };
 						await Promise.all([onreviewchange(), refreshMarks()]);
-						message = changed ? 'Review saved.' : 'Review deleted.';
 					}}
-					onfinish={() => (writing = false)}
 				/>
-			</Dialog>
+			</Cluster>
 		{/snippet}
 	</Loaded>
-	<Message>{writing ? '' : message}</Message>
+	<Message>{message}</Message>
 </Stack>

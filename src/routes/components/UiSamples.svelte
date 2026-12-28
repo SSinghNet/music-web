@@ -3,6 +3,7 @@
 	import {
 		Avatar,
 		Badge,
+		Breadcrumbs,
 		Button,
 		Checkbox,
 		CheckboxGroup,
@@ -26,6 +27,7 @@
 		Message,
 		NavLinks,
 		RangeSlider,
+		ReadingPage,
 		Section,
 		Select,
 		Stack,
@@ -90,6 +92,27 @@
 <Sample {folder} name="Badge">
 	<State label="Normal"><Badge>New</Badge></State>
 	<State label="Long text"><Badge>{data.longText}</Badge></State>
+</Sample>
+
+<Sample {folder} name="Breadcrumbs">
+	<State label="Normal">
+		<Breadcrumbs
+			trail={[
+				{ name: 'Releases', href: resolve('/releases') },
+				{ name: 'Sample Album', href: resolve('/releases/[id]', { id: 'sample-release' }) },
+				{ name: 'Review by Sample User' }
+			]}
+		/>
+	</State>
+	<State label="Long text">
+		<Breadcrumbs
+			trail={[
+				{ name: data.longText, href: resolve('/releases') },
+				{ name: data.longText, href: resolve('/releases/[id]', { id: 'sample-release' }) },
+				{ name: data.longText }
+			]}
+		/>
+	</State>
 </Sample>
 
 <Sample {folder} name="Button">
@@ -343,6 +366,10 @@
 		bind:from={rangeFrom}
 		bind:to={rangeTo}
 	/>
+</Sample>
+
+<Sample {folder} name="ReadingPage">
+	<ReadingPage><p>{data.longText}</p></ReadingPage>
 </Sample>
 
 <Sample {folder} name="Section">

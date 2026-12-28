@@ -1,3 +1,4 @@
+export { default as EditReview } from './EditReview.svelte';
 export { default as ListCard } from './ListCard.svelte';
 export { default as ListEditor } from './ListEditor.svelte';
 export { default as Listened } from './Listened.svelte';
@@ -7,8 +8,8 @@ export { default as PlainText } from './PlainText.svelte';
 export { default as ReleaseLists } from './ReleaseLists.svelte';
 export { default as ReleaseActivity } from './ReleaseActivity.svelte';
 export { default as ReleaseDetails } from './ReleaseDetails.svelte';
-export { default as ReviewCard } from './ReviewCard.svelte';
 export { default as ReviewEntry } from './ReviewEntry.svelte';
+export { default as ReviewHeader } from './ReviewHeader.svelte';
 export { default as ReviewText } from './ReviewText.svelte';
 export { default as ToListen } from './ToListen.svelte';
 export { default as UserCharts } from './UserCharts.svelte';

@@ -89,6 +89,20 @@
 	--review-score-width: 4rem;
 	--review-excerpt-lines: 3;
 	--review-meter-width: 2.75rem;
+	--review-score-size-full: 3rem;
+	--review-score-width-full: 6rem;
+	--review-meter-width-full: 4.5rem;
+	--review-text-gap: 1.5rem;
+	--review-page-width: 48rem;
+	--review-cover-size: clamp(7rem, 26vw, 12rem);
+	--review-title-size: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+	--review-header-padding: clamp(0.75rem, 2vw, 1.25rem);
+	--review-paragraph-gap: 1rem;
+	--quote-border: 3px solid var(--badge-background);
+	--code-background: light-dark(rgb(24 26 28 / 0.08), rgb(229 230 228 / 0.1));
+	--breadcrumb-min-width: 3rem;
+	--breadcrumb-gap: 0.375rem;
+	--breadcrumb-padding: 0.25rem;
 	--editor-size: 16rem;
 	--editor-tools-padding: 0.25rem;
 	--tooltip-background: light-dark(#222426, #e5e6e4);
@@ -107,6 +121,7 @@
 	--row-border: 1px solid light-dark(rgb(24 26 28 / 0.15), rgb(229 230 228 / 0.15));
 	--row-padding: 0.375rem;
 	--reading-line-height: 1.5;
+	--reading-line-height-full: 1.65;
 
 	--badge-background: #f2545b;
 	--badge-text: #181a1c;

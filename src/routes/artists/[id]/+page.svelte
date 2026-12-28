@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import AdminArtistLink from '#lib/components/admin/AdminArtistLink.svelte';
 	import {
 		FilteredReleases,
@@ -7,7 +8,7 @@
 		SourcedText
 	} from '#lib/components/catalog/index.ts';
 	import { Loaded, PageTitle } from '#lib/components/shared/index.ts';
-	import { Fact, FactList, Heading, Image, Stack } from '#lib/components/ui/index.ts';
+	import { Breadcrumbs, Fact, FactList, Heading, Image, Stack } from '#lib/components/ui/index.ts';
 	import { formatDate } from '#lib/format.ts';
 	import type { PageProps } from './$types';
 
@@ -18,6 +19,7 @@
 	{#snippet children(artist)}
 		{const began = $derived(formatDate(artist.begin_date))}
 		{const ended = $derived(formatDate(artist.end_date))}
+		<Breadcrumbs trail={[{ name: 'Artists', href: resolve('/artists') }, { name: artist.name }]} />
 		<Stack as="article">
 			<PageTitle title={artist.name} />
 			<AdminArtistLink artistId={artist.id} />

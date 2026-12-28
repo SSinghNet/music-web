@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import AdminReleaseLink from '#lib/components/admin/AdminReleaseLink.svelte';
 	import RemoveReview from '#lib/components/admin/RemoveReview.svelte';
 	import {
@@ -10,6 +11,7 @@
 	import { MyRelease, ReleaseLists, ReviewEntry } from '#lib/components/library/index.ts';
 	import { Loaded, PagedCollection, SignedIn } from '#lib/components/shared/index.ts';
 	import {
+		Breadcrumbs,
 		Button,
 		Collection,
 		Columns,
@@ -39,6 +41,9 @@
 <Loaded resource={data.release} title="Release">
 	{#snippet children(release)}
 		{const links = $derived(release.links.filter(({ type }) => type !== 'review'))}
+		<Breadcrumbs
+			trail={[{ name: 'Releases', href: resolve('/releases') }, { name: release.title }]}
+		/>
 		<Stack as="article">
 			<ReleaseHeader {release}>
 				<AdminReleaseLink releaseId={release.id} />

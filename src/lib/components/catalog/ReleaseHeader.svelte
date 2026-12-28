@@ -5,6 +5,7 @@
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate, formatDuration } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
+	import CoverTint from './CoverTint.svelte';
 	import NewMusicMentions from './NewMusicMentions.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 	import ReleaseTracks from './ReleaseTracks.svelte';
@@ -25,7 +26,7 @@
 <div>
 	{#if release.new_music.length > 0}<NewMusicMentions mentions={release.new_music} />{/if}
 	<header class={['release-header', { tabbed: release.new_music.length > 0 }]}>
-		{#if release.cover_url}<img class="tint" src={release.cover_url} alt="" />{/if}
+		<CoverTint src={release.cover_url} />
 		<div class="main">
 			<div class="cover">
 				<ReleaseCover src={release.cover_url} type={release.type} alt="Cover of {release.title}" />
@@ -95,18 +96,6 @@
 
 	.release-header :global(a:hover) {
 		text-decoration: underline;
-	}
-
-	.tint {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		inline-size: 100%;
-		block-size: 100%;
-		object-fit: cover;
-		filter: var(--card-tint-filter);
-		opacity: var(--card-tint-strength);
-		scale: 1.5;
 	}
 
 	.main {

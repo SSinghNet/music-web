@@ -131,6 +131,8 @@ class Api {
 				};
 			case 'GET /v1/releases/release-1/reviews':
 				return this.#page('reviews', this.reviews, query);
+			case 'GET /v1/reviews/review-user-1':
+				return { review: this.reviews.find(({ id }) => id === 'review-user-1') ?? {} };
 			case 'GET /v1/reviews/review-user-2':
 				return { review: this.reviews.find(({ id }) => id === 'review-user-2') ?? {} };
 			case 'GET /v1/me/release-states':
@@ -393,6 +395,34 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 	await expect(listened(page)).toHaveAttribute('aria-pressed', 'false');
 	await write(page).click();
 	await expect(score).toHaveValue('');
+});
+
+test('your own review is edited and deleted on its page', async ({ page }) => {
+	const api = new Api();
+	api.reviews.unshift(review(ann, 70, 'First'));
+	await open(page, '/reviews/review-user-1', { api });
+	const main = page.getByRole('main');
+	const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+	await expect(trail.getByRole('listitem')).toHaveCount(3);
+	await expect(trail.locator('[aria-current=page]')).toHaveText('Review by Ann');
+	await expect(main.getByRole('article')).toContainText('First');
+
+	await rewrite(page).press('Enter');
+	const form = page.getByRole('form', { name: 'Your review' });
+	await form.getByLabel('Score, 0 to 100').fill('75');
+	await form.getByLabel('Review (optional)').fill('Second');
+	await form.getByRole('button', { name: 'Save review' }).click();
+	await expect(form).toBeHidden();
+	await expect(main.getByRole('article')).toContainText('Second');
+	await expect(main.getByRole('article')).toContainText('Score 75');
+	await expect(page.getByText('Review saved.')).toBeVisible();
+	await expect(rewrite(page)).toBeFocused();
+
+	await rewrite(page).click();
+	await page.getByRole('button', { name: 'Delete review' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete review' }).click();
+	await expect(page).toHaveURL('/releases/release-1');
+	await expect(page.getByRole('list', { name: 'Reviews' }).getByRole('article')).toHaveCount(1);
 });
 
 test('a review is written with the formatting buttons and previewed', async ({ page }) => {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ListItem } from '#lib/api/library.ts';
 	import {
+		EditReview,
 		ListCard,
 		ListEditor,
 		ListItems,
@@ -9,8 +10,8 @@
 		PlainText,
 		ReleaseActivity,
 		ReleaseDetails,
-		ReviewCard,
 		ReviewEntry,
+		ReviewHeader,
 		ReviewText,
 		ToListen,
 		UserCharts,
@@ -46,6 +47,15 @@
 	</State>
 	<State label="Error">
 		<ChartEntries userId={failingId} kind="CHART_KIND_ALBUM" year={2026} />
+	</State>
+</Sample>
+
+<Sample {folder} name="EditReview">
+	<State label="No review yet">
+		<EditReview releaseId="sample-new" onchange={succeed} />
+	</State>
+	<State label="With a review">
+		<EditReview releaseId="sample-release" review={edited} onchange={succeed} />
 	</State>
 </Sample>
 
@@ -126,12 +136,6 @@
 	<ReleaseLists releaseId="sample-release" />
 </Sample>
 
-<Sample {folder} name="ReviewCard">
-	<States of={data.reviews}>
-		{#snippet show(review)}<ReviewCard {review} />{/snippet}
-	</States>
-</Sample>
-
 <Sample {folder} name="ReviewDates">
 	<State label="Not edited"><ReviewDates review={data.review} /></State>
 	<State label="Edited"><ReviewDates review={edited} /></State>
@@ -164,6 +168,15 @@
 	<Collection items={Object.values(data.reviews)} key={({ id }) => id} label="Review entries" rows>
 		{#snippet item(review)}<ReviewEntry {review} />{/snippet}
 	</Collection>
+	<States of={data.reviews}>
+		{#snippet show(review)}<ReviewEntry {review} full />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="ReviewHeader">
+	<States of={data.releases}>
+		{#snippet show(release)}<ReviewHeader {release} />{/snippet}
+	</States>
 </Sample>
 
 <Sample {folder} name="ReviewText">

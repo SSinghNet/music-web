@@ -22,6 +22,7 @@
 		TagLink,
 		YearRange
 	} from '#lib/components/catalog/index.ts';
+	import CoverTint from '#lib/components/catalog/CoverTint.svelte';
 	import { Collection, Heading } from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
@@ -74,6 +75,10 @@
 <Sample {folder} name="CardTags">
 	<State label="Few"><CardTags tags={cardTags.slice(0, 2)} /></State>
 	<State label="Many"><CardTags tags={cardTags} /></State>
+</Sample>
+
+<Sample {folder} name="CoverTint">
+	<div class="tinted"><CoverTint src={data.squareImage} /></div>
 </Sample>
 
 <Sample {folder} name="FilteredReleases">
@@ -236,3 +241,12 @@
 		onchange={() => {}}
 	/>
 </Sample>
+
+<style>
+	.tinted {
+		position: relative;
+		isolation: isolate;
+		block-size: var(--review-cover-size);
+		overflow: hidden;
+	}
+</style>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
+	import { resolve } from '$app/paths';
 	import { getReleaseState, type Review } from '#lib/api/library.ts';
 	import { Loaded } from '#lib/components/shared/index.ts';
 	import { Fact, FactList, Stack } from '#lib/components/ui/index.ts';
@@ -8,8 +9,8 @@
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import MyRelease from './MyRelease.svelte';
-	import ReviewCard from './ReviewCard.svelte';
 	import ReviewDates from './ReviewDates.svelte';
+	import ReviewEntry from './ReviewEntry.svelte';
 	import ReviewText from './ReviewText.svelte';
 
 	type Props = {
@@ -33,6 +34,10 @@
 	{/if}
 {/snippet}
 
+{#snippet more({ id }: Review)}
+	<div><a href={resolve('/reviews/[id]', { id })}>Open review</a></div>
+{/snippet}
+
 <div role="group" aria-label="Details">
 	<Stack>
 		{#if mine}
@@ -50,6 +55,7 @@
 					</FactList>
 					{#if state.review?.text_markdown}
 						<ReviewText markdown={state.review.text_markdown} />
+						{@render more(state.review)}
 					{:else if !state.review && !state.listened_at}
 						<p>You have not listened to this yet.</p>
 					{/if}
@@ -62,7 +68,10 @@
 				{/snippet}
 			</Loaded>
 		{:else}
-			{#if review}<ReviewCard {review} />{/if}
+			{#if review}
+				<ReviewEntry {review} full />
+				{@render more(review)}
+			{/if}
 			<FactList>{@render average()}</FactList>
 		{/if}
 	</Stack>
