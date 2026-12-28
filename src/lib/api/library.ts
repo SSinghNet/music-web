@@ -11,7 +11,12 @@ export type Profile = Schemas['Profile'];
 export type UserSummary = Schemas['UserSummary'];
 export type ChartKind = Exclude<Schemas['ChartKind'], 'CHART_KIND_UNSPECIFIED'>;
 export type ChartEntry = Schemas['ChartEntry'] & { id: string };
-export type ListenedRelease = { id: string; release: ReleaseSummary; markedAt?: string };
+export type ListenedRelease = {
+	id: string;
+	release: ReleaseSummary;
+	markedAt?: string;
+	reviewed: boolean;
+};
 
 const largestPage = 100;
 
@@ -78,8 +83,8 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 		client.GET('/v1/me/listened', { params: { query: { page_token: token, page_size: size } } })
 	);
 	return {
-		items: found.releases.flatMap(({ release, marked_at }) =>
-			release ? [{ id: release.id, release, markedAt: marked_at }] : []
+		items: found.releases.flatMap(({ release, marked_at, reviewed }) =>
+			release ? [{ id: release.id, release, markedAt: marked_at, reviewed }] : []
 		),
 		next: found.next_page_token,
 		total: found.total_size

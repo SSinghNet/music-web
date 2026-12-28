@@ -39,6 +39,7 @@ class Api {
 	calls: string[] = [];
 	reviews: Review[] = [review(bob, 60, '**Loud**<img src=x onerror=alert(1)>')];
 	listened: string[] = [];
+	reviewed: string[] = [];
 	lists = [{ id: 'list-1', user: ann, name: 'Winter', description: 'Cold\nmusic', item_count: 0 }];
 	items: Item[] = [];
 	holding: Record<string, string> = { 'list-1': 'held-1' };
@@ -121,7 +122,7 @@ class Api {
 						{
 							release_id: 'release-1',
 							review: this.reviews[mine],
-							listened_at: this.listened.includes('release-1') ? at : undefined
+							listened_at: this.listened.includes('release-1') || mine >= 0 ? at : undefined
 						}
 					]
 				};
@@ -142,7 +143,8 @@ class Api {
 					'releases',
 					this.listened.map((id) => ({
 						release: summary(Number(id.split('-')[1])),
-						marked_at: at
+						marked_at: at,
+						reviewed: this.reviewed.includes(id)
 					})),
 					query
 				);
@@ -272,17 +274,22 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 		true
 	);
 
+	await page.getByRole('button', { name: 'Mark as listened', exact: true }).click();
+	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
+	await expect(score).toHaveValue('101');
+	await page.getByRole('button', { name: 'Unmark as listened' }).click();
+	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
+
 	await score.fill('0');
 	await score.press('Enter');
+	await expect(page.getByText('Listened, because you reviewed it')).toBeVisible();
+	await expect(page.getByRole('button', { name: /mark as listened/i })).toHaveCount(0);
 	await expect(page.getByText('Review saved.')).toBeVisible();
 	await expect(page.getByText('30 from 2 reviews')).toBeVisible();
 	await expect(reviews).toHaveCount(2);
 
 	await score.fill('80');
 	await form.getByLabel('Review, in Markdown (optional)').fill('Better now');
-	await page.getByRole('button', { name: 'Mark as listened', exact: true }).click();
-	await expect(page.getByText('Listened, marked December 1, 2026')).toBeVisible();
-	await expect(score).toHaveValue('80');
 	await form.getByRole('button', { name: 'Save review' }).click();
 	await expect(page.getByText('70 from 2 reviews')).toBeVisible();
 	await expect(reviews.first().getByText('Better now')).toBeVisible();
@@ -294,8 +301,6 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 	await expect(page.getByText('Review saved.')).toBeHidden();
 	await expect(score).toHaveValue('');
 	await expect(score).toBeFocused();
-
-	await page.getByRole('button', { name: 'Unmark as listened' }).click();
 	await expect(page.getByRole('button', { name: 'Mark as listened', exact: true })).toBeVisible();
 });
 
@@ -453,12 +458,15 @@ test('visitors cannot create lists, and unknown users are not found', async ({ p
 test('listened releases can be unmarked with the keyboard', async ({ page }) => {
 	const api = new Api();
 	api.listened = ['release-3', 'release-1', 'release-2'];
+	api.reviewed = ['release-2'];
 	await open(page, '/listened', { api });
 	const listed = page.getByRole('list', { name: 'Listened releases' }).getByRole('link');
 	await expect(listed).toHaveText(['Release 3', 'Release 1', 'Release 2']);
 	await page.getByRole('button', { name: 'Unmark Release 3 as listened' }).press('Enter');
 	await expect(listed).toHaveText(['Release 1', 'Release 2']);
 	await expect(page.getByRole('button', { name: 'Unmark Release 1 as listened' })).toBeFocused();
+	await expect(page.getByRole('button', { name: 'Unmark Release 2 as listened' })).toHaveCount(0);
+	await expect(page.getByText('Reviewed, listened since')).toBeVisible();
 });
 
 test('listened asks visitors to sign in', async ({ page }) => {

@@ -1455,6 +1455,7 @@ export interface components {
             release?: components["schemas"]["ReleaseSummary"];
             /** Format: date-time */
             marked_at?: string;
+            reviewed: boolean;
         };
         LoginRequest: {
             username?: string;

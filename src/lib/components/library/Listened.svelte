@@ -20,14 +20,16 @@
 
 <section bind:this={region} tabindex="-1" aria-label="Listened releases">
 	<PagedCollection pager={releases} label="Listened releases">
-		{#snippet item({ id, release, markedAt })}
+		{#snippet item({ id, release, markedAt, reviewed })}
 			<ReleaseCard {release}>
-				<div>Marked {formatLocalDay(markedAt)}</div>
-				<div {id}>
-					<ActionButton label="Unmark {release.title} as listened" action={() => unmark(id)}>
-						Unmark
-					</ActionButton>
-				</div>
+				<div>{reviewed ? 'Reviewed, listened since' : 'Marked'} {formatLocalDay(markedAt)}</div>
+				{#if !reviewed}
+					<div {id}>
+						<ActionButton label="Unmark {release.title} as listened" action={() => unmark(id)}>
+							Unmark
+						</ActionButton>
+					</div>
+				{/if}
 			</ReleaseCard>
 		{/snippet}
 	</PagedCollection>

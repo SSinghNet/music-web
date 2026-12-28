@@ -16,13 +16,17 @@
 
 	async function mark() {
 		await markListened(releaseId);
-		const { listened_at } = await getReleaseState(releaseId);
-		if (mine.value) mine.value = { ...mine.value, listened_at };
+		await refreshListened();
 	}
 
 	async function unmark() {
 		await unmarkListened(releaseId);
 		if (mine.value) mine.value = { ...mine.value, listened_at: undefined };
+	}
+
+	async function refreshListened() {
+		const { listened_at } = await getReleaseState(releaseId);
+		if (mine.value) mine.value = { ...mine.value, listened_at };
 	}
 </script>
 
@@ -30,19 +34,23 @@
 	<Loaded resource={mine}>
 		{#snippet children(state)}
 			<Cluster>
-				{#if state.listened_at}<span>
-						Listened, marked {formatLocalDay(state.listened_at)}
-					</span>{/if}
-				<ActionButton action={state.listened_at ? unmark : mark}>
-					{state.listened_at ? 'Unmark as listened' : 'Mark as listened'}
-				</ActionButton>
+				{#if review}
+					<span>Listened, because you reviewed it</span>
+				{:else}
+					{#if state.listened_at}
+						<span>Listened, marked {formatLocalDay(state.listened_at)}</span>
+					{/if}
+					<ActionButton action={state.listened_at ? unmark : mark}>
+						{state.listened_at ? 'Unmark as listened' : 'Mark as listened'}
+					</ActionButton>
+				{/if}
 			</Cluster>
 			<ReviewEditor
 				{releaseId}
 				{review}
 				onchange={async (changed) => {
 					mine.value = { ...state, review: changed };
-					await onreviewchange();
+					await Promise.all([onreviewchange(), changed ? undefined : refreshListened()]);
 				}}
 			/>
 		{/snippet}
