@@ -30,13 +30,18 @@
 
 	strong {
 		position: relative;
-		color: var(--color-link);
+		grid-row: span 2;
+		align-self: center;
+		border-radius: var(--card-radius);
+		padding: 0.125em 0.5em;
+		background: var(--badge-background);
+		color: var(--badge-text);
 		font-weight: var(--font-weight-strong);
 	}
 
 	time {
-		grid-column: 1 / -1;
-		color: var(--color-text-muted);
+		grid-column: 1;
+		color: var(--card-text-muted);
 	}
 
 	.score-label {

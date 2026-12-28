@@ -34,6 +34,13 @@
 	--card-padding: 0.75rem;
 	--card-shadow: 0 2px 8px light-dark(rgb(24 26 28 / 0.2), rgb(0 0 0 / 0.6));
 
+	--card-shadow-raised: 0 6px 20px light-dark(rgb(24 26 28 / 0.3), rgb(0 0 0 / 0.8));
+	--card-lift: -3px;
+	--card-transition: 150ms ease-out;
+	--card-text-muted: light-dark(#45494d, #c4c8c3);
+	--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.5) brightness(0.6);
+	--card-tint-strength: 0.5;
+
 	--sleeve-backdrop: light-dark(#cfd2cd, #393c3f);
 	--sleeve-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
 	--record: radial-gradient(
@@ -103,4 +110,18 @@
 	--spinner-border: solid;
 	--spinner-radius: 50%;
 	--spinner-animation: none;
+}
+
+@media (prefers-color-scheme: light) {
+	:root {
+		--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.4) brightness(1.4);
+		--card-tint-strength: 0.4;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root {
+		--card-lift: 0;
+		--card-transition: 0s;
+	}
 }

@@ -1,17 +1,12 @@
-import { listNewMusic } from '#lib/api/catalog.ts';
-import { newMusicChoices, newMusicFilters } from '#lib/filters.ts';
+import { GroupedNewMusic } from '#lib/components/catalog/new-music-groups.ts';
+import { newMusicChoices } from '#lib/filters.ts';
 import { keep } from '#lib/state/kept.ts';
-import { Pager } from '#lib/state/pager.svelte.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = ({ url }) => {
 	const choices = newMusicChoices(url.searchParams);
-	const filters = newMusicFilters(choices);
 	return {
 		choices,
-		items: keep(
-			`new music ${JSON.stringify(choices)}`,
-			() => new Pager((token) => listNewMusic(filters, token))
-		)
+		items: keep(`new music ${JSON.stringify(choices)}`, () => new GroupedNewMusic(choices))
 	};
 };

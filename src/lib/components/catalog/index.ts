@@ -3,6 +3,7 @@ export { default as ArtistCredits } from './ArtistCredits.svelte';
 export { default as ImageCredit } from './ImageCredit.svelte';
 export { default as LinkList } from './LinkList.svelte';
 export { default as NewMusicCard } from './NewMusicCard.svelte';
+export { default as NewMusicGroups } from './NewMusicGroups.svelte';
 export { default as ReleaseCard } from './ReleaseCard.svelte';
 export { default as ReleaseCover } from './ReleaseCover.svelte';
 export { default as ReleaseFilterForm } from './ReleaseFilterForm.svelte';

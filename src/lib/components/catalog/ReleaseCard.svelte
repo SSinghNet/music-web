@@ -18,6 +18,7 @@
 </script>
 
 <article class="release-card">
+	{#if release.cover_url}<img class="tint" src={release.cover_url} alt="" loading="lazy" />{/if}
 	{#if top}<div class="top">{@render top()}</div>{/if}
 	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
 	<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
@@ -31,13 +32,15 @@
 	{#if children}<div class="more">{@render children()}</div>{/if}
 	{#if average && release.average_score !== undefined}
 		<div class="score">
-			Average score: <strong>{formatNumber(release.average_score)}</strong>
+			<span>Average score:</span> <strong>{formatNumber(release.average_score)}</strong>
 		</div>
 	{/if}
 </article>
 
 <style>
 	.release-card {
+		position: relative;
+		isolation: isolate;
 		display: grid;
 		grid-row: 1 / -1;
 		grid-template-columns: minmax(0, 1fr);
@@ -50,6 +53,30 @@
 		background: var(--card-background);
 		box-shadow: var(--card-shadow);
 		overflow: hidden;
+		transition:
+			translate var(--card-transition),
+			box-shadow var(--card-transition);
+	}
+
+	.release-card:hover {
+		box-shadow: var(--card-shadow-raised);
+		translate: 0 var(--card-lift);
+	}
+
+	.release-card :global(:focus-visible) {
+		outline-color: var(--color-text);
+	}
+
+	.tint {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		inline-size: 100%;
+		block-size: 100%;
+		object-fit: cover;
+		filter: var(--card-tint-filter);
+		opacity: var(--card-tint-strength);
+		scale: 1.5;
 	}
 
 	.top {
@@ -74,7 +101,8 @@
 		padding-inline: var(--card-padding);
 	}
 
-	.artists :global(a) {
+	.artists :global(a),
+	.more :global(a) {
 		color: inherit;
 	}
 
@@ -95,7 +123,7 @@
 
 	.details,
 	.score {
-		color: var(--color-text-muted);
+		color: var(--card-text-muted);
 		font-size: var(--font-size-small);
 	}
 
@@ -111,11 +139,17 @@
 	}
 
 	.score {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		grid-row: 7;
 	}
 
 	.score strong {
-		color: var(--color-link);
+		border-radius: var(--card-radius);
+		padding: 0.125em 0.5em;
+		background: var(--badge-background);
+		color: var(--badge-text);
 		font-weight: var(--font-weight-strong);
 	}
 </style>

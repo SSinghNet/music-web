@@ -27,7 +27,8 @@ export type ReleaseFilters = {
 
 export async function listNewMusic(
 	filters: NewMusicFilters,
-	token: string
+	token: string,
+	size?: number
 ): Promise<Page<NewMusicItem>> {
 	const found = await read(
 		client.GET('/v1/new-music', {
@@ -36,6 +37,7 @@ export async function listNewMusic(
 					sources: filters.sources,
 					special_labels: filters.labels,
 					types: filters.types,
+					page_size: size,
 					page_token: token
 				}
 			}

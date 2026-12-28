@@ -6,6 +6,7 @@
 		ImageCredit,
 		LinkList,
 		NewMusicCard,
+		NewMusicGroups,
 		ReleaseCard,
 		ReleaseCover,
 		ReleaseFilterForm,
@@ -15,12 +16,21 @@
 		TrackList
 	} from '#lib/components/catalog/index.ts';
 	import { Collection } from '#lib/components/ui/index.ts';
+	import { Pager } from '#lib/state/pager.svelte.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
 	import States from './States.svelte';
 
 	const folder = 'catalog';
+	const newMusicGroups = ['Albums', 'EPs'].map((name) => ({
+		name,
+		pager: new Pager(async () => ({
+			items: Object.values(data.newMusic),
+			next: '',
+			total: Object.values(data.newMusic).length
+		}))
+	}));
 	const coverTypes: ReleaseType[] = [
 		'RELEASE_TYPE_ALBUM',
 		'RELEASE_TYPE_EP',
@@ -57,6 +67,11 @@
 	<States of={data.newMusic}>
 		{#snippet show(item)}<NewMusicCard {item} />{/snippet}
 	</States>
+</Sample>
+
+<Sample {folder} name="NewMusicGroups">
+	<State label="Normal"><NewMusicGroups groups={newMusicGroups} /></State>
+	<State label="Empty"><NewMusicGroups groups={[]} /></State>
 </Sample>
 
 <Sample {folder} name="ReleaseCard">
