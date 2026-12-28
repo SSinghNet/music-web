@@ -1,10 +1,17 @@
 <script lang="ts">
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import { resolve } from '$app/paths';
+	import { IconButton } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 
 	let { artistId }: { artistId: string } = $props();
 </script>
 
 {#if session.admin}
-	<a href={resolve('/admin/artists/[id]', { id: artistId })}>Edit this artist</a>
+	<IconButton
+		icon={Pencil}
+		label="Edit this artist"
+		kind="quiet"
+		href={resolve('/admin/artists/[id]', { id: artistId })}
+	/>
 {/if}
