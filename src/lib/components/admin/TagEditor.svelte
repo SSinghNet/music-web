@@ -4,13 +4,8 @@
 	import { deleteTag, mergeTag, renameTag } from '#lib/api/admin.ts';
 	import { getTag, searchTags, type Tag } from '#lib/api/catalog.ts';
 	import { restoreFocus } from '#lib/components/library/focus.ts';
-	import {
-		ActionButton,
-		ActionForm,
-		PageTitle,
-		SearchPicker
-	} from '#lib/components/shared/index.ts';
-	import { Message, Section, TextField } from '#lib/components/ui/index.ts';
+	import { ActionButton, ActionForm, SearchPicker } from '#lib/components/shared/index.ts';
+	import { Heading, Message, Section, TextField } from '#lib/components/ui/index.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import EditorHeader from './EditorHeader.svelte';
 	import { Latest } from './latest.svelte.ts';
@@ -39,7 +34,7 @@
 </script>
 
 <div bind:this={region} tabindex="-1">
-	{#if deleted || target || !tag.value}<PageTitle title="Edit tag" />{/if}
+	{#if deleted || target || !tag.value}<Heading level={1}>Edit tag</Heading>{/if}
 	{#if deleted}
 		<Message>The tag {stored} is deleted.</Message>
 	{:else if target}

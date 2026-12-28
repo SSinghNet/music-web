@@ -38,6 +38,10 @@
 		vertical-align: top;
 	}
 
+	.table :global(th) {
+		overflow-wrap: normal;
+	}
+
 	.wide :global(:is(th, td)) {
 		vertical-align: middle;
 	}
@@ -49,7 +53,6 @@
 	.table :global(thead th) {
 		color: var(--color-text-muted);
 		font-weight: normal;
-		overflow-wrap: normal;
 	}
 
 	.table :global(tbody tr) {
