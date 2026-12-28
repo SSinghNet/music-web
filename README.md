@@ -1,6 +1,6 @@
 # music-web
 
-Web app for browsing the music catalog. It is a SvelteKit app built to static files and served by Apache.
+Web app for the music catalog: browsing, reviews, lists, charts, Spotify plays, and admin pages under `/admin`. It is a SvelteKit app built to static files and served by Apache.
 
 It gets all its data from the REST API of [music-central](https://github.com/SSinghNet/music-central). The API contract is in [music-contracts](https://github.com/SSinghNet/music-contracts).
 
@@ -19,6 +19,12 @@ The app is on `http://localhost:5173`. The dev server forwards `/v1` to `music-c
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `API_PROXY`    | Where `npm run dev` and `npm run preview` forward `/v1`. Defaults to `http://localhost:8082`                                              |
 | `VITE_API_URL` | Address of the API without `/v1`, such as `https://api.example.com`. Read at build time. If unset, the app calls `/v1` on its own address |
+
+## Sign in
+
+Accounts are created by the admin. On plain HTTP, `music-central` needs `INSECURE_COOKIES=true`, as in the Compose file of `music-platform`.
+
+To try Spotify locally, open `http://127.0.0.1:8000` instead of `localhost`, because Spotify returns to that address and the session belongs to one host.
 
 ## Test
 

@@ -575,6 +575,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/lists": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LibraryService_ListMyLists"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/password": {
         parameters: {
             query?: never;
@@ -1198,6 +1214,7 @@ export interface components {
             retrying_count: number;
             /** Format: int32 */
             escalated_count: number;
+            lag_unavailable: boolean;
         };
         GetListResponse: {
             list?: components["schemas"]["List"];
@@ -1217,6 +1234,7 @@ export interface components {
             item?: components["schemas"]["PendingItem"];
             attempts: components["schemas"]["RetryAttempt"][];
             candidates: components["schemas"]["MetadataCandidate"][];
+            candidates_unavailable: boolean;
         };
         GetReleaseResponse: {
             release?: components["schemas"]["Release"];
@@ -1290,6 +1308,12 @@ export interface components {
         };
         ListListenedResponse: {
             releases: components["schemas"]["ListenedRelease"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
+        ListMyListsResponse: {
+            lists: components["schemas"]["MyList"][];
             next_page_token: string;
             /** Format: int32 */
             total_size: number;
@@ -1429,6 +1453,10 @@ export interface components {
             edition_id: string;
             recording_id: string;
         };
+        MyList: {
+            list?: components["schemas"]["List"];
+            item_id: string;
+        };
         NewMusicItem: {
             id: string;
             release?: components["schemas"]["ReleaseSummary"];
@@ -1478,6 +1506,7 @@ export interface components {
             next_retry_at?: string;
             /** Format: date-time */
             created_at?: string;
+            release?: components["schemas"]["ReleaseSummary"];
         };
         /**
          * @default PENDING_KIND_UNSPECIFIED
@@ -3314,6 +3343,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListListenedResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    LibraryService_ListMyLists: {
+        parameters: {
+            query?: {
+                release_id?: string;
+                page_size?: number;
+                page_token?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListMyListsResponse"];
                 };
             };
             /** @description An unexpected error response. */

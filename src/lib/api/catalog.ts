@@ -140,6 +140,11 @@ export async function searchArtists(q: string, token: string): Promise<Page<Arti
 	return { items: found.artists, next: found.next_page_token, total: found.total_artists };
 }
 
+export async function searchLists(q: string, token: string): Promise<Page<Schemas['List']>> {
+	const found = await search(q, 'SEARCH_TYPE_LIST', token);
+	return { items: found.lists, next: found.next_page_token, total: found.total_lists };
+}
+
 export async function searchTags(q: string, token: string): Promise<Page<Tag>> {
 	const found = await search(q, 'SEARCH_TYPE_TAG', token);
 	return { items: found.tags, next: found.next_page_token, total: found.total_tags };

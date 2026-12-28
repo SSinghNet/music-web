@@ -15,6 +15,14 @@ const releases = [1, 2, 3].map(release);
 const tag = { id: 'tag-1', name: 'trip hop', release_count: 3 };
 const artist = { id: 'artist-1', name: 'Björk', disambiguation: '', image_url: '' };
 
+const list = {
+	id: 'list-1',
+	user: { id: 'user-1', username: 'ann', display_name: 'Ann', picture_url: '' },
+	name: 'Winter',
+	description: '',
+	item_count: 3
+};
+
 const answers: Record<string, (query: URLSearchParams) => object> = {
 	'/v1/new-music': () => ({
 		items: [
@@ -77,6 +85,7 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 			musicbrainz: { release_group_id: '', edition_id: '', recording_id: '' }
 		}
 	}),
+	'/v1/releases/release-1/reviews': () => ({ reviews: [], next_page_token: '', total_size: 0 }),
 	'/v1/artists': () => ({ artists: [artist], next_page_token: '', total_size: 1 }),
 	'/v1/artists/artist-1': () => ({
 		artist: {
@@ -105,12 +114,12 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 			releases: type === 'SEARCH_TYPE_RELEASE' ? releases : [],
 			artists: type === 'SEARCH_TYPE_ARTIST' ? [artist] : [],
 			tags: [],
-			lists: [],
+			lists: type === 'SEARCH_TYPE_LIST' ? [list] : [],
 			next_page_token: '',
 			total_releases: type === 'SEARCH_TYPE_RELEASE' ? 3 : 0,
 			total_artists: type === 'SEARCH_TYPE_ARTIST' ? 1 : 0,
 			total_tags: 0,
-			total_lists: 0
+			total_lists: type === 'SEARCH_TYPE_LIST' ? 1 : 0
 		};
 	}
 };
@@ -186,6 +195,8 @@ test('search shows each kind of result', async ({ page }) => {
 	await expect(page).toHaveURL('/search?q=bjork');
 	await expect(page.getByRole('list', { name: 'Releases' }).getByRole('article')).toHaveCount(3);
 	await expect(page.getByRole('list', { name: 'Artists' }).getByRole('article')).toHaveCount(1);
+	await expect(page.getByRole('list', { name: 'Lists' }).getByRole('article')).toHaveCount(1);
+	await expect(page.getByRole('link', { name: 'Winter' })).toHaveAttribute('href', '/lists/list-1');
 	await expect(page.getByText('Nothing found.')).toBeVisible();
 });
 

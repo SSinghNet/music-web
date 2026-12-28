@@ -19,9 +19,10 @@
 
 <Button
 	aria-label={label}
-	disabled={disabled || click.busy}
+	{disabled}
+	aria-disabled={click.busy}
 	onclick={() => {
-		if (!question || confirm(question)) void click.run();
+		if (!click.busy && (!question || confirm(question))) void click.run();
 	}}
 >
 	{@render children()}
