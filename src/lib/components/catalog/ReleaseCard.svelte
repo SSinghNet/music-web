@@ -18,6 +18,7 @@
 	let { release, ribbon, average = true, top, children }: Props = $props();
 
 	const type = $derived(typeLabel(release.type));
+	const edition = $derived(release.edition_note || release.disambiguation);
 </script>
 
 <article class="release-card">
@@ -28,14 +29,10 @@
 	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
 	<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
 	<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
-	<div class="details">
-		<div class="facts">
-			<span>{formatDate(release.release_date, 'short')}</span>
-			{#if type}<span class="type">{type}</span>{/if}
-		</div>
-		{#if release.edition_note || release.disambiguation}
-			<div>{release.edition_note || release.disambiguation}</div>
-		{/if}
+	{#if edition}<div class="edition">{edition}</div>{/if}
+	<div class="facts">
+		<span>{formatDate(release.release_date, 'short')}</span>
+		{#if type}<span class="type">{type}</span>{/if}
 	</div>
 	{#if children}<div class="more">{@render children()}</div>{/if}
 	{#if average && release.average_score !== undefined}
@@ -62,7 +59,7 @@
 	.panel {
 		position: relative;
 		z-index: -1;
-		grid-area: 2 / 1 / 8 / 2;
+		grid-area: 2 / 1 / 9 / 2;
 		border: var(--card-border);
 		border-radius: var(--card-radius);
 		background: var(--card-background);
@@ -145,6 +142,9 @@
 	}
 
 	.facts {
+		grid-row: 6;
+		grid-column: 1;
+		padding: calc(var(--space-small) / 2) var(--card-padding) var(--card-padding);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -158,13 +158,14 @@
 		font-size: var(--type-font-size);
 	}
 
-	.details {
+	.edition {
 		grid-row: 5;
 		grid-column: 1;
-		padding: calc(var(--space-small) / 2) var(--card-padding) var(--card-padding);
+		padding: calc(var(--space-small) / 2) var(--card-padding) 0;
 	}
 
-	.details,
+	.edition,
+	.facts,
 	.score {
 		color: var(--card-text-muted);
 		font-size: var(--font-size-small);
@@ -177,7 +178,7 @@
 	}
 
 	.more {
-		grid-row: 6;
+		grid-row: 7;
 		grid-column: 1;
 		font-size: var(--font-size-small);
 	}
@@ -186,7 +187,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		grid-row: 7;
+		grid-row: 8;
 		grid-column: 1;
 	}
 
