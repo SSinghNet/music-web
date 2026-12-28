@@ -170,12 +170,6 @@
 	--field-background: light-dark(#fbfbfa, #181a1c);
 	--field-border: 1px solid #7d8285;
 
-	--control-font-family: initial;
-	--control-text: initial;
-	--control-background: initial;
-	--control-border: initial;
-	--control-radius: initial;
-
 	--content-max-width: 120rem;
 	--site-gutter: clamp(0.75rem, 2vw, 1.5rem);
 	--site-main-padding: clamp(0.75rem, 2vw, 1.5rem);

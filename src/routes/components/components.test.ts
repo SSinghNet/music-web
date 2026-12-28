@@ -50,12 +50,12 @@ it('writes the changed tokens as CSS', () => {
 
 it.each([
 	['--color-link', 'color'],
-	['--control-background', 'color'],
-	['--control-font-family', 'font'],
+	['--field-background', 'color'],
+	['--font-family-body', 'font'],
 	['--border-width', 'length'],
 	['--border-style', 'border-style'],
-	['--control-border', 'border'],
-	['--control-radius', 'radius'],
+	['--button-border', 'border'],
+	['--card-radius', 'radius'],
 	['--content-max-width', 'length'],
 	['--separator', 'border'],
 	['--dialog-shadow', 'shadow'],
