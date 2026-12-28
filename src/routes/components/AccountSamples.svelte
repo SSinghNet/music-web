@@ -1,7 +1,13 @@
 <script lang="ts">
-	import { PasswordForm, PictureForm, ProfileForm } from '#lib/components/account/index.ts';
+	import {
+		PasswordForm,
+		PictureForm,
+		ProfileForm,
+		Sessions
+	} from '#lib/components/account/index.ts';
 	import { resolve } from '$app/paths';
 	import { Menu, MenuItem, MenuSeparator } from '#lib/components/ui/index.ts';
+	import { succeed } from './fakes.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
@@ -34,4 +40,8 @@
 <Sample {folder} name="ProfileForm">
 	<State label="Filled in"><ProfileForm profile={data.profile} /></State>
 	<State label="Empty"><ProfileForm profile={data.bareProfile} /></State>
+</Sample>
+
+<Sample {folder} name="Sessions">
+	<Sessions signOut={succeed} />
 </Sample>

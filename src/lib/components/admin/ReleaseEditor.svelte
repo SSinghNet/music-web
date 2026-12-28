@@ -1,7 +1,10 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { deleteRelease } from '#lib/api/admin-releases.ts';
 	import { getRelease, type Release } from '#lib/api/catalog.ts';
+	import { ActionButton } from '#lib/components/shared/index.ts';
 	import {
 		Cluster,
 		Disclosure,
@@ -21,6 +24,7 @@
 	import ReleaseDetailsForm from './ReleaseDetailsForm.svelte';
 	import ReleaseLinksForm from './ReleaseLinksForm.svelte';
 	import ReleaseTags from './ReleaseTags.svelte';
+	import ReleaseTracksForm from './ReleaseTracksForm.svelte';
 	import RematchForm from './RematchForm.svelte';
 
 	let { id }: { id: string } = $props();
@@ -28,10 +32,18 @@
 	const release = new Latest(untrack(() => () => getRelease(id)));
 	let moved = $state.raw<Release>();
 	let edits = $state(0);
+	let left = false;
+
+	onDestroy(() => (left = true));
 
 	function showEdit(saved: Release) {
 		release.set(saved);
 		edits++;
+	}
+
+	async function remove() {
+		await deleteRelease(id);
+		if (!left) await goto(resolve('/releases'), { replaceState: true });
 	}
 
 	async function showTagChange() {
@@ -86,6 +98,9 @@
 					<Disclosure title="Artists" level={3}>
 						<ReleaseArtistsForm release={current} onsaved={showEdit} />
 					</Disclosure>
+					<Disclosure title="Tracks and length" level={3}>
+						<ReleaseTracksForm release={current} onsaved={showEdit} />
+					</Disclosure>
 					<Disclosure title="Links" level={3}>
 						<ReleaseLinksForm release={current} onsaved={showEdit} />
 					</Disclosure>
@@ -97,6 +112,15 @@
 			<Disclosure title="Fix a wrong match" level={2}>
 				<RematchForm release={current} onmoved={(release) => (moved = release)} />
 			</Disclosure>
+			<section>
+				<Heading level={2}>Delete</Heading>
+				<ActionButton
+					action={remove}
+					question="Delete {current.title}? Its new music entries become dismissed pending items."
+				>
+					Delete release
+				</ActionButton>
+			</section>
 		{/snippet}
 	</LookedUp>
 {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { AdminArtistLink } from '#lib/components/admin/index.ts';
 	import {
 		ImageCredit,
 		LinkList,
@@ -20,6 +21,7 @@
 		{const ended = $derived(formatDate(artist.end_date))}
 		<Stack as="article">
 			<PageTitle title={artist.name} />
+			<AdminArtistLink artistId={artist.id} />
 			{#if artist.image_url}
 				<div>
 					<Image src={artist.image_url} alt="Photo of {artist.name}" size="artist" />

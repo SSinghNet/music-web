@@ -8,12 +8,15 @@ export type PendingStatus = Schemas['PendingStatus'];
 export type RetryAttempt = Schemas['RetryAttempt'];
 export type PendingDetail = { item: PendingItem; attempts: RetryAttempt[] };
 export type PendingFilters = {
+	q: string;
 	kinds: PendingKind[];
 	statuses: PendingStatus[];
 	sources: string[];
 	from?: PartialDate;
 	to?: PartialDate;
 };
+
+const mostDismissed = 100;
 
 export async function listPending(
 	filters: PendingFilters,
@@ -24,6 +27,7 @@ export async function listPending(
 		client.GET('/v1/admin/pending', {
 			params: {
 				query: {
+					q: filters.q || undefined,
 					kinds: filters.kinds,
 					statuses: filters.statuses,
 					sources: filters.sources,
@@ -89,4 +93,21 @@ export async function retryEscalated(sources: string[]): Promise<number> {
 
 export async function dismissPending(id: string): Promise<void> {
 	await read(client.POST('/v1/admin/pending/{id}/dismiss', { params: { path: { id } }, body: {} }));
+}
+
+export async function dismissPendingItems(ids: string[]): Promise<number> {
+	let dismissed = 0;
+	for (let start = 0; start < ids.length; start += mostDismissed) {
+		const some = ids.slice(start, start + mostDismissed);
+		const answer = await read(client.POST('/v1/admin/pending/dismiss', { body: { ids: some } }));
+		dismissed += answer.dismissed_count;
+	}
+	return dismissed;
+}
+
+export async function restorePending(id: string): Promise<PendingItem> {
+	const restored = await read(
+		client.POST('/v1/admin/pending/{id}/restore', { params: { path: { id } }, body: {} })
+	);
+	return present(restored.item);
 }

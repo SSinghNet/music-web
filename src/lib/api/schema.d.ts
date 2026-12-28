@@ -1,4 +1,36 @@
 export interface paths {
+    "/v1/admin/artists/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminService_UpdateArtist"];
+        trace?: never;
+    };
+    "/v1/admin/artists/{id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminService_SetArtistImage"];
+        post?: never;
+        delete: operations["AdminService_DeleteArtistImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/ingest": {
         parameters: {
             query?: never;
@@ -57,6 +89,22 @@ export interface paths {
         get: operations["AdminService_ListPendingItems"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/pending/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminService_DismissPendingItems"];
         delete?: never;
         options?: never;
         head?: never;
@@ -159,6 +207,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/pending/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminService_RestorePendingItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/pending/{id}/retry": {
         parameters: {
             query?: never;
@@ -201,7 +265,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["AdminService_DeleteRelease"];
         options?: never;
         head?: never;
         patch: operations["AdminService_UpdateRelease"];
@@ -422,13 +486,45 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["AdminService_GetUserAccount"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch: operations["AdminService_UpdateUser"];
+        trace?: never;
+    };
+    "/v1/admin/users/{id}/login-block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminService_LiftLoginBlock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminService_DeleteUserPicture"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/v1/artists": {
@@ -682,6 +778,54 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AccountService_ListSessions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions/end-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AccountService_EndOtherSessions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AccountService_EndSession"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1238,15 +1382,31 @@ export interface components {
              */
             day: number;
         };
+        DeleteArtistImageResponse: Record<string, never>;
         DeleteCoverResponse: Record<string, never>;
         DeleteListResponse: Record<string, never>;
         DeletePictureResponse: Record<string, never>;
+        DeleteReleaseResponse: Record<string, never>;
         DeleteReviewResponse: Record<string, never>;
         DeleteSpotifyLinkResponse: Record<string, never>;
         DeleteTagResponse: Record<string, never>;
+        DeleteUserPictureResponse: Record<string, never>;
         DeleteUserReviewResponse: Record<string, never>;
         DismissPendingItemBody: Record<string, never>;
         DismissPendingItemResponse: Record<string, never>;
+        DismissPendingItemsRequest: {
+            ids?: string[];
+        };
+        DismissPendingItemsResponse: {
+            /** Format: int32 */
+            dismissed_count: number;
+        };
+        EndOtherSessionsRequest: Record<string, never>;
+        EndOtherSessionsResponse: {
+            /** Format: int32 */
+            ended_count: number;
+        };
+        EndSessionResponse: Record<string, never>;
         FieldDifference: {
             field: string;
             stored?: unknown;
@@ -1270,6 +1430,8 @@ export interface components {
         GetMeResponse: {
             profile?: components["schemas"]["Profile"];
             admin: boolean;
+            /** Format: int32 */
+            listened_count: number;
         };
         GetMetadataDiffResponse: {
             differences: components["schemas"]["FieldDifference"][];
@@ -1299,6 +1461,9 @@ export interface components {
         GetTagResponse: {
             tag?: components["schemas"]["v1.Tag"];
         };
+        GetUserAccountResponse: {
+            user?: components["schemas"]["User"];
+        };
         GetUserByUsernameResponse: {
             profile?: components["schemas"]["Profile"];
         };
@@ -1311,6 +1476,7 @@ export interface components {
             license_url: string;
             source_url: string;
         };
+        LiftLoginBlockResponse: Record<string, never>;
         Link: {
             type: string;
             url: string;
@@ -1329,6 +1495,7 @@ export interface components {
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
+            cover_urls: string[];
         };
         ListArtistReleasesResponse: {
             releases: components["schemas"]["ReleaseSummary"][];
@@ -1408,6 +1575,12 @@ export interface components {
             /** Format: int32 */
             total_size: number;
         };
+        ListSessionsResponse: {
+            sessions: components["schemas"]["Session"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
         ListSpotifyPlaysResponse: {
             now_playing?: components["schemas"]["SpotifyNowPlaying"];
             recent: components["schemas"]["SpotifyPlay"][];
@@ -1456,6 +1629,7 @@ export interface components {
             /** Format: date-time */
             marked_at?: string;
             reviewed: boolean;
+            marked: boolean;
         };
         LoginRequest: {
             username?: string;
@@ -1470,12 +1644,20 @@ export interface components {
         };
         LogoutResponse: Record<string, never>;
         MarkListenedResponse: Record<string, never>;
+        MediaEdit: {
+            values: components["schemas"]["MediumEdit"][];
+        };
         Medium: {
             /** Format: int32 */
             position: number;
             format: string;
             title: string;
             tracks: components["schemas"]["Track"][];
+        };
+        MediumEdit: {
+            /** Format: int32 */
+            position: number;
+            tracks: components["schemas"]["TrackEdit"][];
         };
         MergeTagBody: {
             into_tag_id?: string;
@@ -1593,6 +1775,10 @@ export interface components {
             display_name: string;
             bio: string;
             picture_url: string;
+            /** Format: int32 */
+            review_count: number;
+            /** Format: int32 */
+            list_count: number;
         };
         PutReviewBody: {
             /** Format: int32 */
@@ -1691,6 +1877,10 @@ export interface components {
         ResolvePendingItemResponse: {
             release?: components["schemas"]["Release"];
         };
+        RestorePendingItemBody: Record<string, never>;
+        RestorePendingItemResponse: {
+            item?: components["schemas"]["PendingItem"];
+        };
         RetryAttempt: {
             /** Format: date-time */
             attempted_at?: string;
@@ -1776,6 +1966,22 @@ export interface components {
         SecondaryTypesEdit: {
             values: string[];
         };
+        Session: {
+            id: string;
+            /** Format: date-time */
+            created_at?: string;
+            /** Format: date-time */
+            last_used_at?: string;
+            current: boolean;
+        };
+        SetArtistImageBody: {
+            upload_id?: string;
+            url?: string;
+            credit?: components["schemas"]["ImageCredit"];
+        };
+        SetArtistImageResponse: {
+            artist?: components["schemas"]["Artist"];
+        };
         SetPictureRequest: {
             upload_id?: string;
         };
@@ -1835,6 +2041,11 @@ export interface components {
             details: components["schemas"]["Any"][];
         };
         /**
+         * @default TAG_SORT_UNSPECIFIED
+         * @enum {string}
+         */
+        TagSort: "TAG_SORT_UNSPECIFIED" | "TAG_SORT_NAME" | "TAG_SORT_MOST_RELEASES";
+        /**
          * @default TAG_SOURCE_UNSPECIFIED
          * @enum {string}
          */
@@ -1861,7 +2072,21 @@ export interface components {
             artist_credits: components["schemas"]["ArtistCredit"][];
             recording_id: string;
         };
+        TrackEdit: {
+            /** Format: int32 */
+            position: number;
+            title?: string;
+            duration?: string;
+        };
         UnmarkListenedResponse: Record<string, never>;
+        UpdateArtistBody: {
+            name?: string;
+            sort_name?: string;
+            bio?: components["schemas"]["SourcedText"];
+        };
+        UpdateArtistResponse: {
+            artist?: components["schemas"]["Artist"];
+        };
         UpdateListBody: {
             name?: string;
             description?: string;
@@ -1887,6 +2112,8 @@ export interface components {
             edition_note?: string;
             links?: components["schemas"]["LinksEdit"];
             description?: components["schemas"]["SourcedText"];
+            duration?: string;
+            media?: components["schemas"]["MediaEdit"];
         };
         UpdateReleaseResponse: {
             release?: components["schemas"]["Release"];
@@ -1902,6 +2129,7 @@ export interface components {
             display_name?: string;
             password?: string;
             disabled?: boolean;
+            bio?: string;
         };
         UpdateUserResponse: {
             user?: components["schemas"]["User"];
@@ -1912,6 +2140,8 @@ export interface components {
             disabled: boolean;
             /** Format: date-time */
             created_at?: string;
+            /** Format: date-time */
+            login_blocked_until?: string;
         };
         UserSummary: {
             id: string;
@@ -1934,6 +2164,107 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AdminService_UpdateArtist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateArtistBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateArtistResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_SetArtistImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetArtistImageBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetArtistImageResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_DeleteArtistImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteArtistImageResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     AdminService_GetIngestStatus: {
         parameters: {
             query?: never;
@@ -2067,6 +2398,7 @@ export interface operations {
                 "created_to.day"?: number;
                 page_size?: number;
                 page_token?: string;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -2081,6 +2413,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ListPendingItemsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_DismissPendingItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DismissPendingItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DismissPendingItemsResponse"];
                 };
             };
             /** @description An unexpected error response. */
@@ -2290,6 +2655,41 @@ export interface operations {
             };
         };
     };
+    AdminService_RestorePendingItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RestorePendingItemBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RestorePendingItemResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     AdminService_RetryPendingItem: {
         parameters: {
             query?: never;
@@ -2345,6 +2745,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AddReleaseResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_DeleteRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteReleaseResponse"];
                 };
             };
             /** @description An unexpected error response. */
@@ -2864,6 +3295,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -2924,6 +3356,37 @@ export interface operations {
             };
         };
     };
+    AdminService_GetUserAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetUserAccountResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     AdminService_UpdateUser: {
         parameters: {
             query?: never;
@@ -2946,6 +3409,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UpdateUserResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_LiftLoginBlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiftLoginBlockResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_DeleteUserPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeleteUserPictureResponse"];
                 };
             };
             /** @description An unexpected error response. */
@@ -3677,6 +4202,102 @@ export interface operations {
             };
         };
     };
+    AccountService_ListSessions: {
+        parameters: {
+            query?: {
+                page_size?: number;
+                page_token?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListSessionsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AccountService_EndOtherSessions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndOtherSessionsRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndOtherSessionsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AccountService_EndSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndSessionResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     SpotifyService_GetSpotifyLink: {
         parameters: {
             query?: never;
@@ -4260,6 +4881,7 @@ export interface operations {
             query?: {
                 page_size?: number;
                 page_token?: string;
+                sort?: "TAG_SORT_UNSPECIFIED" | "TAG_SORT_NAME" | "TAG_SORT_MOST_RELEASES";
             };
             header?: never;
             path?: never;

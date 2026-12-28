@@ -87,11 +87,18 @@ export async function mergeTag(id: string, intoId: string): Promise<Tag> {
 	return present(merged.tag);
 }
 
-export async function listUsers(token: string, size?: number): Promise<Page<User>> {
+export async function listUsers(q: string, token: string, size?: number): Promise<Page<User>> {
 	const found = await read(
-		client.GET('/v1/admin/users', { params: { query: { page_token: token, page_size: size } } })
+		client.GET('/v1/admin/users', {
+			params: { query: { q: q || undefined, page_token: token, page_size: size } }
+		})
 	);
 	return { items: found.users.map(userRow), next: found.next_page_token, total: found.total_size };
+}
+
+export async function getUserAccount(id: string): Promise<User> {
+	const found = await read(client.GET('/v1/admin/users/{id}', { params: { path: { id } } }));
+	return userRow(present(found.user));
 }
 
 export async function createUser(
@@ -110,6 +117,14 @@ export async function updateUser(id: string, change: UserChange): Promise<User> 
 		client.PATCH('/v1/admin/users/{id}', { params: { path: { id } }, body: change })
 	);
 	return userRow(present(saved.user));
+}
+
+export async function deleteUserPicture(id: string): Promise<void> {
+	await read(client.DELETE('/v1/admin/users/{id}/picture', { params: { path: { id } } }));
+}
+
+export async function liftLoginBlock(id: string): Promise<void> {
+	await read(client.DELETE('/v1/admin/users/{id}/login-block', { params: { path: { id } } }));
 }
 
 export async function deleteUserReview(id: string): Promise<void> {

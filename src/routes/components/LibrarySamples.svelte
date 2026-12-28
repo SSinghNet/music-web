@@ -1,21 +1,26 @@
 <script lang="ts">
 	import type { ListItem } from '#lib/api/library.ts';
-	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import {
 		ListCard,
 		ListEditor,
 		ListItems,
+		Listened,
+		MyRelease,
 		PlainText,
 		ReviewCard,
 		ReviewText,
-		UserLink
+		UserCharts,
+		UserLink,
+		UserLists,
+		UserReviews
 	} from '#lib/components/library/index.ts';
+	import ChartEntries from '#lib/components/library/ChartEntries.svelte';
 	import ListItemControls from '#lib/components/library/ListItemControls.svelte';
+	import ReleaseLists from '#lib/components/library/ReleaseLists.svelte';
 	import ReviewDates from '#lib/components/library/ReviewDates.svelte';
 	import ReviewEditor from '#lib/components/library/ReviewEditor.svelte';
-	import { ActionButton, PagedCollection } from '#lib/components/shared/index.ts';
-	import { Collection } from '#lib/components/ui/index.ts';
 	import { nothing, pagerOf, succeed } from './fakes.ts';
+	import { emptyId, failingId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
@@ -25,19 +30,17 @@
 	const edited = data.reviews['Score 100, edited'];
 </script>
 
-<Sample
-	{folder}
-	name="ChartEntries"
-	partsOnly="Loads its own data. Below is its card in a PagedCollection."
->
-	<PagedCollection pager={pagerOf(data.manyReleases.slice(0, 4), 2)} label="Chart">
-		{#snippet item(release)}
-			<ReleaseCard {release}>
-				<div>Rank: 1</div>
-				<div>Score in this chart: 84</div>
-			</ReleaseCard>
-		{/snippet}
-	</PagedCollection>
+<Sample {folder} name="ChartEntries">
+	<State label="Normal">
+		<ChartEntries userId="sample-user" kind="CHART_KIND_ALBUM" year={2026} />
+	</State>
+	<State label="Empty"><ChartEntries userId={emptyId} kind="CHART_KIND_ALBUM" year={2026} /></State>
+	<State label="Loading">
+		<ChartEntries userId={waitingId} kind="CHART_KIND_ALBUM" year={2026} />
+	</State>
+	<State label="Error">
+		<ChartEntries userId={failingId} kind="CHART_KIND_ALBUM" year={2026} />
+	</State>
 </Sample>
 
 <Sample {folder} name="ListCard">
@@ -51,23 +54,8 @@
 	<ListEditor list={data.list} onupdate={nothing} ondelete={succeed} />
 </Sample>
 
-<Sample
-	{folder}
-	name="Listened"
-	partsOnly="Loads its own data. Below is its card in a PagedCollection."
->
-	<PagedCollection pager={pagerOf(data.manyReleases.slice(4, 6))} label="Listened releases">
-		{#snippet item(release)}
-			<ReleaseCard {release}>
-				<div>Marked December 1, 2026</div>
-				<div>
-					<ActionButton label="Unmark {release.title} as listened" action={succeed}>
-						Unmark
-					</ActionButton>
-				</div>
-			</ReleaseCard>
-		{/snippet}
-	</PagedCollection>
+<Sample {folder} name="Listened">
+	<Listened />
 </Sample>
 
 <Sample {folder} name="ListItemControls">
@@ -109,21 +97,18 @@
 	</State>
 </Sample>
 
-<Sample
-	{folder}
-	name="MyRelease"
-	partsOnly="Loads its own data. Its parts are ActionButton, ReviewEditor and ReleaseLists."
-/>
+<Sample {folder} name="MyRelease">
+	<State label="Reviewed"><MyRelease releaseId="sample-release" onreviewchange={succeed} /></State>
+	<State label="Nothing yet"><MyRelease releaseId="sample-new" onreviewchange={succeed} /></State>
+</Sample>
 
 <Sample {folder} name="PlainText">
 	<PlainText text={'First line.\nSecond line.\n\nA line after an empty one.'} />
 </Sample>
 
-<Sample
-	{folder}
-	name="ReleaseLists"
-	partsOnly="Loads its own data. Its parts are Collection, ActionButton, ActionForm, Combobox and TextField."
-/>
+<Sample {folder} name="ReleaseLists">
+	<ReleaseLists releaseId="sample-release" />
+</Sample>
 
 <Sample {folder} name="ReviewCard">
 	<States of={data.reviews}>
@@ -149,11 +134,18 @@
 	<ReviewText markdown={data.markdown} />
 </Sample>
 
-<Sample
-	{folder}
-	name="UserCharts"
-	partsOnly="Loads its own data. Its parts are NavLinks, FilterForm, Select and ChartEntries."
-/>
+<Sample {folder} name="UserCharts">
+	<State label="Normal">
+		<UserCharts userId="sample-user" choices={{ kind: 'album', year: '' }} />
+	</State>
+	<State label="Empty"><UserCharts userId={emptyId} choices={{ kind: 'album', year: '' }} /></State>
+	<State label="Loading">
+		<UserCharts userId={waitingId} choices={{ kind: 'album', year: '' }} />
+	</State>
+	<State label="Error">
+		<UserCharts userId={failingId} choices={{ kind: 'album', year: '' }} />
+	</State>
+</Sample>
 
 <Sample {folder} name="UserLink">
 	<State label="Normal"><UserLink user={data.user} /></State>
@@ -161,30 +153,16 @@
 	<State label="Long text"><UserLink user={data.longUser} /></State>
 </Sample>
 
-<Sample
-	{folder}
-	name="UserLists"
-	partsOnly="Loads its own data. Its parts are ActionForm, PagedCollection and ListCard. Below are its cards."
->
-	<Collection items={Object.values(data.lists)} key={(list) => list.id} label="Lists">
-		{#snippet item(list)}<ListCard {list} owned />{/snippet}
-	</Collection>
+<Sample {folder} name="UserLists">
+	<State label="Normal"><UserLists userId="sample-user" /></State>
+	<State label="Empty"><UserLists userId={emptyId} /></State>
+	<State label="Loading"><UserLists userId={waitingId} /></State>
+	<State label="Error"><UserLists userId={failingId} /></State>
 </Sample>
 
-<Sample
-	{folder}
-	name="UserReviews"
-	partsOnly="Loads its own data. Below is its card in a PagedCollection."
->
-	<PagedCollection pager={pagerOf(Object.values(data.reviews))} label="Reviews">
-		{#snippet item(review)}
-			{#if review.release}
-				<ReleaseCard release={review.release}>
-					<div>Score in this review: {review.score}</div>
-					<ReviewDates {review} />
-					<ReviewText markdown={review.text_markdown} />
-				</ReleaseCard>
-			{/if}
-		{/snippet}
-	</PagedCollection>
+<Sample {folder} name="UserReviews">
+	<State label="Normal"><UserReviews userId="sample-user" /></State>
+	<State label="Empty"><UserReviews userId={emptyId} /></State>
+	<State label="Loading"><UserReviews userId={waitingId} /></State>
+	<State label="Error"><UserReviews userId={failingId} /></State>
 </Sample>

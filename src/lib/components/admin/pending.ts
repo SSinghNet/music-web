@@ -35,6 +35,7 @@ export function statusLabel(status: PendingStatus): string {
 }
 
 export type PendingChoices = {
+	query: string;
 	kinds: string[];
 	statuses: string[];
 	sources: string[];
@@ -44,6 +45,7 @@ export type PendingChoices = {
 
 export function pendingChoices(params: URLSearchParams): PendingChoices {
 	return {
+		query: params.get('q')?.trim() ?? '',
 		kinds: known(params.getAll('kind'), kinds),
 		statuses: known(params.getAll('status'), statuses),
 		sources: [...new Set(params.getAll('source').filter(Boolean))],
@@ -54,6 +56,7 @@ export function pendingChoices(params: URLSearchParams): PendingChoices {
 
 export function pendingFilters(choices: PendingChoices): PendingFilters {
 	return {
+		q: choices.query,
 		kinds: choices.kinds.map((kind) => kinds[kind].api),
 		statuses: choices.statuses.map((status) => statuses[status].api),
 		sources: choices.sources,
@@ -64,6 +67,10 @@ export function pendingFilters(choices: PendingChoices): PendingFilters {
 
 export function isOpen(item: PendingItem): boolean {
 	return item.status === 'PENDING_STATUS_RETRYING' || item.status === 'PENDING_STATUS_ESCALATED';
+}
+
+export function isDismissed(item: PendingItem): boolean {
+	return item.status === 'PENDING_STATUS_DISMISSED';
 }
 
 export function needsScore(item: PendingItem): boolean {

@@ -1,5 +1,10 @@
 <script lang="ts">
-	import { PasswordForm, PictureForm, ProfileForm } from '#lib/components/account/index.ts';
+	import {
+		PasswordForm,
+		PictureForm,
+		ProfileForm,
+		Sessions
+	} from '#lib/components/account/index.ts';
 	import { PageTitle, SignedIn } from '#lib/components/shared/index.ts';
 	import { Heading, Stack } from '#lib/components/ui/index.ts';
 </script>
@@ -19,6 +24,10 @@
 			<section>
 				<Heading level={2}>Password</Heading>
 				<PasswordForm />
+			</section>
+			<section>
+				<Heading level={2}>Sessions</Heading>
+				<Sessions />
 			</section>
 		{/snippet}
 	</SignedIn>

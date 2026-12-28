@@ -40,7 +40,16 @@ class Api {
 	reviews: Review[] = [review(bob, 60, '**Loud**<img src=x onerror=alert(1)>')];
 	listened: string[] = [];
 	reviewed: string[] = [];
-	lists = [{ id: 'list-1', user: ann, name: 'Winter', description: 'Cold\nmusic', item_count: 0 }];
+	lists = [
+		{
+			id: 'list-1',
+			user: ann,
+			name: 'Winter',
+			description: 'Cold\nmusic',
+			item_count: 0,
+			cover_urls: []
+		}
+	];
 	items: Item[] = [];
 	holding: Record<string, string> = { 'list-1': 'held-1' };
 	#created = 1;
@@ -93,7 +102,11 @@ class Api {
 					}
 				};
 			case 'GET /v1/me':
-				return { profile: { ...ann, bio: '' }, admin: false };
+				return {
+					profile: { ...ann, bio: '' },
+					admin: false,
+					listened_count: new Set([...this.listened, ...this.reviewed]).size
+				};
 			case 'GET /v1/releases/release-1':
 				return {
 					release: {
@@ -141,15 +154,23 @@ class Api {
 			case 'GET /v1/me/listened':
 				return this.#page(
 					'releases',
-					this.listened.map((id) => ({
+					[...new Set([...this.listened, ...this.reviewed])].map((id) => ({
 						release: summary(Number(id.split('-')[1])),
 						marked_at: at,
-						reviewed: this.reviewed.includes(id)
+						reviewed: this.reviewed.includes(id),
+						marked: this.listened.includes(id)
 					})),
 					query
 				);
 			case 'GET /v1/usernames/ann':
-				return { profile: { ...ann, bio: 'Hello\nthere' } };
+				return {
+					profile: {
+						...ann,
+						bio: 'Hello\nthere',
+						review_count: 1234,
+						list_count: this.lists.length
+					}
+				};
 			case 'GET /v1/users/user-1/reviews':
 				return this.#page('reviews', [review(ann, 91, 'Good')], query);
 			case 'GET /v1/users/user-1/lists':
@@ -178,7 +199,8 @@ class Api {
 					user: ann,
 					name: body.name ?? '',
 					description: body.description ?? '',
-					item_count: 0
+					item_count: 0,
+					cover_urls: []
 				};
 				this.lists.unshift(created);
 				return { list: created };
@@ -315,7 +337,14 @@ test('a review can be written, edited and deleted', async ({ page }) => {
 
 test('a release is added to and removed from your lists', async ({ page }) => {
 	const api = new Api();
-	api.lists.push({ id: 'list-9', user: ann, name: 'Summer', description: '', item_count: 0 });
+	api.lists.push({
+		id: 'list-9',
+		user: ann,
+		name: 'Summer',
+		description: '',
+		item_count: 0,
+		cover_urls: []
+	});
 	await open(page, '/releases/release-1', { api });
 	const holding = page.getByRole('list', { name: 'Your lists with this release' });
 	const form = page.getByRole('form', { name: 'Add to a list' });
@@ -417,6 +446,40 @@ test('list items move and leave, also across loaded pages', async ({ page }) => 
 	);
 });
 
+test('a long list keeps its place and the focus far down', async ({ page }) => {
+	const api = new Api(130);
+	await open(page, '/lists/list-1', { api });
+	for (const shown of [50, 75, 100, 125]) {
+		await page.getByRole('button', { name: 'Load more' }).press('Enter');
+		await expect(titles(page)).toHaveCount(shown);
+	}
+	const up = page.getByRole('button', { name: 'Move Release 110 up' });
+	await up.press('Enter');
+	await expect(position(page, 110)).toHaveText('Position: 109');
+	await expect(up).toBeFocused();
+	await expect(up).toBeInViewport();
+	await expect(titles(page)).toHaveCount(125);
+
+	await page.getByRole('button', { name: 'Remove Release 125', exact: true }).press('Enter');
+	await expect(page.getByText('Showing 125 of 129')).toBeVisible();
+	await expect(titles(page).last()).toHaveText('Release 126');
+	await expect(page.getByRole('button', { name: 'Remove Release 124', exact: true })).toBeFocused();
+
+	await page.getByRole('button', { name: 'Load more' }).press('Enter');
+	await expect(titles(page)).toHaveText(api.items.map(({ release }) => release.title));
+});
+
+test('a question that is cancelled gives the focus back', async ({ page }) => {
+	await open(page, '/lists/list-1');
+	const remove = page.getByRole('button', { name: 'Delete list' });
+	await remove.press('Enter');
+	await expect(page.getByRole('alertdialog')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('alertdialog')).toBeHidden();
+	await expect(remove).toBeFocused();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Winter');
+});
+
 test('the owner edits and deletes a list', async ({ page }) => {
 	await open(page, '/lists/list-1');
 	const form = page.getByRole('form', { name: 'Edit list' });
@@ -442,12 +505,14 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await expect(page.getByText('Score in this review: 91')).toBeVisible();
 
 	const sections = page.getByRole('navigation', { name: 'Profile' });
+	await expect(sections.getByRole('link')).toHaveText(['Reviews (1,234)', 'Lists (1)', 'Charts']);
 	await sections.getByRole('link', { name: 'Lists' }).click();
 	const form = page.getByRole('form', { name: 'New list' });
 	await form.getByLabel('Name').fill('Spring');
 	await form.getByRole('button', { name: 'Create list' }).click();
 	await expect(page.getByRole('link', { name: 'Spring' })).toBeVisible();
 	await expect(form.getByLabel('Name')).toHaveValue('');
+	await expect(sections.getByRole('link', { name: 'Lists (2)' })).toBeVisible();
 
 	await sections.getByRole('link', { name: 'Charts' }).click();
 	const ranks = page.getByRole('list', { name: 'Chart' }).getByText(/^Rank:/);
@@ -476,15 +541,33 @@ test('visitors cannot create lists, and unknown users are not found', async ({ p
 test('listened releases can be unmarked with the keyboard', async ({ page }) => {
 	const api = new Api();
 	api.listened = ['release-3', 'release-1', 'release-2'];
-	api.reviewed = ['release-2'];
+	api.reviewed = ['release-1', 'release-4'];
 	await open(page, '/listened', { api });
 	const listed = page.getByRole('list', { name: 'Listened releases' }).getByRole('link');
-	await expect(listed).toHaveText(['Release 3', 'Release 1', 'Release 2']);
+	const row = (n: number) =>
+		page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `Release ${n}` }) });
+	await expect(listed).toHaveText(['Release 3', 'Release 1', 'Release 2', 'Release 4']);
+	await expect(page.getByText('You have listened to 4 releases')).toBeVisible();
+	await expect(row(4).getByText('Reviewed, listened since')).toBeVisible();
+	await expect(row(4).getByRole('button')).toHaveCount(0);
+	await expect(row(1).getByText('Also reviewed, so it stays listened')).toBeVisible();
+
 	await page.getByRole('button', { name: 'Unmark Release 3 as listened' }).press('Enter');
-	await expect(listed).toHaveText(['Release 1', 'Release 2']);
-	await expect(page.getByRole('button', { name: 'Unmark Release 1 as listened' })).toBeFocused();
-	await expect(page.getByRole('button', { name: 'Unmark Release 2 as listened' })).toHaveCount(0);
-	await expect(page.getByText('Reviewed, listened since')).toBeVisible();
+	await expect(listed).toHaveText(['Release 1', 'Release 2', 'Release 4']);
+	await expect(page.getByText('You have listened to 3 releases')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Remove the mark on Release 1' })).toBeFocused();
+
+	await page.keyboard.press('Enter');
+	await expect(page.getByText('It is still listened, because you reviewed it.')).toBeVisible();
+	await expect(listed).toHaveText(['Release 2', 'Release 1', 'Release 4']);
+	await expect(row(1).getByText('Reviewed, listened since')).toBeVisible();
+	await expect(row(1).getByRole('button')).toHaveCount(0);
+	await expect(page.getByText('You have listened to 3 releases')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Unmark Release 2 as listened' })).toBeFocused();
+
+	await page.keyboard.press('Enter');
+	await expect(listed).toHaveText(['Release 1', 'Release 4']);
+	await expect(page.getByRole('region', { name: 'Listened releases' })).toBeFocused();
 });
 
 test('listened asks visitors to sign in', async ({ page }) => {

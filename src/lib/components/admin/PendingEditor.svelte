@@ -4,6 +4,7 @@
 	import {
 		dismissPending,
 		getPending,
+		restorePending,
 		retryPending,
 		type PendingItem,
 		type PendingStatus
@@ -20,11 +21,17 @@
 		Stack
 	} from '#lib/components/ui/index.ts';
 	import { typeLabel } from '#lib/filters.ts';
-	import { formatDate } from '#lib/format.ts';
+	import { formatDate, formatMoment } from '#lib/format.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
-	import { formatMoment } from './moment.ts';
-	import { isOpen, kindLabel, pendingArtists, pendingTitle, statusLabel } from './pending.ts';
+	import {
+		isDismissed,
+		isOpen,
+		kindLabel,
+		pendingArtists,
+		pendingTitle,
+		statusLabel
+	} from './pending.ts';
 	import ResolveForm from './ResolveForm.svelte';
 
 	let { id }: { id: string } = $props();
@@ -113,7 +120,7 @@
 							Retry now
 						</ActionButton>
 						<ActionButton
-							question="Dismiss this item? This cannot be undone."
+							question="Dismiss this item? You can restore it later."
 							action={async () => {
 								await dismissPending(item.id);
 								await close('PENDING_STATUS_DISMISSED');
@@ -128,6 +135,18 @@
 							onresolved={(release) => close('PENDING_STATUS_RESOLVED', release.id)}
 						/>
 					{/if}
+				</section>
+			{:else if isDismissed(item)}
+				<section>
+					<Heading level={2}>Actions</Heading>
+					<ActionButton
+						action={async () => {
+							show(await restorePending(item.id));
+							await restoreFocus([], region);
+						}}
+					>
+						Restore
+					</ActionButton>
 				</section>
 			{/if}
 		{/snippet}

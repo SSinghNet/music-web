@@ -1,4 +1,4 @@
-import type { Page, ReleaseSummary } from './catalog.ts';
+import type { Page, ReleaseSummary, Tag } from './catalog.ts';
 import { client, read, type Schemas } from './client.ts';
 import { ApiError } from './errors.ts';
 
@@ -16,7 +16,10 @@ export type ListenedRelease = {
 	release: ReleaseSummary;
 	markedAt?: string;
 	reviewed: boolean;
+	marked: boolean;
 };
+
+export type TagSort = Exclude<Schemas['TagSort'], 'TAG_SORT_UNSPECIFIED'>;
 
 const largestPage = 100;
 
@@ -83,8 +86,8 @@ export async function listListened(token: string, size?: number): Promise<Page<L
 		client.GET('/v1/me/listened', { params: { query: { page_token: token, page_size: size } } })
 	);
 	return {
-		items: found.releases.flatMap(({ release, marked_at, reviewed }) =>
-			release ? [{ id: release.id, release, markedAt: marked_at, reviewed }] : []
+		items: found.releases.flatMap(({ release, marked_at, reviewed, marked }) =>
+			release ? [{ id: release.id, release, markedAt: marked_at, reviewed, marked }] : []
 		),
 		next: found.next_page_token,
 		total: found.total_size
@@ -231,7 +234,14 @@ export function removeListItem(listId: string, itemId: string): Promise<void> {
 	);
 }
 
-async function removed(request: Promise<unknown>): Promise<void> {
+export async function listSortedTags(sort: TagSort, token: string): Promise<Page<Tag>> {
+	const found = await read(
+		client.GET('/v1/tags', { params: { query: { sort, page_token: token } } })
+	);
+	return { items: found.tags, next: found.next_page_token, total: found.total_size };
+}
+
+export async function removed(request: Promise<unknown>): Promise<void> {
 	try {
 		await request;
 	} catch (error) {

@@ -20,7 +20,8 @@ const list = {
 	user: { id: 'user-1', username: 'ann', display_name: 'Ann', picture_url: '' },
 	name: 'Winter',
 	description: '',
-	item_count: 3
+	item_count: 3,
+	cover_urls: []
 };
 
 const answers: Record<string, (query: URLSearchParams) => object> = {
@@ -105,7 +106,11 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 		}
 	}),
 	'/v1/artists/artist-1/releases': () => ({ releases, next_page_token: '', total_size: 3 }),
-	'/v1/tags': () => ({ tags: [tag], next_page_token: '', total_size: 1 }),
+	'/v1/tags': (query) => {
+		const tags = [tag, { id: 'tag-2', name: 'zouk', release_count: 9 }];
+		if (query.get('sort') === 'TAG_SORT_MOST_RELEASES') tags.reverse();
+		return { tags, next_page_token: '', total_size: 2 };
+	},
 	'/v1/tags/tag-1': () => ({ tag }),
 	'/v1/tags/tag-1/releases': () => ({ releases, next_page_token: '', total_size: 3 }),
 	'/v1/search': (query) => {
@@ -202,6 +207,24 @@ test('a release opens from a direct link and leads to its artist and tag', async
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Björk');
 	await expect(page.getByRole('link', { name: 'A Photographer' })).toBeVisible();
 	await expect(page.getByText('No image').first()).toBeVisible();
+});
+
+test('tags are sorted by name or by most releases', async ({ page }) => {
+	await page.goto('/tags');
+	const tags = page.getByRole('list', { name: 'Tags' }).getByRole('link');
+	await expect(tags).toHaveText(['trip hop', 'zouk']);
+	const sort = page.getByLabel('Sort by', { exact: true });
+	await expect(sort).toHaveText('Name');
+	await sort.press('Enter');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await page.getByRole('button', { name: 'Apply' }).press('Enter');
+	await expect(page).toHaveURL('/tags?sort=releases');
+	await expect(tags).toHaveText(['zouk', 'trip hop']);
+	await expect(sort).toHaveText('Most releases');
+	await page.goBack();
+	await expect(tags).toHaveText(['trip hop', 'zouk']);
+	await expect(sort).toHaveText('Name');
 });
 
 test('search shows each kind of result', async ({ page }) => {
