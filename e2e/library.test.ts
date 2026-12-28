@@ -299,7 +299,7 @@ const position = (page: Page, n: number) =>
 	page
 		.getByRole('listitem')
 		.filter({ has: page.getByRole('link', { name: `Release ${n}`, exact: true }) })
-		.getByText(/^Position:/);
+		.locator('.place');
 
 test('visitors read reviews without anything personal being asked for', async ({ page }) => {
 	const api = await open(page, '/releases/release-1', { signedIn: false });
@@ -571,17 +571,17 @@ test('list items move and leave, also across loaded pages', async ({ page }) => 
 
 	const down = page.getByRole('button', { name: 'Move Release 1 down' });
 	await down.press('Enter');
-	await expect(position(page, 1)).toHaveText('Position: 2');
+	await expect(position(page, 1)).toHaveText('Position 2');
 	await expect(down).toBeFocused();
 	await page.keyboard.press('Enter');
-	await expect(position(page, 1)).toHaveText('Position: 3');
+	await expect(position(page, 1)).toHaveText('Position 3');
 	await expect(down).toBeFocused();
 
 	const up = page.getByRole('button', { name: 'Move Release 1 up' });
 	await up.press('Enter');
-	await expect(position(page, 1)).toHaveText('Position: 2');
+	await expect(position(page, 1)).toHaveText('Position 2');
 	await up.press('Enter');
-	await expect(position(page, 1)).toHaveText('Position: 1');
+	await expect(position(page, 1)).toHaveText('Position 1');
 	await expect(down).toBeFocused();
 
 	await page.getByRole('button', { name: 'Remove Release 2', exact: true }).press('Enter');
@@ -590,9 +590,13 @@ test('list items move and leave, also across loaded pages', async ({ page }) => 
 	await expect(titles(page)).toHaveCount(25);
 	await expect(page.getByText('Showing 25 of 29')).toBeVisible();
 
-	const far = page
-		.getByRole('form', { name: 'Move Release 1', exact: true })
-		.getByLabel('Move to position');
+	const choose = page.getByRole('button', { name: 'Move Release 1 to a position' });
+	await choose.press('Enter');
+	const far = page.getByRole('dialog', { name: 'Move Release 1' }).getByLabel('Position, 1 to 29');
+	await far.press('Escape');
+	await expect(choose).toBeFocused();
+	await choose.press('Enter');
+	await expect(far).toHaveValue('1');
 	await far.fill('28');
 	await far.press('Enter');
 	await expect(page.getByText('Moved Release 1 to position 28.')).toBeVisible();
@@ -613,7 +617,7 @@ test('a long list keeps its place and the focus far down', async ({ page }) => {
 	}
 	const up = page.getByRole('button', { name: 'Move Release 110 up' });
 	await up.press('Enter');
-	await expect(position(page, 110)).toHaveText('Position: 109');
+	await expect(position(page, 110)).toHaveText('Position 109');
 	await expect(up).toBeFocused();
 	await expect(up).toBeInViewport();
 	await expect(titles(page)).toHaveCount(125);
@@ -629,25 +633,35 @@ test('a long list keeps its place and the focus far down', async ({ page }) => {
 
 test('a question that is cancelled gives the focus back', async ({ page }) => {
 	await open(page, '/lists/list-1');
+	const edit = page.getByRole('button', { name: 'Edit list' });
+	await edit.press('Enter');
 	const remove = page.getByRole('button', { name: 'Delete list' });
 	await remove.press('Enter');
 	await expect(page.getByRole('alertdialog')).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('alertdialog')).toBeHidden();
 	await expect(remove).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(edit).toBeFocused();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Winter');
 });
 
 test('the owner edits and deletes a list', async ({ page }) => {
 	await open(page, '/lists/list-1');
 	const form = page.getByRole('form', { name: 'Edit list' });
+	const edit = page.getByRole('button', { name: 'Edit list' });
+	await edit.click();
 	await form.getByLabel('Name').fill('Autumn');
 	await form.getByRole('button', { name: 'Save list' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Autumn');
+	await expect(form).toBeHidden();
+	await expect(page.getByText('List saved.')).toBeVisible();
+	await expect(edit).toBeFocused();
+	await edit.click();
 	await page.getByRole('button', { name: 'Delete list' }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete list' }).click();
 	await expect(page).toHaveURL('/users/ann/lists');
-	await expect(page.getByText('Nothing found.')).toBeVisible();
+	await expect(page.getByText('No lists yet.')).toBeVisible();
 });
 
 test('visitors only read a list', async ({ page }) => {
@@ -688,15 +702,22 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	]);
 	await sections.getByRole('link', { name: 'Lists' }).click();
 	const form = page.getByRole('form', { name: 'New list' });
+	const create = page.getByRole('button', { name: 'New list' });
+	await create.press('Enter');
 	await form.getByLabel('Name').fill('Spring');
 	await form.getByRole('button', { name: 'Create list' }).click();
+	await expect(form).toBeHidden();
+	await expect(page.getByText('List created.')).toBeVisible();
+	await expect(create).toBeFocused();
 	await expect(page.getByRole('link', { name: 'Spring' })).toBeVisible();
+	await create.click();
 	await expect(form.getByLabel('Name')).toHaveValue('');
+	await page.keyboard.press('Escape');
 	await expect(sections.getByRole('link', { name: 'Lists (2)' })).toBeVisible();
 
 	await sections.getByRole('link', { name: 'Charts' }).click();
-	const ranks = page.getByRole('list', { name: 'Chart' }).getByText(/^Rank:/);
-	await expect(ranks).toHaveText(['Rank: 1', 'Rank: 1', 'Rank: 3']);
+	const ranks = page.getByRole('list', { name: 'Chart' }).locator('.place');
+	await expect(ranks).toHaveText(['Rank 1', 'Rank 1', 'Rank 3']);
 	await expect(page.getByLabel('Year', { exact: true })).toHaveText('2020');
 	await page.getByLabel('Year', { exact: true }).click();
 	await page.getByRole('option', { name: '1997' }).click();
@@ -712,7 +733,7 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 test('visitors cannot create lists, and unknown users are not found', async ({ page }) => {
 	await open(page, '/users/ann/lists', { signedIn: false });
 	await expect(page.getByRole('link', { name: 'Winter' })).toBeVisible();
-	await expect(page.getByRole('form', { name: 'New list' })).toBeHidden();
+	await expect(page.getByRole('button', { name: 'New list' })).toHaveCount(0);
 	await page.goto('/users/nobody');
 	await expect(page.getByRole('alert')).toHaveText('Not found.');
 });

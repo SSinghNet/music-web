@@ -43,13 +43,17 @@
 				</ReleaseCard>
 			{/snippet}
 			{#snippet empty()}
-				<p>Nothing to listen to yet. Add a release from its page.</p>
+				<p class="none">Nothing to listen to yet. Add a release from its page.</p>
 			{/snippet}
 		</PagedCollection>
 	</Stack>
 </section>
 
 <style>
+	.none {
+		color: var(--color-text-muted);
+	}
+
 	.saved {
 		display: flex;
 		align-items: center;

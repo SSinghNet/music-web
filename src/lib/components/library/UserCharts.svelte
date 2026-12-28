@@ -23,29 +23,34 @@
 </script>
 
 <Stack>
-	<NavLinks
-		label="Chart kind"
-		links={chartKinds.map(({ value, label }) => ({
-			href: `?kind=${value}`,
-			name: label,
-			current: value === kind
-		}))}
-	/>
+	<div class="choices">
+		<NavLinks
+			label="Chart kind"
+			links={chartKinds.map(({ value, label }) => ({
+				href: `?kind=${value}`,
+				name: label,
+				current: value === kind
+			}))}
+		/>
+		{#if shown && years.value}
+			<FilterForm label="Choose a year">
+				{#snippet children(apply)}
+					<input type="hidden" name="kind" value={kind} />
+					<Select
+						label="Year"
+						name="year"
+						inline
+						options={withChosen((years.value ?? []).map(String), [shown])}
+						bind:value={year}
+						onchange={apply}
+					/>
+				{/snippet}
+			</FilterForm>
+		{/if}
+	</div>
 	<Loaded resource={years}>
-		{#snippet children(offered)}
+		{#snippet children()}
 			{#if shown}
-				<FilterForm label="Choose a year">
-					{#snippet children(apply)}
-						<input type="hidden" name="kind" value={kind} />
-						<Select
-							label="Year"
-							name="year"
-							options={withChosen(offered.map(String), [shown])}
-							bind:value={year}
-							onchange={apply}
-						/>
-					{/snippet}
-				</FilterForm>
 				{#key `${kind} ${shown}`}
 					<ChartEntries {userId} kind={chartKind(kind)} year={Number(shown)} />
 				{/key}
@@ -55,3 +60,13 @@
 		{/snippet}
 	</Loaded>
 </Stack>
+
+<style>
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-small) var(--space-medium);
+	}
+</style>

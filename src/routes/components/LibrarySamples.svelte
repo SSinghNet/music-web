@@ -3,7 +3,9 @@
 	import {
 		EditReview,
 		ListCard,
+		ListCovers,
 		ListEditor,
+		ListHeader,
 		ListItems,
 		Listened,
 		MyRelease,
@@ -21,6 +23,7 @@
 	} from '#lib/components/library/index.ts';
 	import ChartEntries from '#lib/components/library/ChartEntries.svelte';
 	import ListItemControls from '#lib/components/library/ListItemControls.svelte';
+	import Place from '#lib/components/library/Place.svelte';
 	import ReleaseLists from '#lib/components/library/ReleaseLists.svelte';
 	import ReviewDates from '#lib/components/library/ReviewDates.svelte';
 	import MarkdownEditor from '#lib/components/library/MarkdownEditor.svelte';
@@ -66,12 +69,32 @@
 	<State label="On its owner's page"><ListCard list={data.list} owned /></State>
 </Sample>
 
+<Sample {folder} name="ListCovers">
+	<Collection items={[0, 1, 2, 3, 4]} key={String} label="Covers by number">
+		{#snippet item(count)}<ListCovers covers={data.list.cover_urls.slice(0, count)} />{/snippet}
+	</Collection>
+</Sample>
+
 <Sample {folder} name="ListEditor">
-	<ListEditor list={data.list} onupdate={nothing} ondelete={succeed} />
+	<State label="New"><ListEditor onsave={nothing} /></State>
+	<State label="Existing">
+		<ListEditor list={data.list} onsave={nothing} ondelete={succeed} />
+	</State>
 </Sample>
 
 <Sample {folder} name="Listened">
 	<Listened />
+</Sample>
+
+<Sample {folder} name="ListHeader">
+	<States of={data.lists}>
+		{#snippet show(list)}<ListHeader {list} />{/snippet}
+	</States>
+	<State label="On your own list">
+		<ListHeader list={data.list}>
+			<ListEditor list={data.list} onsave={nothing} ondelete={succeed} />
+		</ListHeader>
+	</State>
 </Sample>
 
 <Sample {folder} name="ListItemControls">
@@ -126,6 +149,11 @@
 		<MyRelease releaseId={savedId} onreviewchange={succeed} />
 	</State>
 	<State label="Nothing yet"><MyRelease releaseId="sample-new" onreviewchange={succeed} /></State>
+</Sample>
+
+<Sample {folder} name="Place">
+	<State label="Rank"><Place term="Rank" value={1} /></State>
+	<State label="Large position"><Place term="Position" value={1200} /></State>
 </Sample>
 
 <Sample {folder} name="PlainText">

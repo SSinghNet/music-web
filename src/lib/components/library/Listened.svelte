@@ -30,14 +30,14 @@
 	<Stack>
 		<Loaded resource={total}>
 			{#snippet children(count)}
-				<p>
+				<p class="count">
 					You have listened to {formatNumber(count)}
 					{count === 1 ? 'release' : 'releases'}, counting those you reviewed.
 				</p>
 			{/snippet}
 		</Loaded>
 		<Message>{message}</Message>
-		<PagedCollection pager={releases} label="Listened releases">
+		<PagedCollection pager={releases} label="Listened releases" counted={false}>
 			{#snippet item(entry)}
 				<ReleaseCard
 					release={entry.release}
@@ -46,6 +46,14 @@
 					onchange={() => refresh(entry)}
 				/>
 			{/snippet}
+			{#snippet empty()}<p class="count">Nothing here yet.</p>{/snippet}
 		</PagedCollection>
 	</Stack>
 </section>
+
+<style>
+	.count {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

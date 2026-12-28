@@ -21,7 +21,14 @@
 	{#snippet children({ following, followed_by })}
 		<Cluster>
 			<ActionButton action={toggle}>{following ? 'Unfollow' : 'Follow'}</ActionButton>
-			{#if followed_by}<span>Follows you</span>{/if}
+			{#if followed_by}<span class="muted">Follows you</span>{/if}
 		</Cluster>
 	{/snippet}
 </Loaded>
+
+<style>
+	.muted {
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+	}
+</style>

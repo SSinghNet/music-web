@@ -1,7 +1,9 @@
 export { default as EditReview } from './EditReview.svelte';
 export { default as ListCard } from './ListCard.svelte';
+export { default as ListCovers } from './ListCovers.svelte';
 export { default as ListEditor } from './ListEditor.svelte';
 export { default as Listened } from './Listened.svelte';
+export { default as ListHeader } from './ListHeader.svelte';
 export { default as ListItems } from './ListItems.svelte';
 export { default as MyRelease } from './MyRelease.svelte';
 export { default as PlainText } from './PlainText.svelte';
