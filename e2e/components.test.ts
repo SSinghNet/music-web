@@ -204,15 +204,6 @@ test('the account menu at the top works', async ({ page }) => {
 	await expect(page.getByRole('link', { name: 'Sign in' }).first()).toBeVisible();
 });
 
-test('the export buttons download nothing', async ({ page }) => {
-	const requests = recordRequests(page);
-	await open(page);
-	const samples = page.getByRole('group', { name: 'Downloads nothing here' });
-	for (const button of await samples.getByRole('button').all()) await button.click();
-	await expect(samples.getByText(refusal)).toHaveCount(3);
-	expect(requests).toEqual([]);
-});
-
 test('a menu in a sample goes nowhere', async ({ page }) => {
 	await open(page);
 	await page.getByRole('button', { name: 'Open the menu' }).first().click();

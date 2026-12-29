@@ -6,7 +6,6 @@
 		Sessions
 	} from '#lib/components/account/index.ts';
 	import { PageTitle, SignedIn, TitleBar } from '#lib/components/shared/index.ts';
-	import { ExportData } from '#lib/components/social/index.ts';
 	import { ReadingPage, Section } from '#lib/components/ui/index.ts';
 </script>
 
@@ -25,9 +24,6 @@
 			</Section>
 			<Section title="Sessions">
 				<Sessions />
-			</Section>
-			<Section title="Your data">
-				<ExportData />
 			</Section>
 		{/snippet}
 	</SignedIn>
