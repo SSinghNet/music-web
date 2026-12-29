@@ -102,6 +102,7 @@
 	.number {
 		inline-size: var(--page-number-width);
 		padding-inline: var(--page-number-padding);
+		font-size: var(--page-number-font-size);
 		text-align: center;
 	}
 </style>

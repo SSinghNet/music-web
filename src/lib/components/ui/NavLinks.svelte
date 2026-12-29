@@ -42,9 +42,14 @@
 		color: var(--color-text-muted);
 	}
 
-	.nav-link:any-link:hover,
 	.nav-link[aria-current] {
 		color: var(--color-text);
+	}
+
+	@media (hover: hover) {
+		.nav-link:any-link:hover {
+			color: var(--color-text);
+		}
 	}
 
 	.nav-link:focus-visible {

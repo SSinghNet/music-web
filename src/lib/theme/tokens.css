@@ -165,6 +165,7 @@
 	--slider-track-size: 0.25rem;
 	--slider-track-background: light-dark(#b9bdb8, #4a4e52);
 	--slider-thumb-size: 1.5rem;
+	--slider-inset: 0;
 	--slider-thumb-border: 2px solid light-dark(#a81f27, #f2545b);
 	--field-gap: 0.25rem;
 	--field-max-width: 24rem;
@@ -172,6 +173,7 @@
 	--page-number-width: 2.75rem;
 	--page-number-padding: 0.25rem;
 	--page-number-gap: 0.375rem;
+	--page-number-font-size: var(--font-size-small);
 	--field-padding: 0.375rem 0.625rem;
 	--field-background: light-dark(#fbfbfa, #181a1c);
 	--field-border: 1px solid #7d8285;
@@ -184,6 +186,12 @@
 	--site-header-padding: 0.625rem;
 	--site-footer-font-size: 0.75rem;
 	--site-footer-padding: 1rem;
+	--site-top-size: 3rem;
+	--site-sections-size: 2.75rem;
+	--site-sections-gap: 0.75rem;
+	--site-sections-gap-tight: 0.625rem;
+	--site-sections-font-size-tight: 0.8125rem;
+	--site-search-offset: -0.5rem;
 	--site-name-size: 1.25rem;
 	--site-name-size-narrow: 1.0625rem;
 	--site-search-min-width: 7rem;
@@ -276,6 +284,19 @@
 	:root {
 		--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.4) brightness(1.4);
 		--card-tint-strength: 0.4;
+	}
+}
+
+@media (max-width: 40rem) {
+	:root {
+		--collection-item-size: max(7.5rem, min(10rem, 50% - var(--space-medium)));
+	}
+}
+
+@media (pointer: coarse) {
+	:root {
+		--page-number-font-size: 1rem;
+		--slider-inset: calc(var(--slider-thumb-size) / 2);
 	}
 }
 

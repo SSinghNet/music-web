@@ -17,8 +17,10 @@
 	transition: background-color var(--card-transition);
 }
 
-.button:hover {
-	background: var(--button-hover-background);
+@media (hover: hover) {
+	.button:hover {
+		background: var(--button-hover-background);
+	}
 }
 
 .button:focus-visible {
@@ -32,8 +34,10 @@
 	color: var(--button-primary-text);
 }
 
-.button.primary:hover {
-	background: var(--button-primary-hover-background);
+@media (hover: hover) {
+	.button.primary:hover {
+		background: var(--button-primary-hover-background);
+	}
 }
 
 .button.quiet {
@@ -42,9 +46,11 @@
 	color: var(--color-text-muted);
 }
 
-.button.quiet:hover {
-	background: var(--button-hover-background);
-	color: var(--color-text);
+@media (hover: hover) {
+	.button.quiet:hover {
+		background: var(--button-hover-background);
+		color: var(--color-text);
+	}
 }
 
 .icon-button {
@@ -238,8 +244,10 @@ fieldset.group > .cluster {
 	cursor: pointer;
 }
 
-.field-control::file-selector-button:hover {
-	background: var(--button-hover-background);
+@media (hover: hover) {
+	.field-control::file-selector-button:hover {
+		background: var(--button-hover-background);
+	}
 }
 
 .checkbox-field {
@@ -337,8 +345,10 @@ fieldset.rows .colored .checkbox-label {
 	padding-inline-start: var(--choice-indent);
 }
 
-fieldset.rows .checkbox:hover:not(:disabled) {
-	background: var(--button-hover-background);
+@media (hover: hover) {
+	fieldset.rows .checkbox:hover:not(:disabled) {
+		background: var(--button-hover-background);
+	}
 }
 
 fieldset.rows .choice .checkbox[data-state='checked'],
@@ -374,6 +384,7 @@ fieldset.rows .checkbox-label {
 	display: flex;
 	align-items: center;
 	block-size: var(--button-size);
+	margin-inline: var(--slider-inset);
 	touch-action: none;
 	cursor: pointer;
 }
@@ -605,8 +616,10 @@ fieldset.rows .checkbox-label {
 	cursor: pointer;
 }
 
-.disclosure-trigger:hover {
-	text-decoration: underline;
+@media (hover: hover) {
+	.disclosure-trigger:hover {
+		text-decoration: underline;
+	}
 }
 
 .disclosure-trigger:focus-visible {
@@ -626,6 +639,10 @@ fieldset.rows .checkbox-label {
 
 .disclosure-content {
 	padding-block: var(--space-small) var(--space-large);
+}
+
+.disclosure-content[data-state='closed'] {
+	padding-block: 0;
 }
 
 .avatar {

@@ -127,12 +127,16 @@
 		border-start-start-radius: 0;
 	}
 
-	.release-card:hover {
-		translate: 0 var(--card-lift);
+	@media (hover: hover) {
+		.release-card:hover {
+			translate: 0 var(--card-lift);
+		}
 	}
 
-	.release-card:hover .panel {
-		box-shadow: var(--card-shadow-raised);
+	@media (hover: hover) {
+		.release-card:hover .panel {
+			box-shadow: var(--card-shadow-raised);
+		}
 	}
 
 	.release-card :global(:focus-visible) {
@@ -189,12 +193,15 @@
 		text-decoration: none;
 	}
 
-	.title:hover,
-	.artists :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.title:hover,
+		.artists :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.facts {
+		flex-wrap: wrap;
 		grid-row: 4;
 		grid-column: 1;
 		padding: calc(var(--space-small) / 2) var(--card-padding) var(--card-padding);
@@ -202,6 +209,10 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-small);
+	}
+
+	.facts > span {
+		white-space: nowrap;
 	}
 
 	.type {

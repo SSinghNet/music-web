@@ -131,8 +131,10 @@
 		text-decoration: none;
 	}
 
-	.reviewer :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.reviewer :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.dates {

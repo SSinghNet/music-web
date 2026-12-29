@@ -52,7 +52,9 @@
 		transition: background-color var(--card-transition);
 	}
 
-	li :global(a:hover) {
-		background: var(--button-hover-background);
+	@media (hover: hover) {
+		li :global(a:hover) {
+			background: var(--button-hover-background);
+		}
 	}
 </style>

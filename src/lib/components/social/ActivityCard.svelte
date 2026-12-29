@@ -33,8 +33,10 @@
 		text-decoration: none;
 	}
 
-	.who :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.who :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.when {

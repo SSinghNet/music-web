@@ -48,8 +48,10 @@
 		text-decoration: none;
 	}
 
-	li :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		li :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	li :global(a:focus-visible) {

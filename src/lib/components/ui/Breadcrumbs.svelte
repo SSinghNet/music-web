@@ -65,9 +65,11 @@
 		text-decoration: none;
 	}
 
-	.breadcrumbs a:hover {
-		color: var(--color-text);
-		text-decoration: underline;
+	@media (hover: hover) {
+		.breadcrumbs a:hover {
+			color: var(--color-text);
+			text-decoration: underline;
+		}
 	}
 
 	a:focus-visible {

@@ -55,12 +55,16 @@
 		transition: box-shadow var(--card-transition);
 	}
 
-	.list-card:hover {
-		translate: 0 var(--card-lift);
+	@media (hover: hover) {
+		.list-card:hover {
+			translate: 0 var(--card-lift);
+		}
 	}
 
-	.list-card:hover .panel {
-		box-shadow: var(--card-shadow-raised);
+	@media (hover: hover) {
+		.list-card:hover .panel {
+			box-shadow: var(--card-shadow-raised);
+		}
 	}
 
 	.covers {
@@ -79,8 +83,10 @@
 		text-decoration: none;
 	}
 
-	.list-card :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.list-card :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.about {

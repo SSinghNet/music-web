@@ -32,8 +32,10 @@
 		text-decoration: none;
 	}
 
-	.counted-item :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.counted-item :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.counted-item :global(a:focus-visible) {

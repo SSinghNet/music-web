@@ -50,8 +50,10 @@
 		text-decoration: none;
 	}
 
-	.source :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.source :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	time {

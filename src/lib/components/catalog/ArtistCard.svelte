@@ -60,9 +60,11 @@
 			box-shadow var(--card-transition);
 	}
 
-	.artist-card:hover {
-		translate: 0 var(--card-lift);
-		box-shadow: var(--card-shadow-raised);
+	@media (hover: hover) {
+		.artist-card:hover {
+			translate: 0 var(--card-lift);
+			box-shadow: var(--card-shadow-raised);
+		}
 	}
 
 	.artist-card :focus-visible {
@@ -90,8 +92,10 @@
 		text-decoration: none;
 	}
 
-	.name:hover {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.name:hover {
+			text-decoration: underline;
+		}
 	}
 
 	.note {

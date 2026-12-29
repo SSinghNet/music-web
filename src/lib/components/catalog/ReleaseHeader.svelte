@@ -112,8 +112,10 @@
 		margin-block: calc(-1 * var(--space-small));
 	}
 
-	.release-header :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.release-header :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.main {
