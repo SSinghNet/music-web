@@ -10,6 +10,9 @@ export type Artist = Schemas['Artist'];
 export type ArtistSummary = Schemas['ArtistSummary'];
 export type ArtistCredit = Schemas['ArtistCredit'];
 export type Tag = Schemas['v1.Tag'];
+export type RecordLabel = Schemas['RecordLabel'];
+export type ReleaseRecordLabel = Schemas['ReleaseRecordLabel'];
+export type RecordLabelSort = Exclude<Schemas['RecordLabelSort'], 'RECORD_LABEL_SORT_UNSPECIFIED'>;
 export type Medium = Schemas['Medium'];
 export type Link = Schemas['Link'];
 export type SourcedText = Schemas['SourcedText'];
@@ -144,6 +147,36 @@ export async function listTagReleases(
 	return { items: found.releases, next: found.next_page_token, total: found.total_size };
 }
 
+export async function listRecordLabels(
+	sort: RecordLabelSort,
+	page: number
+): Promise<Page<RecordLabel>> {
+	const found = await read(client.GET('/v1/record-labels', { params: { query: { sort, page } } }));
+	return { items: found.record_labels, next: found.next_page_token, total: found.total_size };
+}
+
+export async function getRecordLabel(id: string): Promise<RecordLabel> {
+	return present(
+		(await read(client.GET('/v1/record-labels/{id}', { params: { path: { id } } }))).record_label
+	);
+}
+
+export async function listRecordLabelReleases(
+	id: string,
+	filters: ReleaseFilters,
+	page: number
+): Promise<Page<ReleaseSummary>> {
+	const found = await read(
+		client.GET('/v1/record-labels/{id}/releases', {
+			params: {
+				path: { id },
+				query: { types: filters.types, sort: filters.sort, page_size: fullRows, page }
+			}
+		})
+	);
+	return { items: found.releases, next: found.next_page_token, total: found.total_size };
+}
+
 function search(q: string, type: Schemas['SearchType'], page: number) {
 	return read(client.GET('/v1/search', { params: { query: { q, types: [type], page } } }));
 }
@@ -166,6 +199,15 @@ export async function searchLists(q: string, page: number): Promise<Page<Schemas
 export async function searchTags(q: string, page: number): Promise<Page<Tag>> {
 	const found = await search(q, 'SEARCH_TYPE_TAG', page);
 	return { items: found.tags, next: found.next_page_token, total: found.total_tags };
+}
+
+export async function searchRecordLabels(q: string, page: number): Promise<Page<RecordLabel>> {
+	const found = await search(q, 'SEARCH_TYPE_RECORD_LABEL', page);
+	return {
+		items: found.record_labels,
+		next: found.next_page_token,
+		total: found.total_record_labels
+	};
 }
 
 function present<T>(value: T | undefined): T {

@@ -20,6 +20,8 @@ const publicPaths = [
 	'/releases/release-1',
 	'/reviews/review-1',
 	'/artists/artist-1',
+	'/labels',
+	'/labels/label-1',
 	'/tags',
 	'/tags/tag-1',
 	'/lists/list-1',

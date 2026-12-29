@@ -1,11 +1,12 @@
 <script lang="ts" module>
-	import type { ArtistSummary, ReleaseSummary, Tag } from '#lib/api/catalog.ts';
+	import type { ArtistSummary, RecordLabel, ReleaseSummary, Tag } from '#lib/api/catalog.ts';
 	import type { List } from '#lib/api/library.ts';
 	import type { Pager } from '#lib/state/pager.svelte.ts';
 
 	export type Found = {
 		releases: Pager<ReleaseSummary>;
 		artists: Pager<ArtistSummary>;
+		labels: Pager<RecordLabel>;
 		tags: Pager<Tag>;
 		lists: Pager<List>;
 	};
@@ -16,6 +17,7 @@
 	import { PagedCollection } from '#lib/components/shared/index.ts';
 	import { Message, Section, Waiting } from '#lib/components/ui/index.ts';
 	import ArtistCollection from './ArtistCollection.svelte';
+	import RecordLabelCollection from './RecordLabelCollection.svelte';
 	import ReleaseCard from './ReleaseCard.svelte';
 	import TagCollection from './TagCollection.svelte';
 
@@ -40,6 +42,9 @@
 	{/if}
 	{#if shown(results.artists)}
 		<Section title="Artists"><ArtistCollection pager={results.artists} /></Section>
+	{/if}
+	{#if shown(results.labels)}
+		<Section title="Labels"><RecordLabelCollection pager={results.labels} /></Section>
 	{/if}
 	{#if shown(results.tags)}
 		<Section title="Tags"><TagCollection pager={results.tags} /></Section>

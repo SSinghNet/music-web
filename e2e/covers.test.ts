@@ -29,6 +29,7 @@ async function open(page: Page, small: object, fullCover: Promise<void> = Promis
 					release: {
 						...release,
 						secondary_types: [],
+						record_labels: [],
 						links: [],
 						stats: {
 							review_count: 0,

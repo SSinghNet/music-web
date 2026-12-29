@@ -27,6 +27,7 @@ const release = {
 	artist_credits: [{ artist_id: 'artist-1', name: 'Ann', join_phrase: '' }],
 	type: 'RELEASE_TYPE_ALBUM',
 	secondary_types: ['Live'],
+	record_labels: [{ id: 'label-1', name: 'Creation' }],
 	release_date: { year: 2026, month: 12, day: 0 },
 	disambiguation: '',
 	edition_note: '',
@@ -455,6 +456,35 @@ test('editing one part of a release keeps unsaved text in the others', async ({ 
 		first_release_date: { year: 0, month: 0, day: 0 },
 		disambiguation: '',
 		edition_note: ''
+	});
+});
+
+test('labels are kept, added by name and removed', async ({ page }) => {
+	const { bodies } = await open(page, '/admin/releases/release-1', {
+		'GET /v1/releases/release-1': { release },
+		'GET /v1/admin/releases/release-1/covers': { covers: [] },
+		'PATCH /v1/admin/releases/release-1': { release }
+	});
+	await unfold(page, 'Labels');
+	const form = page.getByRole('form', { name: 'Labels' });
+	await form.getByRole('button', { name: 'Add a label' }).click();
+	await form.getByLabel('Name').nth(1).fill('Sire');
+	await form.getByRole('button', { name: 'Save labels' }).click();
+	await expect(page.getByText('Labels saved.')).toBeVisible();
+	await form.getByRole('button', { name: 'Remove label 1' }).click();
+	await form.getByLabel('Name').fill('Sub Pop');
+	await form.getByRole('button', { name: 'Save labels' }).click();
+	await expect.poll(() => bodies('PATCH /v1/admin/releases/release-1').length).toBe(2);
+	expect(bodies('PATCH /v1/admin/releases/release-1')[0]).toEqual({
+		record_labels: {
+			values: [
+				{ id: 'label-1', name: 'Creation' },
+				{ id: '', name: 'Sire' }
+			]
+		}
+	});
+	expect(bodies('PATCH /v1/admin/releases/release-1')[1]).toEqual({
+		record_labels: { values: [{ id: '', name: 'Sub Pop' }] }
 	});
 });
 

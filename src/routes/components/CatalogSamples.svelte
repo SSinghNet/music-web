@@ -1,5 +1,11 @@
 <script lang="ts">
-	import type { ArtistSummary, ReleaseSummary, ReleaseType, Tag } from '#lib/api/catalog.ts';
+	import type {
+		ArtistSummary,
+		RecordLabel,
+		ReleaseSummary,
+		ReleaseType,
+		Tag
+	} from '#lib/api/catalog.ts';
 	import type { List } from '#lib/api/library.ts';
 	import {
 		ArtistCard,
@@ -13,6 +19,9 @@
 		NewMusicCard,
 		NewMusicGroups,
 		NewMusicMentions,
+		RecordLabelCollection,
+		RecordLabelItem,
+		RecordLabelLink,
 		ReleaseCard,
 		ReleaseCover,
 		ReleaseFilterForm,
@@ -28,6 +37,8 @@
 		YearRange
 	} from '#lib/components/catalog/index.ts';
 	import ArtistPicture from '#lib/components/catalog/ArtistPicture.svelte';
+	import CountedCollection from '#lib/components/catalog/CountedCollection.svelte';
+	import CountedItem from '#lib/components/catalog/CountedItem.svelte';
 	import CoverTint from '#lib/components/catalog/CoverTint.svelte';
 	import { Collection, Heading } from '#lib/components/ui/index.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
@@ -111,6 +122,17 @@
 <Sample {folder} name="CardTags">
 	<State label="Few"><CardTags tags={cardTags.slice(0, 2)} /></State>
 	<State label="Many"><CardTags tags={cardTags} /></State>
+</Sample>
+
+<Sample {folder} name="CountedCollection">
+	<CountedCollection pager={pagerOf(data.labels.slice(0, 4))} label="Counted">
+		{#snippet item(label)}<RecordLabelItem {label} />{/snippet}
+	</CountedCollection>
+</Sample>
+
+<Sample {folder} name="CountedItem">
+	<State label="One release"><CountedItem count={1}>Sample</CountedItem></State>
+	<State label="Many releases"><CountedItem count={12345}>Sample</CountedItem></State>
 </Sample>
 
 <Sample {folder} name="CoverTint">
@@ -244,6 +266,17 @@
 	</State>
 </Sample>
 
+<Sample {folder} name="RecordLabelCollection">
+	<RecordLabelCollection pager={pagerOf(data.labels)} />
+</Sample>
+
+<Sample {folder} name="RecordLabelItem">
+	<State label="Normal"><RecordLabelItem label={data.labels[1]} /></State>
+	<State label="Long text, no releases"><RecordLabelItem label={data.longLabel} /></State>
+</Sample>
+
+<Sample {folder} name="RecordLabelLink"><RecordLabelLink label={data.labels[1]} /></Sample>
+
 <Sample {folder} name="Scores">
 	<State label="Yours and the average"><Scores yours={91} average={72.5} /></State>
 	<State label="Someone else's"><Scores yours={40} theirs={100} average={70} /></State>
@@ -257,6 +290,7 @@
 			results={{
 				releases: pagerOf(data.manyReleases.slice(0, 3)),
 				artists: pagerOf([data.artist]),
+				labels: pagerOf(data.labels.slice(0, 4)),
 				tags: pagerOf(data.tags.slice(0, 4)),
 				lists: pagerOf([data.list])
 			}}
@@ -267,6 +301,7 @@
 			results={{
 				releases: pagerOf<ReleaseSummary>([]),
 				artists: pagerOf<ArtistSummary>([]),
+				labels: pagerOf<RecordLabel>([]),
 				tags: pagerOf<Tag>([]),
 				lists: pagerOf<List>([])
 			}}

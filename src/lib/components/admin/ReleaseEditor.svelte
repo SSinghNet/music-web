@@ -27,6 +27,7 @@
 	import ReleaseCovers from './ReleaseCovers.svelte';
 	import ReleaseDescriptionForm from './ReleaseDescriptionForm.svelte';
 	import ReleaseDetailsForm from './ReleaseDetailsForm.svelte';
+	import ReleaseLabelsForm from './ReleaseLabelsForm.svelte';
 	import ReleaseLinksForm from './ReleaseLinksForm.svelte';
 	import ReleaseTags from './ReleaseTags.svelte';
 	import ReleaseTracksForm from './ReleaseTracksForm.svelte';
@@ -122,6 +123,9 @@
 							</Disclosure>
 							<Disclosure title="Artists" level={3}>
 								<ReleaseArtistsForm release={current} onsaved={showEdit} />
+							</Disclosure>
+							<Disclosure title="Labels" level={3}>
+								<ReleaseLabelsForm release={current} onsaved={showEdit} />
 							</Disclosure>
 							<Disclosure title="Tracks and length" level={3}>
 								<ReleaseTracksForm release={current} onsaved={showEdit} />

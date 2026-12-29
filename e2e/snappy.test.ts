@@ -27,6 +27,7 @@ const track = (title: string) => ({
 const full = (n: number) => ({
 	...summary(n),
 	secondary_types: ['Live'],
+	record_labels: [],
 	links: [],
 	media: [{ position: 1, format: 'CD', title: '', tracks: [track(`Track of ${n}`)] }],
 	other_editions: n === 1 ? [summary(2)] : [],

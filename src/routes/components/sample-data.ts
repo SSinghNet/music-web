@@ -17,7 +17,8 @@ import type {
 	NewMusicMention,
 	Release,
 	ReleaseSummary,
-	Tag
+	Tag,
+	RecordLabel
 } from '#lib/api/catalog.ts';
 import type { List, ListItem, Profile, Review, UserSummary } from '#lib/api/library.ts';
 import type { Schemas } from '#lib/api/client.ts';
@@ -179,6 +180,16 @@ export const artists: Record<string, ArtistSummary> = {
 
 export const tag: Tag = { id: 'sample-tag', name: 'sample rock', release_count: 12345 };
 export const longTag: Tag = { id: 'sample-long-tag', name: longText, release_count: 0 };
+export const labels: RecordLabel[] = Array.from({ length: 12 }, (_, index) => ({
+	id: `sample-label-${index}`,
+	name: `Sample Records ${index + 1}`,
+	release_count: index * 7
+}));
+export const longLabel: RecordLabel = {
+	id: 'sample-long-label',
+	name: longText,
+	release_count: 0
+};
 export const tags: Tag[] = Array.from({ length: 12 }, (_, index) => ({
 	id: `sample-tag-${index}`,
 	name: `sample tag ${index + 1}`,
@@ -245,6 +256,10 @@ export const newMusicMentions: NewMusicMention[] = [
 export const fullRelease: Release = {
 	...release,
 	secondary_types: ['Live', 'Compilation'],
+	record_labels: [
+		{ id: 'sample-label-1', name: 'Sample Records' },
+		{ id: 'sample-label-2', name: 'Sample & Sons' }
+	],
 	first_release_date: { year: 2025, month: 6, day: 0 },
 	artist_credits: manyArtists.slice(0, 2).map((credit, index) => ({
 		...credit,
@@ -270,6 +285,7 @@ export const bareRelease: Release = {
 	id: 'sample-bare',
 	type: 'RELEASE_TYPE_TRACK',
 	secondary_types: [],
+	record_labels: [],
 	release_date: undefined,
 	first_release_date: undefined,
 	artist_credits: oneArtist,

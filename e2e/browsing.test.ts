@@ -13,6 +13,7 @@ const release = (n: number) => ({
 });
 const releases = [1, 2, 3].map(release);
 const tag = { id: 'tag-1', name: 'trip hop', release_count: 3 };
+const label = { id: 'label-1', name: 'One Little Independent', release_count: 2 };
 const artist = { id: 'artist-1', name: 'Björk', disambiguation: '', image_url: '' };
 
 const list = {
@@ -68,6 +69,10 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 		release: {
 			...releases[0],
 			secondary_types: ['Live'],
+			record_labels: [
+				{ id: 'label-1', name: 'One Little Independent' },
+				{ id: 'label-2', name: 'Elektra' }
+			],
 			first_release_date: { year: 1997, month: 0, day: 0 },
 			tags: [{ id: 'tag-1', name: 'trip hop', source: 'TAG_SOURCE_MUSICBRAINZ' }],
 			links: [{ type: 'other', url: 'javascript:alert(1)' }],
@@ -141,6 +146,17 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 	},
 	'/v1/tags/tag-1': () => ({ tag }),
 	'/v1/tags/tag-1/releases': () => ({ releases, next_page_token: '', total_size: 3 }),
+	'/v1/record-labels': (query) => {
+		const record_labels = [label, { id: 'label-2', name: 'Zomba', release_count: 9 }];
+		if (query.get('sort') === 'RECORD_LABEL_SORT_MOST_RELEASES') record_labels.reverse();
+		return { record_labels, next_page_token: '', total_size: 2 };
+	},
+	'/v1/record-labels/label-1': () => ({ record_label: label }),
+	'/v1/record-labels/label-1/releases': () => ({
+		releases,
+		next_page_token: '',
+		total_size: 3
+	}),
 	'/v1/search': (query) => {
 		const type = query.get('types');
 		return {
@@ -148,11 +164,13 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 			artists: type === 'SEARCH_TYPE_ARTIST' ? [artist] : [],
 			tags: [],
 			lists: type === 'SEARCH_TYPE_LIST' ? [list] : [],
+			record_labels: type === 'SEARCH_TYPE_RECORD_LABEL' ? [label] : [],
 			next_page_token: '',
 			total_releases: type === 'SEARCH_TYPE_RELEASE' ? 3 : 0,
 			total_artists: type === 'SEARCH_TYPE_ARTIST' ? 1 : 0,
 			total_tags: 0,
-			total_lists: type === 'SEARCH_TYPE_LIST' ? 1 : 0
+			total_lists: type === 'SEARCH_TYPE_LIST' ? 1 : 0,
+			total_record_labels: type === 'SEARCH_TYPE_RECORD_LABEL' ? 1 : 0
 		};
 	}
 };
@@ -284,6 +302,27 @@ test('tags are sorted by name or by most releases', async ({ page }) => {
 	await expect(sort).toHaveText('Name');
 });
 
+test('labels lead from a release to a label, its releases and the section', async ({ page }) => {
+	await page.goto('/releases/release-1');
+	await expect(page.getByText('Labels: One Little Independent, Elektra')).toBeVisible();
+	await page.getByRole('link', { name: 'One Little Independent' }).click();
+	await expect(page).toHaveURL('/labels/label-1');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('One Little Independent');
+	await expect(page.getByRole('list', { name: 'Releases' }).getByRole('article')).toHaveCount(3);
+	await page
+		.getByRole('navigation', { name: 'Main' })
+		.getByRole('link', { name: 'Labels' })
+		.click();
+	const labels = page.getByRole('list', { name: 'Labels' }).getByRole('link');
+	await expect(labels).toHaveText(['One Little Independent', 'Zomba']);
+	const sort = page.getByLabel('Sort by', { exact: true });
+	await sort.press('Enter');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL('/labels?sort=releases');
+	await expect(labels).toHaveText(['Zomba', 'One Little Independent']);
+});
+
 test('search shows each kind of result', async ({ page }) => {
 	await page.goto('/artists');
 	await page.getByRole('searchbox', { name: 'Search' }).fill('bjork');
@@ -292,6 +331,9 @@ test('search shows each kind of result', async ({ page }) => {
 	await expect(page.getByRole('list', { name: 'Releases' }).getByRole('article')).toHaveCount(3);
 	await expect(page.getByRole('list', { name: 'Artists' }).getByRole('article')).toHaveCount(1);
 	await expect(page.getByRole('list', { name: 'Lists' }).getByRole('article')).toHaveCount(1);
+	await expect(page.getByRole('list', { name: 'Labels' }).getByRole('link')).toHaveText([
+		'One Little Independent'
+	]);
 	await expect(page.getByRole('link', { name: 'Winter' })).toHaveAttribute('href', '/lists/list-1');
 	await expect(page.getByRole('heading', { level: 2, name: 'Tags' })).toHaveCount(0);
 	await expect(page.getByText('Nothing found.')).toBeHidden();
@@ -306,7 +348,9 @@ test('search shows each kind of result', async ({ page }) => {
 				total_releases: 0,
 				total_artists: 0,
 				total_tags: 0,
-				total_lists: 0
+				total_lists: 0,
+				record_labels: [],
+				total_record_labels: 0
 			}
 		})
 	);
@@ -542,6 +586,7 @@ test('a narrow screen shows the first tracks until all are asked for', async ({ 
 				release: {
 					...releases[0],
 					secondary_types: [],
+					record_labels: [],
 					tags: [],
 					links: [],
 					new_music: [],

@@ -1039,6 +1039,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/record-labels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogService_ListRecordLabels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/record-labels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogService_GetRecordLabel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/record-labels/{id}/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CatalogService_ListRecordLabelReleases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/releases": {
         parameters: {
             query?: never;
@@ -1666,6 +1714,9 @@ export interface components {
             candidates: components["schemas"]["MetadataCandidate"][];
             candidates_unavailable: boolean;
         };
+        GetRecordLabelResponse: {
+            record_label?: components["schemas"]["RecordLabel"];
+        };
         GetReleaseResponse: {
             release?: components["schemas"]["Release"];
         };
@@ -1806,6 +1857,18 @@ export interface components {
         };
         ListPendingItemsResponse: {
             items: components["schemas"]["PendingItem"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
+        ListRecordLabelReleasesResponse: {
+            releases: components["schemas"]["ReleaseSummary"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
+        ListRecordLabelsResponse: {
+            record_labels: components["schemas"]["RecordLabel"][];
             next_page_token: string;
             /** Format: int32 */
             total_size: number;
@@ -2070,6 +2133,20 @@ export interface components {
         PutReviewResponse: {
             review?: components["schemas"]["Review"];
         };
+        RecordLabel: {
+            id: string;
+            name: string;
+            /** Format: int32 */
+            release_count: number;
+        };
+        /**
+         * @default RECORD_LABEL_SORT_UNSPECIFIED
+         * @enum {string}
+         */
+        RecordLabelSort: "RECORD_LABEL_SORT_UNSPECIFIED" | "RECORD_LABEL_SORT_NAME" | "RECORD_LABEL_SORT_MOST_RELEASES";
+        RecordLabelsEdit: {
+            values: components["schemas"]["ReleaseRecordLabel"][];
+        };
         RefreshTokenRequest: {
             refresh_token?: string;
         };
@@ -2097,6 +2174,11 @@ export interface components {
             musicbrainz?: components["schemas"]["MusicBrainzReference"];
             new_music: components["schemas"]["NewMusicMention"][];
             small_cover_url: string;
+            record_labels: components["schemas"]["ReleaseRecordLabel"][];
+        };
+        ReleaseRecordLabel: {
+            id: string;
+            name: string;
         };
         /**
          * @default RELEASE_SORT_UNSPECIFIED
@@ -2262,12 +2344,15 @@ export interface components {
             total_tags: number;
             /** Format: int32 */
             total_lists: number;
+            record_labels: components["schemas"]["RecordLabel"][];
+            /** Format: int32 */
+            total_record_labels: number;
         };
         /**
          * @default SEARCH_TYPE_UNSPECIFIED
          * @enum {string}
          */
-        SearchType: "SEARCH_TYPE_UNSPECIFIED" | "SEARCH_TYPE_RELEASE" | "SEARCH_TYPE_ARTIST" | "SEARCH_TYPE_TAG" | "SEARCH_TYPE_LIST";
+        SearchType: "SEARCH_TYPE_UNSPECIFIED" | "SEARCH_TYPE_RELEASE" | "SEARCH_TYPE_ARTIST" | "SEARCH_TYPE_TAG" | "SEARCH_TYPE_LIST" | "SEARCH_TYPE_RECORD_LABEL";
         SecondaryTypesEdit: {
             values: string[];
         };
@@ -2432,6 +2517,7 @@ export interface components {
             description?: components["schemas"]["SourcedText"];
             duration?: string;
             media?: components["schemas"]["MediaEdit"];
+            record_labels?: components["schemas"]["RecordLabelsEdit"];
         };
         UpdateReleaseResponse: {
             release?: components["schemas"]["Release"];
@@ -5163,6 +5249,108 @@ export interface operations {
             };
         };
     };
+    CatalogService_ListRecordLabels: {
+        parameters: {
+            query?: {
+                page_size?: number;
+                page_token?: string;
+                sort?: "RECORD_LABEL_SORT_UNSPECIFIED" | "RECORD_LABEL_SORT_NAME" | "RECORD_LABEL_SORT_MOST_RELEASES";
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListRecordLabelsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    CatalogService_GetRecordLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetRecordLabelResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    CatalogService_ListRecordLabelReleases: {
+        parameters: {
+            query?: {
+                types?: ("RELEASE_TYPE_UNSPECIFIED" | "RELEASE_TYPE_ALBUM" | "RELEASE_TYPE_EP" | "RELEASE_TYPE_SINGLE" | "RELEASE_TYPE_BROADCAST" | "RELEASE_TYPE_OTHER" | "RELEASE_TYPE_TRACK")[];
+                sort?: "RELEASE_SORT_UNSPECIFIED" | "RELEASE_SORT_NEWEST" | "RELEASE_SORT_OLDEST" | "RELEASE_SORT_TITLE" | "RELEASE_SORT_HIGHEST_SCORE" | "RELEASE_SORT_RECENTLY_ADDED";
+                page_size?: number;
+                page_token?: string;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListRecordLabelReleasesResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
     CatalogService_ListReleases: {
         parameters: {
             query?: {
@@ -5206,6 +5394,7 @@ export interface operations {
                 page_size?: number;
                 page_token?: string;
                 page?: number;
+                record_label_id?: string;
             };
             header?: never;
             path?: never;
@@ -5524,7 +5713,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
-                types?: ("SEARCH_TYPE_UNSPECIFIED" | "SEARCH_TYPE_RELEASE" | "SEARCH_TYPE_ARTIST" | "SEARCH_TYPE_TAG" | "SEARCH_TYPE_LIST")[];
+                types?: ("SEARCH_TYPE_UNSPECIFIED" | "SEARCH_TYPE_RELEASE" | "SEARCH_TYPE_ARTIST" | "SEARCH_TYPE_TAG" | "SEARCH_TYPE_LIST" | "SEARCH_TYPE_RECORD_LABEL")[];
                 page_size?: number;
                 page_token?: string;
                 page?: number;

@@ -9,6 +9,7 @@
 	import ArtistCredits from './ArtistCredits.svelte';
 	import CoverTint from './CoverTint.svelte';
 	import NewMusicMentions from './NewMusicMentions.svelte';
+	import RecordLabelLink from './RecordLabelLink.svelte';
 	import ReleaseCover from './ReleaseCover.svelte';
 	import ReleaseTracks from './ReleaseTracks.svelte';
 	import TagLink from './TagLink.svelte';
@@ -50,6 +51,14 @@
 						{#if released}<span>{released}</span>{/if}
 						{#if firstReleased && firstReleased !== released}
 							<span>First released {firstReleased}</span>
+						{/if}
+						{#if release.record_labels.length > 0}
+							<span>
+								{release.record_labels.length > 1 ? 'Labels' : 'Label'}:
+								{#each release.record_labels as label, index (label.id)}{index > 0
+										? ', '
+										: ''}<RecordLabelLink {label} />{/each}
+							</span>
 						{/if}
 						{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
 						{#if children}<div class="more">{@render children()}</div>{/if}
