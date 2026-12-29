@@ -178,7 +178,7 @@
 	.tags {
 		display: flex;
 		flex-wrap: wrap;
-		gap: calc(var(--space-small) / 2) var(--space-medium);
+		gap: var(--release-tags-gap);
 		margin: 0;
 		padding: var(--release-tags-padding) var(--panel-padding);
 		font-size: var(--release-tags-font-size);

@@ -165,6 +165,10 @@
 		line-height: 1.25;
 	}
 
+	.artists {
+		padding-block-start: var(--card-names-gap);
+	}
+
 	.artists :global(a),
 	.more :global(a) {
 		color: inherit;
