@@ -11,7 +11,7 @@
 		type ReleaseState
 	} from '#lib/api/library.ts';
 	import { ChangeError, Loaded } from '#lib/components/shared/index.ts';
-	import { Cluster, IconButton, Message, Stack } from '#lib/components/ui/index.ts';
+	import { BlankButtons, Cluster, IconButton, Message, Stack } from '#lib/components/ui/index.ts';
 	import { formatLocalDay } from '#lib/format.ts';
 	import { Eager } from '#lib/state/eager.svelte.ts';
 	import { showMyRelease } from '#lib/state/my-releases.svelte.ts';
@@ -88,6 +88,7 @@
 
 <Stack>
 	<Loaded resource={mine}>
+		{#snippet waiting()}<BlankButtons count={3} />{/snippet}
 		{#snippet children(state)}
 			<Cluster>
 				<IconButton

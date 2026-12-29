@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { ListEditor, ListHeader, ListItems } from '#lib/components/library/index.ts';
 	import { Loaded } from '#lib/components/shared/index.ts';
-	import { Breadcrumbs, Message, Stack } from '#lib/components/ui/index.ts';
+	import { BlankHeader, Breadcrumbs, Message, Stack } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import type { PageProps } from './$types';
 
@@ -13,6 +13,10 @@
 </script>
 
 <Loaded resource={data.list} title="List">
+	{#snippet waiting()}
+		<Breadcrumbs trail={[{ name: '' }]} />
+		<BlankHeader kind="list" />
+	{/snippet}
 	{#snippet children(list)}
 		{const owner = $derived(
 			session.profile && session.profile.id === list.user?.id ? session.profile : undefined

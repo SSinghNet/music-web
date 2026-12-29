@@ -2,18 +2,20 @@
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Button, Message, Stack, Waiting } from '#lib/components/ui/index.ts';
+	import { Button, Message, Pending, Stack, Waiting } from '#lib/components/ui/index.ts';
 	import { session, type Profile } from '#lib/state/session.svelte.ts';
 
-	type Props = { purpose?: string; children: Snippet<[Profile]> };
+	type Props = { purpose?: string; waiting?: Snippet; children: Snippet<[Profile]> };
 
-	let { purpose = 'see this', children }: Props = $props();
+	let { purpose = 'see this', waiting, children }: Props = $props();
 
 	const next = $derived(encodeURIComponent(page.url.pathname + page.url.search));
 </script>
 
 {#if session.profile}
 	{@render children(session.profile)}
+{:else if session.starting && waiting}
+	<Pending>{@render waiting()}</Pending>
 {:else if session.starting}
 	<Waiting />
 {:else if session.error}

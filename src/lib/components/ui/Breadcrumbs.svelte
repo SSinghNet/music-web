@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import BlankText from './BlankText.svelte';
 	import type { Breadcrumb } from './breadcrumb.ts';
 
 	let { trail }: { trail: Breadcrumb[] } = $props();
@@ -13,7 +14,9 @@
 				{#if href}
 					<a {href}>{name}</a>
 				{:else}
-					<span class="here" aria-current="page">{name}</span>
+					<span class="here" aria-current="page">
+						{#if name}{name}{:else}<BlankText />{/if}
+					</span>
 				{/if}
 			</li>
 		{/each}

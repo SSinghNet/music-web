@@ -2,11 +2,12 @@
 	import type { Snippet } from 'svelte';
 	import type { Release } from '#lib/api/catalog.ts';
 	import { PageTitle } from '#lib/components/shared/index.ts';
-	import { Waiting } from '#lib/components/ui/index.ts';
+	import { BlankText, Pending } from '#lib/components/ui/index.ts';
 	import { smallCover } from '#lib/covers.ts';
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate, formatDuration } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
+	import BlankTracks from './BlankTracks.svelte';
 	import CoverTint from './CoverTint.svelte';
 	import NewMusicMentions from './NewMusicMentions.svelte';
 	import RecordLabelLink from './RecordLabelLink.svelte';
@@ -27,7 +28,11 @@
 </script>
 
 <div>
-	{#if release.new_music.length > 0}<NewMusicMentions mentions={release.new_music} />{/if}
+	{#if release.new_music.length > 0}
+		<NewMusicMentions mentions={release.new_music} />
+	{:else if partial}
+		<div class="mentions"><BlankText /></div>
+	{/if}
 	<header class={['release-header', { tabbed: release.new_music.length > 0 }]}>
 		<CoverTint src={smallCover(release)} />
 		<div class="main">
@@ -60,6 +65,8 @@
 											? ', '
 											: ''}<RecordLabelLink {label} />{/each}
 								</span>
+							{:else if partial}
+								<BlankText />
 							{/if}
 							{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
 						</div>
@@ -74,7 +81,7 @@
 						<ReleaseTracks media={release.media} releaseCredits={release.artist_credits} />
 					</div>
 				{:else if partial}
-					<div class="tracks"><Waiting /></div>
+					<div class="tracks"><Pending><BlankTracks /></Pending></div>
 				{/if}
 			</div>
 		</div>
@@ -147,6 +154,11 @@
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-medium);
 		min-inline-size: 0;
+	}
+
+	.mentions {
+		padding-block: calc(var(--mention-padding) + var(--mention-link-padding));
+		font-size: var(--found-font-size);
 	}
 
 	.activity {

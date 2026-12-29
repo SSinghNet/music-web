@@ -64,7 +64,7 @@
 	<Stack>
 		<Message>{message}</Message>
 		{#if change.error && !changedIsShown}{@render problem(change.error)}{/if}
-		<PagedCollection {pager} label="Releases">
+		<PagedCollection {pager} label="Releases" blank="card">
 			{#snippet item(entry)}
 				{#if entry.release}
 					<ReleaseCard release={entry.release}>

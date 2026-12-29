@@ -10,9 +10,10 @@
 	import { IconButton, NavLinks, placeIn, TextField } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 
+	const releases = resolve('/releases');
 	const sections = [
 		{ href: resolve('/new-music'), name: 'New music' },
-		{ href: resolve('/releases'), name: 'Releases' },
+		{ href: releases, name: 'Releases' },
 		{ href: resolve('/artists'), name: 'Artists' },
 		{ href: resolve('/labels'), name: 'Labels' },
 		{ href: resolve('/tags'), name: 'Tags' }
@@ -40,6 +41,7 @@
 		if (sections && current) sections.scrollLeft = current.offsetLeft - sections.offsetLeft;
 	});
 
+	const onReview = $derived(page.route.id === '/reviews/[id]');
 	const at = (href: string) => page.url.pathname === href;
 </script>
 
@@ -51,7 +53,9 @@
 				label="Main"
 				links={sections.map((section) => ({
 					...section,
-					current: placeIn(page.url.pathname, section.href)
+					current:
+						placeIn(page.url.pathname, section.href) ||
+						(onReview && section.href === releases ? 'section' : false)
 				}))}
 			/>
 		</div>
@@ -245,6 +249,17 @@
 
 		.name {
 			font-size: var(--site-name-size);
+		}
+
+		.account,
+		.account:empty {
+			display: flex;
+			justify-content: end;
+			min-inline-size: var(--site-account-min-width);
+		}
+
+		.account > :global(*) {
+			min-inline-size: 0;
 		}
 
 		.sections,

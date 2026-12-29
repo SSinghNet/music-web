@@ -39,7 +39,7 @@
 {#snippet releases()}
 	<Filtered bind:open={filtering} found={pager.started ? pager.total : undefined}>
 		{#snippet filters()}<ReleaseFilterForm {choices} {years} />{/snippet}
-		<PagedCollection {pager} label="Releases">
+		<PagedCollection {pager} label="Releases" blank="card">
 			{#snippet item(release)}<ReleaseCard {release} />{/snippet}
 		</PagedCollection>
 	</Filtered>

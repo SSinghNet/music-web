@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ReleaseYears } from '#lib/api/catalog.ts';
 	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
-	import { CheckboxGroup } from '#lib/components/ui/index.ts';
+	import { BlankChoices, CheckboxGroup } from '#lib/components/ui/index.ts';
 	import { countChosen, defaultSort, typeOptions, type ReleaseChoices } from '#lib/filters.ts';
 	import type { Resource } from '#lib/state/resource.svelte.ts';
 	import YearRange from './YearRange.svelte';
@@ -31,6 +31,7 @@
 		{#if to}<input type="hidden" name="to" value={to} />{/if}
 		{#if years}
 			<Loaded resource={years}>
+				{#snippet waiting()}<BlankChoices counts={[]} range />{/snippet}
 				{#snippet children(offered)}
 					<YearRange years={offered} bind:from bind:to onchange={applySoon} />
 				{/snippet}

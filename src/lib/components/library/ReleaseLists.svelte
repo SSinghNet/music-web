@@ -14,6 +14,7 @@
 	} from '#lib/api/library.ts';
 	import { ActionButton, ActionForm, Loaded } from '#lib/components/shared/index.ts';
 	import {
+		BlankText,
 		Collection,
 		Combobox,
 		Dialog,
@@ -102,6 +103,7 @@
 		/>
 	{/snippet}
 	<Loaded resource={lists}>
+		{#snippet waiting()}<BlankText />{/snippet}
 		{#snippet children()}
 			<Stack>
 				{#if holding.length > 0}

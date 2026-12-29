@@ -3,6 +3,13 @@
 	import {
 		Avatar,
 		Badge,
+		BlankButtons,
+		BlankChoices,
+		BlankHeader,
+		BlankItem,
+		BlankItems,
+		BlankTabs,
+		BlankText,
 		Breadcrumbs,
 		Button,
 		Checkbox,
@@ -28,6 +35,7 @@
 		Message,
 		NavLinks,
 		Pagination,
+		Pending,
 		RangeSlider,
 		ReadingPage,
 		Section,
@@ -99,6 +107,40 @@
 <Sample {folder} name="Badge">
 	<State label="Normal"><Badge>New</Badge></State>
 	<State label="Long text"><Badge>{data.longText}</Badge></State>
+</Sample>
+
+<Sample {folder} name="BlankButtons"><BlankButtons count={3} /></Sample>
+
+<Sample {folder} name="BlankChoices"><BlankChoices counts={[3, 2]} range /></Sample>
+
+<Sample {folder} name="BlankHeader">
+	{#each ['artist', 'review', 'list', 'profile', 'plain', 'title'] as const as kind (kind)}
+		<State label={kind}><BlankHeader {kind} /></State>
+	{/each}
+</Sample>
+
+<Sample {folder} name="BlankItem">
+	<States
+		of={{
+			Card: 'card',
+			'Labelled card': 'labelled-card',
+			Line: 'line',
+			Review: 'review',
+			User: 'user'
+		} as const}
+	>
+		{#snippet show(kind)}<BlankItem {kind} />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="BlankItems"><BlankItems count={4} /></Sample>
+
+<Sample {folder} name="BlankTabs"><BlankTabs count={4} /></Sample>
+
+<Sample {folder} name="BlankText">
+	<States of={{ Short: 'short', Medium: 'medium', Long: 'long', Full: 'full' } as const}>
+		{#snippet show(size)}<BlankText {size} />{/snippet}
+	</States>
 </Sample>
 
 <Sample {folder} name="Breadcrumbs">
@@ -399,6 +441,8 @@
 		<Select label="Choice" name="disabled_select" {options} value="two" disabled />
 	</State>
 </Sample>
+
+<Sample {folder} name="Pending"><Pending><BlankText size="long" /></Pending></Sample>
 
 <Sample {folder} name="RangeSlider">
 	<RangeSlider

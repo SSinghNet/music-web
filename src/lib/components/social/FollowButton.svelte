@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { follow, getFollowState, unfollow } from '#lib/api/social.ts';
 	import { ChangeError, Loaded } from '#lib/components/shared/index.ts';
-	import { Button, Cluster, Stack } from '#lib/components/ui/index.ts';
+	import { BlankButtons, Button, Cluster, Stack } from '#lib/components/ui/index.ts';
 	import { Eager } from '#lib/state/eager.svelte.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 
@@ -25,6 +25,7 @@
 </script>
 
 <Loaded resource={relation}>
+	{#snippet waiting()}<BlankButtons />{/snippet}
 	{#snippet children({ following, followed_by })}
 		<Stack>
 			<Cluster>

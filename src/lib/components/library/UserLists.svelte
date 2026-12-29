@@ -26,7 +26,7 @@
 			<ListEditor bind:message onsave={() => Promise.all([lists.reload(), oncreate?.()])} />
 		</div>
 	{/if}
-	<PagedCollection pager={lists} label="Lists" range={false}>
+	<PagedCollection pager={lists} label="Lists" range={false} blank="card" blanks={4}>
 		{#snippet item(list)}<ListCard {list} owned />{/snippet}
 		{#snippet empty()}<p class="none">No lists yet.</p>{/snippet}
 	</PagedCollection>

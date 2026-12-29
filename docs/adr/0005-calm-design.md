@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-28. The parts about phones and touch screens were added on 2026-12-29, after an audit of the site on small screens.
+Accepted, 2026-12-28. The parts about phones and touch screens were added on 2026-12-29, after an audit of the site on small screens. The parts about loading, tabs and search links were added the same day.
 
 ## Context
 
@@ -19,6 +19,10 @@ The app was built undesigned, with every visual value in one file. The owner the
 - On phones a release card shows only the cover, title, artist, date and score, and the type if there is room. A list or chart position sits on the cover. The rest is on the release page.
 - On phones filters open in a panel from the bottom, the review editor fills the screen, and the release page has a small cover beside the title.
 - On phones and touch screens the sections and the search button stay at the top while scrolling, and controls are 44 pixels high.
+- While something loads, a placeholder of its shape holds its place, because the owner found it confusing when elements move as content arrives. The parts of a page that are already known show at once. Only what has a certain place gets a placeholder.
+- While another page of a list loads, the old one stays, dimmed.
+- Your own pages, from the feed to the statistics, share one row of tabs. The tabs have no counts, because those on the feed and the listen lists would be out of date.
+- Search results have a row of links to each kind of result.
 - Lists have pages. The owner does not like "Load more".
 - The owner chose these too, without a recorded reason: colors only from the old site, Instrument Sans as the font, tables instead of charts in statistics, and no year filter on artist and tag pages.
 
@@ -27,3 +31,4 @@ The app was built undesigned, with every visual value in one file. The owner the
 - An icon button needs a label for screen readers and a tooltip.
 - A list can go to the first, previous, next and last page, and to a page number typed between them. The feed and the MusicBrainz search have no count, so they only go forward, back and to the start.
 - The font and the Spotify logos are served from the app's own files.
+- A component that loads something needs a placeholder of the same height. `e2e/steady.test.ts` checks that content comes in where its placeholder was.

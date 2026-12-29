@@ -90,7 +90,12 @@ export function answersWith(text: string, image = '') {
 			parents: [
 				{ id: 'label-2', name: text },
 				{ id: '', name: text }
-			]
+			],
+			description: {
+				text: 'A label from London.',
+				source_url: 'https://example.com/label',
+				license: 'CC BY-SA 4.0'
+			}
 		},
 		list,
 		profile: { ...user, bio: text, review_count: 1, list_count: 1 },

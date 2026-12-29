@@ -4,6 +4,8 @@ export { default as ArtistCard } from './ArtistCard.svelte';
 export { default as ArtistCollection } from './ArtistCollection.svelte';
 export { default as ArtistCredits } from './ArtistCredits.svelte';
 export { default as ArtistHeader } from './ArtistHeader.svelte';
+export { default as BlankRelease } from './BlankRelease.svelte';
+export { default as BlankTracks } from './BlankTracks.svelte';
 export { default as CardTags } from './CardTags.svelte';
 export { default as FilteredReleases } from './FilteredReleases.svelte';
 export { default as ImageCredit } from './ImageCredit.svelte';

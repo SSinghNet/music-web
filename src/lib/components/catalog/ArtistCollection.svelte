@@ -8,7 +8,7 @@
 </script>
 
 <div class="artists">
-	<PagedCollection {pager} label="Artists">
+	<PagedCollection {pager} label="Artists" blank="card">
 		{#snippet item(artist)}<ArtistCard {artist} />{/snippet}
 	</PagedCollection>
 </div>
