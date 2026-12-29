@@ -2,9 +2,15 @@
 	import type { ReleaseType } from '#lib/api/catalog.ts';
 	import { Image } from '#lib/components/ui/index.ts';
 
-	type Props = { src: string; type: ReleaseType; ribbon?: string; alt?: string };
+	type Props = {
+		src: string;
+		type: ReleaseType;
+		small?: string;
+		ribbon?: string;
+		alt?: string;
+	};
 
-	let { src, type, ribbon, alt = '' }: Props = $props();
+	let { src, type, small, ribbon, alt = '' }: Props = $props();
 
 	const shapes: Partial<Record<ReleaseType, string>> = {
 		RELEASE_TYPE_EP: 'ep',
@@ -17,11 +23,11 @@
 
 <div class={['release-cover', shape]}>
 	{#if shape === 'track' && src}
-		<img class="backdrop" {src} alt="" loading="lazy" />
+		<img class="backdrop" src={small || src} alt="" loading="lazy" />
 	{:else if shape === 'ep' || shape === 'single'}
 		<span class="record"></span>
 	{/if}
-	<div class="sleeve"><Image {src} {alt} size="cover" /></div>
+	<div class="sleeve"><Image {src} {small} {alt} size="cover" /></div>
 	{#if ribbon}<strong class="ribbon">{ribbon}</strong>{/if}
 </div>
 

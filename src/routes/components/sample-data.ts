@@ -64,6 +64,7 @@ export const release: ReleaseSummary = {
 	disambiguation: '',
 	edition_note: '',
 	cover_url: squareImage,
+	small_cover_url: squareImage,
 	average_score: 84.5,
 	tags: [
 		{ id: 'sample-1', name: 'trip hop', source: 'TAG_SOURCE_MUSICBRAINZ' },
@@ -77,6 +78,7 @@ export const releases: Record<string, ReleaseSummary> = {
 		id: 'sample-deluxe',
 		edition_note: 'Deluxe edition',
 		cover_url: wideImage,
+		small_cover_url: wideImage,
 		average_score: 100
 	},
 	'Note, tall cover, score 0': {
@@ -85,6 +87,7 @@ export const releases: Record<string, ReleaseSummary> = {
 		type: 'RELEASE_TYPE_EP',
 		disambiguation: 'the second one',
 		cover_url: tallImage,
+		small_cover_url: tallImage,
 		average_score: 0
 	},
 	'Missing image, no date, no score': {
@@ -92,6 +95,7 @@ export const releases: Record<string, ReleaseSummary> = {
 		id: 'sample-bare',
 		type: 'RELEASE_TYPE_SINGLE',
 		cover_url: '',
+		small_cover_url: '',
 		release_date: undefined,
 		average_score: undefined
 	},
@@ -100,6 +104,7 @@ export const releases: Record<string, ReleaseSummary> = {
 		id: 'sample-broken',
 		type: 'RELEASE_TYPE_TRACK',
 		cover_url: brokenImage,
+		small_cover_url: brokenImage,
 		release_date: { year: 1999, month: 0, day: 0 }
 	},
 	'Long text, many artists': {
@@ -114,7 +119,8 @@ export const manyReleases: ReleaseSummary[] = Array.from({ length: 24 }, (_, ind
 	...release,
 	id: `sample-many-${index + 1}`,
 	title: `Sample Album ${index + 1}`,
-	cover_url: index % 5 === 4 ? '' : squareImage
+	cover_url: index % 5 === 4 ? '' : squareImage,
+	small_cover_url: index % 5 === 4 ? '' : squareImage
 }));
 
 export const newMusic: Record<string, NewMusicItem> = {
@@ -128,7 +134,7 @@ export const newMusic: Record<string, NewMusicItem> = {
 	},
 	'Without a label': {
 		id: 'sample-new-2',
-		release: { ...release, cover_url: '' },
+		release: { ...release, cover_url: '', small_cover_url: '' },
 		source: 'Sample Magazine',
 		link: 'https://example.com/review',
 		publish_date: day,
@@ -338,6 +344,7 @@ export const list: List = {
 	name: 'Sample list',
 	description: 'Two lines\nof text.',
 	cover_urls: [squareImage, wideImage, tallImage, squareImage],
+	small_cover_urls: [squareImage, wideImage, tallImage, squareImage],
 	item_count: 1200,
 	created_at: day,
 	updated_at: day
@@ -349,12 +356,14 @@ export const lists: Record<string, List> = {
 		id: 'sample-list-1',
 		description: '',
 		cover_urls: [squareImage],
+		small_cover_urls: [squareImage],
 		item_count: 1
 	},
 	'Empty list, long text': {
 		...list,
 		id: 'sample-list-0',
 		cover_urls: [],
+		small_cover_urls: [],
 		name: longText,
 		description: longText,
 		item_count: 0
