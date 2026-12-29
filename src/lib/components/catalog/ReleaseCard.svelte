@@ -4,6 +4,7 @@
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
 	import type { Review } from '#lib/api/library.ts';
 	import ReleaseActivity from '#lib/components/library/ReleaseActivity.svelte';
+	import { smallCover } from '#lib/covers.ts';
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate } from '#lib/format.ts';
 	import { myRelease, requestMyRelease } from '#lib/state/my-releases.svelte.ts';
@@ -64,10 +65,10 @@
 
 <article class="release-card">
 	<div class="panel">
-		<CoverTint src={release.cover_url} lazy />
+		<CoverTint src={smallCover(release)} lazy />
 	</div>
 	{#if top}<div class="top">{@render top()}</div>{/if}
-	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
+	<div class="cover"><ReleaseCover src={smallCover(release)} type={release.type} {ribbon} /></div>
 	<div class="about">
 		<div class="names">
 			<a

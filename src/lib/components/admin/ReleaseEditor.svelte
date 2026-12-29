@@ -17,6 +17,7 @@
 		Section,
 		Stack
 	} from '#lib/components/ui/index.ts';
+	import { smallCover } from '#lib/covers.ts';
 	import { creditText } from '#lib/api/admin.ts';
 	import EditorHeader from './EditorHeader.svelte';
 	import { Latest } from './latest.svelte.ts';
@@ -85,7 +86,7 @@
 					{parents}
 				>
 					{#snippet image()}
-						<ReleaseCover src={current.cover_url} type={current.type} />
+						<ReleaseCover src={smallCover(current)} type={current.type} />
 					{/snippet}
 					<a href={resolve('/releases/[id]', { id })}>See the public page</a>
 				</EditorHeader>

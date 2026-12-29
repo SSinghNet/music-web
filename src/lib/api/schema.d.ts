@@ -1732,6 +1732,7 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
             cover_urls: string[];
+            small_cover_urls: string[];
         };
         ListArtistEditsResponse: {
             fields: components["schemas"]["ArtistField"][];
@@ -2095,6 +2096,7 @@ export interface components {
             other_editions: components["schemas"]["ReleaseSummary"][];
             musicbrainz?: components["schemas"]["MusicBrainzReference"];
             new_music: components["schemas"]["NewMusicMention"][];
+            small_cover_url: string;
         };
         /**
          * @default RELEASE_SORT_UNSPECIFIED
@@ -2136,6 +2138,7 @@ export interface components {
             /** Format: double */
             average_score?: number;
             tags: components["schemas"]["ReleaseTag"][];
+            small_cover_url: string;
         };
         ReleaseTag: {
             id: string;

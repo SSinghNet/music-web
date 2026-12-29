@@ -3,6 +3,7 @@
 	import type { Release } from '#lib/api/catalog.ts';
 	import { PageTitle } from '#lib/components/shared/index.ts';
 	import { Waiting } from '#lib/components/ui/index.ts';
+	import { smallCover } from '#lib/covers.ts';
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate, formatDuration } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
@@ -27,10 +28,15 @@
 <div>
 	{#if release.new_music.length > 0}<NewMusicMentions mentions={release.new_music} />{/if}
 	<header class={['release-header', { tabbed: release.new_music.length > 0 }]}>
-		<CoverTint src={release.cover_url} />
+		<CoverTint src={smallCover(release)} />
 		<div class="main">
 			<div class="cover">
-				<ReleaseCover src={release.cover_url} type={release.type} alt="Cover of {release.title}" />
+				<ReleaseCover
+					src={release.cover_url}
+					small={smallCover(release)}
+					type={release.type}
+					alt="Cover of {release.title}"
+				/>
 			</div>
 			<div class="about">
 				<div class="summary">
