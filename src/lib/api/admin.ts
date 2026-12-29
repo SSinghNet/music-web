@@ -1,4 +1,4 @@
-import type { ArtistCredit, Page, Release, Tag } from './catalog.ts';
+import type { ArtistCredit, Page, RecordLabel, Release, Tag } from './catalog.ts';
 import { client, read, type Schemas } from './client.ts';
 
 export type IngestStatus = Schemas['GetIngestStatusResponse'];
@@ -83,6 +83,23 @@ export async function mergeTag(id: string, intoId: string): Promise<Tag> {
 		})
 	);
 	return present(merged.tag);
+}
+
+export async function renameRecordLabel(id: string, name: string): Promise<RecordLabel> {
+	const saved = await read(
+		client.PATCH('/v1/admin/record-labels/{id}', { params: { path: { id } }, body: { name } })
+	);
+	return present(saved.record_label);
+}
+
+export async function mergeRecordLabel(id: string, intoId: string): Promise<RecordLabel> {
+	const merged = await read(
+		client.POST('/v1/admin/record-labels/{id}/merge', {
+			params: { path: { id } },
+			body: { into_record_label_id: intoId }
+		})
+	);
+	return present(merged.record_label);
 }
 
 export async function listUsers(q: string, page: number): Promise<Page<User>> {

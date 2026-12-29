@@ -52,6 +52,7 @@ const signedInPaths = [
 	'/admin/metadata',
 	'/admin/releases/release-1',
 	'/admin/artists/artist-1',
+	'/admin/labels/label-1',
 	'/admin/tags',
 	'/admin/tags/tag-1',
 	'/admin/users',

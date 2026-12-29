@@ -15,6 +15,7 @@
 		AddReleaseForm,
 		AdminArtistLink,
 		AdminOnly,
+		AdminRecordLabelLink,
 		AdminReleaseLink,
 		ArtistEditor,
 		IngestStatus,
@@ -23,6 +24,7 @@
 		PendingEditor,
 		PendingItems,
 		PendingQueue,
+		RecordLabelEditor,
 		ReleaseEditor,
 		RemoveReview,
 		ScrapeJobs,
@@ -116,6 +118,15 @@
 	<State label="For you now"><AdminOnly><p>You are signed in as the admin.</p></AdminOnly></State>
 	<State label="Signed in, not the admin">
 		<Message>This page is only for the admin.</Message>
+	</State>
+</Sample>
+
+<Sample {folder} name="AdminRecordLabelLink">
+	<State label="For you now (shown only to the admin)">
+		<AdminRecordLabelLink labelId="sample-label-1" />
+	</State>
+	<State label="For the admin">
+		<a href={resolve('/admin/labels/[id]', { id: 'sample-label-1' })}>Edit this label</a>
 	</State>
 </Sample>
 
@@ -277,6 +288,10 @@
 
 <Sample {folder} name="PendingQueue">
 	<PendingQueue choices={noChoices} />
+</Sample>
+
+<Sample {folder} name="RecordLabelEditor">
+	<RecordLabelEditor id="sample-label-1" />
 </Sample>
 
 <Sample {folder} name="ReferenceFields">
