@@ -53,6 +53,6 @@
 	}
 
 	.nav-link[aria-current] {
-		border-color: var(--badge-background);
+		border-color: var(--site-current-color);
 	}
 </style>

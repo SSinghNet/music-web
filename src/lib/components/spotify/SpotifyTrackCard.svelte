@@ -48,6 +48,8 @@
 	}
 
 	.about {
+		display: grid;
+		gap: var(--spotify-names-gap);
 		flex: 1 1 var(--spotify-about-min-width);
 		min-inline-size: 0;
 		padding-inline: var(--space-medium) var(--space-small);

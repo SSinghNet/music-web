@@ -92,6 +92,10 @@
 		line-height: 1.25;
 	}
 
+	.by {
+		padding-block-start: var(--card-names-gap);
+	}
+
 	.count,
 	.description {
 		color: var(--card-text-muted);

@@ -58,7 +58,7 @@
 
 .icon-button[aria-pressed='true'],
 .icon-button[aria-pressed='true']:hover {
-	border-color: var(--badge-background);
+	border-color: var(--button-pressed-border-color);
 	background: var(--choice-chosen-background);
 	color: var(--color-text);
 }
@@ -515,6 +515,11 @@ fieldset.rows .checkbox-label {
 .menu-item[data-highlighted] {
 	background: var(--option-highlighted-background);
 	color: var(--option-highlighted-text);
+}
+
+.option[data-highlighted] {
+	outline: var(--option-highlighted-outline);
+	outline-offset: -2px;
 }
 
 .option[data-selected] {

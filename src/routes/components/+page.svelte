@@ -128,3 +128,9 @@
 		</Stack>
 	</div>
 </Stack>
+
+<style>
+	nav {
+		line-height: var(--reading-line-height);
+	}
+</style>
