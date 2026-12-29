@@ -32,6 +32,7 @@
 		ReadingPage,
 		Section,
 		Select,
+		Sheet,
 		Stack,
 		TextArea,
 		TextField,
@@ -74,6 +75,7 @@
 	let ticked = $state(true);
 	let confirming = $state(false);
 	let dialog = $state(false);
+	let sheet = $state(false);
 	let longDialog = $state(false);
 	let area = $state('Sample text\nwith two lines.');
 
@@ -235,6 +237,16 @@
 			{#each manyOptions as { value } (value)}<p>{data.longText}</p>{/each}
 		</Dialog>
 	</State>
+</Sample>
+
+<Sample {folder} name="Sheet">
+	<Button onclick={() => (sheet = true)}>Open the sheet</Button>
+	<Sheet title="A sheet" bind:open={sheet}>
+		<TextField label="Text" name="sheet_text" value="Sample" />
+		{#snippet actions()}
+			<Button kind="primary" onclick={() => (sheet = false)}>Done</Button>
+		{/snippet}
+	</Sheet>
 </Sample>
 
 <Sample {folder} name="Disclosure">

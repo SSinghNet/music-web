@@ -7,6 +7,7 @@
 		ChangeError,
 		Filtered,
 		FilterForm,
+		FilterToggle,
 		Loaded,
 		PagedCollection,
 		PagerNav,
@@ -47,6 +48,7 @@
 	const folder = 'shared';
 	const waiting = 'Looking it up. This can take 30 seconds.';
 
+	let filtering = $state(false);
 	let found = $state.raw<Tag>();
 	let chosen = $state.raw<Tag | undefined>(data.tag);
 	let failed = $state.raw<Tag>();
@@ -132,7 +134,8 @@
 <Sample {folder} name="ChangeError"><ChangeError error={unavailable} /></Sample>
 
 <Sample {folder} name="Filtered">
-	<Filtered chosen={2}>
+	<FilterToggle chosen={2} bind:open={filtering} />
+	<Filtered bind:open={filtering} found={12}>
 		{#snippet filters()}
 			<FilterForm label="Sample sidebar">
 				<TextField label="Name" name="name" value="" />
@@ -140,6 +143,10 @@
 		{/snippet}
 		<p>Results</p>
 	</Filtered>
+</Sample>
+
+<Sample {folder} name="FilterToggle">
+	<State label="Shown on small screens"><FilterToggle chosen={2} bind:open={filtering} /></State>
 </Sample>
 
 <Sample {folder} name="FilterForm">

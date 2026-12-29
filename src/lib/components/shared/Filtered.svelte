@@ -1,35 +1,46 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Button } from '#lib/components/ui/index.ts';
+	import { Button, Sheet } from '#lib/components/ui/index.ts';
+	import { formatNumber } from '#lib/format.ts';
 
-	type Props = { chosen: number; filters: Snippet; children: Snippet };
+	type Props = {
+		open: boolean;
+		found?: number;
+		one?: string;
+		many?: string;
+		filters: Snippet;
+		children: Snippet;
+	};
 
-	let { chosen, filters, children }: Props = $props();
+	let {
+		open = $bindable(),
+		found,
+		one = 'release',
+		many = 'releases',
+		filters,
+		children
+	}: Props = $props();
 
-	const uid = $props.id();
-
-	let open = $state(false);
+	const show = $derived(
+		found === undefined ? `Show ${many}` : `Show ${formatNumber(found)} ${found === 1 ? one : many}`
+	);
 </script>
 
-<div class="filtered">
-	<div class="columns">
-		<div class="side">
-			<div class="toggle">
-				<Button aria-expanded={open} aria-controls={uid} onclick={() => (open = !open)}>
-					{chosen > 0 ? `Filters (${chosen})` : 'Filters'}
-				</Button>
-			</div>
-			<div id={uid} class={['choices', { open }]}>{@render filters()}</div>
-		</div>
-		<div class="results">{@render children()}</div>
-	</div>
+<div class="columns">
+	{#if !open}
+		<div class="side">{@render filters()}</div>
+	{/if}
+	<div class="results">{@render children()}</div>
 </div>
 
-<style>
-	.filtered {
-		container-type: inline-size;
-	}
+<Sheet title="Filters" bind:open>
+	{@render filters()}
+	{#snippet actions()}
+		<Button kind="primary" onclick={() => (open = false)}>{show}</Button>
+	{/snippet}
+</Sheet>
 
+<style>
 	.columns {
 		display: grid;
 		grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
@@ -39,18 +50,19 @@
 
 	.side {
 		position: sticky;
-		inset-block-start: var(--space-medium);
-		max-block-size: calc(100vh - 2 * var(--space-medium));
+		inset-block-start: calc(var(--site-stuck-size) + var(--space-medium));
+		max-block-size: calc(100vh - var(--site-stuck-size) - 2 * var(--space-medium));
 		overflow-y: auto;
 		margin: calc(-1 * var(--space-small));
 		padding: var(--space-small);
 	}
 
-	.choices :global(.filters > :not(.button)) {
+	.side :global(.filters > :not(.button)) {
 		inline-size: 100%;
 	}
 
 	.results {
+		grid-column: 2;
 		min-inline-size: 0;
 	}
 
@@ -58,38 +70,23 @@
 		margin-block-start: 0;
 	}
 
-	.toggle {
-		display: none;
-	}
-
-	.choices :global(.filters) {
+	.side :global(.filters) {
 		flex-flow: column;
 		align-items: start;
 		gap: var(--filter-group-gap);
 	}
 
-	@container (max-width: 48rem) {
+	@media (max-width: 50rem), (max-height: 30rem) and (pointer: coarse) {
 		.columns {
 			grid-template-columns: minmax(0, 1fr);
-			gap: var(--space-medium);
 		}
 
 		.side {
-			position: static;
-			max-block-size: none;
-			overflow: visible;
-		}
-
-		.toggle {
-			display: block;
-		}
-
-		.choices {
-			margin-block-start: var(--space-small);
-		}
-
-		.choices:not(.open) {
 			display: none;
+		}
+
+		.results {
+			grid-column: 1;
 		}
 	}
 </style>

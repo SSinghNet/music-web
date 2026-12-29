@@ -10,6 +10,7 @@
 		item: Snippet<[T]>;
 		counted?: boolean;
 		range?: boolean;
+		quietRange?: boolean;
 		rows?: boolean;
 		empty?: Snippet;
 	};
@@ -20,6 +21,7 @@
 		item,
 		counted = true,
 		range = counted,
+		quietRange = false,
 		rows = false,
 		empty
 	}: Props = $props();
@@ -30,13 +32,15 @@
 </script>
 
 <Stack>
-	<Message>
-		{#if pager.started && found > 0 && range}
-			Showing {pager.start + 1} to {pager.start + found} of {pager.total}
-		{:else if pager.started && found === 0 && !empty}
-			Nothing found.
-		{/if}
-	</Message>
+	<div class={{ quiet: quietRange && found > 0 }}>
+		<Message>
+			{#if pager.started && found > 0 && range}
+				Showing {pager.start + 1} to {pager.start + found} of {pager.total}
+			{:else if pager.started && found === 0 && !empty}
+				Nothing found.
+			{/if}
+		</Message>
+	</div>
 	{#if found > 0}
 		<Collection
 			bind:element={list}
@@ -52,3 +56,19 @@
 	<Waiting active={pager.loading} />
 	<PagerNav {pager} {label} {counted} {list} />
 </Stack>
+
+<style>
+	div:has(> :global(.message:empty)) {
+		display: contents;
+	}
+
+	@media (max-width: 40rem) {
+		.quiet {
+			position: absolute;
+			inline-size: 1px;
+			block-size: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+	}
+</style>

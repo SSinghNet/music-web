@@ -2,7 +2,7 @@
 	import { resolve } from '$app/paths';
 	import { getPendingFilters, listPending } from '#lib/api/admin-pending.ts';
 	import { Pager } from '#lib/state/pager.svelte.ts';
-	import { Filtered } from '#lib/components/shared/index.ts';
+	import { Filtered, FilterToggle, TitleBar } from '#lib/components/shared/index.ts';
 	import { NavLinks, Section, Stack } from '#lib/components/ui/index.ts';
 	import { countChosen } from '#lib/filters.ts';
 	import { keep } from '#lib/state/kept.ts';
@@ -25,6 +25,9 @@
 		);
 	});
 
+	let filtering = $state(false);
+
+	const chosen = $derived(countChosen(...Object.values(choices)));
 	const views = $derived(
 		[
 			{ statuses: ['retrying', 'escalated'], name: 'Open items' },
@@ -38,8 +41,16 @@
 </script>
 
 <Stack>
-	<NavLinks label="Pending items" links={views} />
-	<Filtered chosen={countChosen(...Object.values(choices))}>
+	<TitleBar>
+		{#snippet aside()}<FilterToggle {chosen} bind:open={filtering} />{/snippet}
+		<NavLinks label="Pending items" links={views} />
+	</TitleBar>
+	<Filtered
+		bind:open={filtering}
+		found={items.started ? items.total : undefined}
+		one="item"
+		many="items"
+	>
 		{#snippet filters()}
 			<LookedUp latest={offered}>
 				{#snippet children({ sources })}<PendingFilterForm {choices} {sources} />{/snippet}

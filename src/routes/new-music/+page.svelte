@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { NewMusicGroups, sourceOptions } from '#lib/components/catalog/index.ts';
-	import { Filtered, FilterForm, Loaded, PageTitle } from '#lib/components/shared/index.ts';
+	import {
+		Filtered,
+		FilterForm,
+		FilterToggle,
+		Loaded,
+		PageTitle,
+		TitleBar
+	} from '#lib/components/shared/index.ts';
 	import { CheckboxGroup, Stack } from '#lib/components/ui/index.ts';
 	import { countChosen, typeOptions, withChosen } from '#lib/filters.ts';
 	import type { PageProps } from './$types';
@@ -11,14 +18,26 @@
 	let sources = $derived(data.choices.sources);
 	let labels = $derived(data.choices.labels);
 
+	let filtering = $state(false);
+
 	const chosen = $derived(
 		countChosen(data.choices.types, data.choices.sources, data.choices.labels)
+	);
+
+	const pagers = $derived(data.items.groups.map(({ pager }) => pager));
+	const found = $derived(
+		pagers.every(({ started }) => started)
+			? pagers.reduce((sum, { total }) => sum + total, 0)
+			: undefined
 	);
 </script>
 
 <Stack>
-	<PageTitle title="New music" />
-	<Filtered {chosen}>
+	<TitleBar>
+		{#snippet aside()}<FilterToggle {chosen} bind:open={filtering} />{/snippet}
+		<PageTitle title="New music" />
+	</TitleBar>
+	<Filtered bind:open={filtering} {found}>
 		{#snippet filters()}
 			<Loaded resource={data.offered}>
 				{#snippet children(offered)}
