@@ -77,8 +77,10 @@
 		text-decoration: none;
 	}
 
-	tbody :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		tbody :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	tbody :global(a:focus-visible) {

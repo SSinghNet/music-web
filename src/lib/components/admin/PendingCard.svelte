@@ -101,8 +101,10 @@
 		text-decoration: none;
 	}
 
-	.title:hover {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.title:hover {
+			text-decoration: underline;
+		}
 	}
 
 	.facts {

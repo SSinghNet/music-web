@@ -35,8 +35,10 @@
 		text-decoration: none;
 	}
 
-	.name :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.name :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.name :global(a:focus-visible) {

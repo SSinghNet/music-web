@@ -32,6 +32,7 @@
 		ReadingPage,
 		Section,
 		Select,
+		Sheet,
 		Stack,
 		TextArea,
 		TextField,
@@ -74,6 +75,8 @@
 	let ticked = $state(true);
 	let confirming = $state(false);
 	let dialog = $state(false);
+	let sheet = $state(false);
+	let fullDialog = $state(false);
 	let longDialog = $state(false);
 	let area = $state('Sample text\nwith two lines.');
 
@@ -229,12 +232,28 @@
 			<TextField label="Text" name="dialog_text" value="Sample" />
 		</Dialog>
 	</State>
+	<State label="Full screen on phones">
+		<Button onclick={() => (fullDialog = true)}>Open the full dialog</Button>
+		<Dialog title="A full dialog" wide full bind:open={fullDialog}>
+			<TextField label="Text" name="full_text" value="Sample" />
+		</Dialog>
+	</State>
 	<State label="Long text">
 		<Button onclick={() => (longDialog = true)}>Open the long dialog</Button>
 		<Dialog title={data.longText} bind:open={longDialog}>
 			{#each manyOptions as { value } (value)}<p>{data.longText}</p>{/each}
 		</Dialog>
 	</State>
+</Sample>
+
+<Sample {folder} name="Sheet">
+	<Button onclick={() => (sheet = true)}>Open the sheet</Button>
+	<Sheet title="A sheet" bind:open={sheet}>
+		<TextField label="Text" name="sheet_text" value="Sample" />
+		{#snippet actions()}
+			<Button kind="primary" onclick={() => (sheet = false)}>Done</Button>
+		{/snippet}
+	</Sheet>
 </Sample>
 
 <Sample {folder} name="Disclosure">
@@ -290,6 +309,9 @@
 
 <Sample {folder} name="IconButton">
 	<State label="Normal"><IconButton icon={Check} label="Check" /></State>
+	<State label="With text on touch screens">
+		<IconButton icon={Check} label="Check with text" text="Check" />
+	</State>
 	<State label="Quiet"><IconButton icon={Check} label="Quiet check" kind="quiet" /></State>
 	<State label="Pressed"><IconButton icon={Check} label="Pressed check" pressed /></State>
 	<State label="Busy"><IconButton icon={Check} label="Busy check" busy /></State>

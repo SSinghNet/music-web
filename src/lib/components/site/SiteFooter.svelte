@@ -47,7 +47,9 @@
 		color: inherit;
 	}
 
-	.site-footer :global(a:hover) {
-		color: var(--color-text);
+	@media (hover: hover) {
+		.site-footer :global(a:hover) {
+			color: var(--color-text);
+		}
 	}
 </style>

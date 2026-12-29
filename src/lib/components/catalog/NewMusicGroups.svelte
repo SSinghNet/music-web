@@ -23,7 +23,14 @@
 <div class="groups">
 	{#each shown as { name, pager } (name)}
 		<Section title={name}>
-			<PagedCollection {pager} label={name}>
+			{#snippet aside()}
+				{#if pager.items.length > 0}
+					<span class="range" aria-hidden="true">
+						{pager.start + 1}–{pager.start + pager.items.length} of {pager.total}
+					</span>
+				{/if}
+			{/snippet}
+			<PagedCollection {pager} label={name} quietRange>
 				{#snippet item(entry)}<NewMusicCard item={entry} />{/snippet}
 			</PagedCollection>
 		</Section>
@@ -37,5 +44,18 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--section-gap);
+	}
+
+	.range {
+		display: none;
+		color: var(--color-text-muted);
+		font-size: var(--font-size-small);
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (max-width: 40rem) {
+		.range {
+			display: block;
+		}
 	}
 </style>

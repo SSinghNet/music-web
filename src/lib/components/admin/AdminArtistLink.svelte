@@ -11,6 +11,7 @@
 	<IconButton
 		icon={Pencil}
 		label="Edit this artist"
+		text="Edit"
 		kind="quiet"
 		href={resolve('/admin/artists/[id]', { id: artistId })}
 	/>

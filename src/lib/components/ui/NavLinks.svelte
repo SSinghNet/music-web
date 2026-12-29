@@ -30,7 +30,7 @@
 
 	.nav-link {
 		border-block-end: var(--site-current-width) solid transparent;
-		padding-block: var(--space-small) calc(var(--space-small) - var(--site-current-width));
+		padding-block: var(--tab-padding) calc(var(--tab-padding) - var(--site-current-width));
 		color: var(--color-text-muted);
 		font-size: var(--font-size-small);
 		font-weight: var(--button-font-weight);
@@ -42,9 +42,14 @@
 		color: var(--color-text-muted);
 	}
 
-	.nav-link:any-link:hover,
 	.nav-link[aria-current] {
 		color: var(--color-text);
+	}
+
+	@media (hover: hover) {
+		.nav-link:any-link:hover {
+			color: var(--color-text);
+		}
 	}
 
 	.nav-link:focus-visible {

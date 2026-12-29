@@ -58,8 +58,10 @@
 		text-decoration: none;
 	}
 
-	.list-header :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.list-header :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.about {

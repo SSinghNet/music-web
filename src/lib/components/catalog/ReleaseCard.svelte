@@ -23,6 +23,7 @@
 		theirScore?: number;
 		listened?: boolean;
 		checkId?: string;
+		showEdition?: boolean;
 		onchange?: () => void;
 		top?: Snippet;
 		children?: Snippet;
@@ -35,6 +36,7 @@
 		theirScore,
 		listened = false,
 		checkId,
+		showEdition = false,
 		onchange,
 		top,
 		children
@@ -79,7 +81,7 @@
 				{release.title}
 			</a>
 			<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
-			{#if edition}<div class="edition">{edition}</div>{/if}
+			{#if edition}<div class={['edition', { shown: showEdition }]}>{edition}</div>{/if}
 		</div>
 		{#if reviewed || listened || mine?.listened_at}
 			<ReleaseActivity id={checkId} {release} {review} {reviewed} onchange={change} />
@@ -127,12 +129,16 @@
 		border-start-start-radius: 0;
 	}
 
-	.release-card:hover {
-		translate: 0 var(--card-lift);
+	@media (hover: hover) {
+		.release-card:hover {
+			translate: 0 var(--card-lift);
+		}
 	}
 
-	.release-card:hover .panel {
-		box-shadow: var(--card-shadow-raised);
+	@media (hover: hover) {
+		.release-card:hover .panel {
+			box-shadow: var(--card-shadow-raised);
+		}
 	}
 
 	.release-card :global(:focus-visible) {
@@ -189,12 +195,15 @@
 		text-decoration: none;
 	}
 
-	.title:hover,
-	.artists :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.title:hover,
+		.artists :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.facts {
+		flex-wrap: wrap;
 		grid-row: 4;
 		grid-column: 1;
 		padding: calc(var(--space-small) / 2) var(--card-padding) var(--card-padding);
@@ -202,6 +211,10 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: var(--space-small);
+	}
+
+	.facts > span {
+		white-space: nowrap;
 	}
 
 	.type {
@@ -239,6 +252,105 @@
 		border-block-start: var(--card-border);
 		padding: var(--card-padding);
 		font-size: var(--font-size-small);
+	}
+
+	@media (pointer: coarse) {
+		.title::after {
+			position: absolute;
+			inset: 0;
+			content: '';
+		}
+
+		.artists :global(a) {
+			padding-block-end: var(--card-artist-reach);
+		}
+
+		.artists :global(a),
+		.release-card > :is(.top, .tags) {
+			position: relative;
+			z-index: 1;
+		}
+
+		.more :global(:is(a, button)),
+		.about > :global(.check) {
+			position: relative;
+			z-index: 1;
+		}
+
+		.about > :global(.check)::after {
+			position: absolute;
+			inset: var(--card-check-reach);
+			content: '';
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.release-card > .top,
+		.release-card > .tags,
+		.edition:not(.shown) {
+			display: none;
+		}
+
+		.top ~ .cover,
+		.release-card:has(> .top) .panel {
+			border-start-start-radius: var(--card-radius);
+		}
+
+		.about {
+			display: block;
+		}
+
+		.title,
+		.artists {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: var(--card-title-lines);
+			line-clamp: var(--card-title-lines);
+		}
+
+		.artists {
+			-webkit-line-clamp: 1;
+			line-clamp: 1;
+		}
+
+		.facts {
+			block-size: 1lh;
+			margin-block-end: var(--card-padding);
+			padding-block-end: 0;
+			box-sizing: content-box;
+			gap: 0 calc(var(--space-small) / 2);
+			overflow: hidden;
+		}
+
+		.about > :global(.check) {
+			position: absolute;
+			z-index: 1;
+			inset: var(--card-check-offset) var(--card-check-offset) auto auto;
+			box-shadow: var(--card-check-shadow);
+		}
+
+		.about > :global(.check:not(.reviewed)) {
+			background: var(--card-place-background);
+		}
+
+		.release-card:has(:global(.ribbon)) .about > :global(.check) {
+			inset-inline: var(--card-check-offset) auto;
+		}
+
+		.release-card :global(.place) {
+			position: absolute;
+			z-index: 1;
+			inset: 0 auto auto 0;
+			border: var(--card-border);
+			border-radius: var(--card-radius) 0;
+			padding: var(--card-place-padding);
+			background: var(--card-place-background);
+		}
+
+		.more:has(> :global(.place:only-child)) {
+			display: contents;
+		}
 	}
 
 	.scores {

@@ -45,8 +45,10 @@
 		text-decoration: none;
 	}
 
-	a:hover {
-		text-decoration: underline;
+	@media (hover: hover) {
+		a:hover {
+			text-decoration: underline;
+		}
 	}
 
 	.count {

@@ -47,6 +47,7 @@
 	id={uid}
 	icon={list ? Pencil : Plus}
 	{label}
+	text={list ? 'Edit' : 'New list'}
 	onclick={() => {
 		message = '';
 		open = true;

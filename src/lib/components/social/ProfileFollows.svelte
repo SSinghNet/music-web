@@ -38,10 +38,16 @@
 		text-decoration: none;
 	}
 
-	.follows a:hover,
 	.follows a[aria-current='page'] {
 		color: var(--color-text);
 		text-decoration: underline;
+	}
+
+	@media (hover: hover) {
+		.follows a:hover {
+			color: var(--color-text);
+			text-decoration: underline;
+		}
 	}
 
 	.follows a:focus-visible {

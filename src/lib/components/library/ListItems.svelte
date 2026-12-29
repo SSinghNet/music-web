@@ -68,9 +68,9 @@
 			{#snippet item(entry)}
 				{#if entry.release}
 					<ReleaseCard release={entry.release}>
-						<div class="controls">
-							<Place term="Position" value={entry.position} />
-							{#if editable}
+						{#if editable}
+							<div class="controls">
+								<Place term="Position" value={entry.position} />
 								<ListItemControls
 									id={entry.id}
 									title={entry.release.title}
@@ -79,8 +79,10 @@
 									onmove={(position, control) => move(entry, position, control)}
 									onremove={() => remove(entry)}
 								/>
-							{/if}
-						</div>
+							</div>
+						{:else}
+							<Place term="Position" value={entry.position} />
+						{/if}
 						{#if change.error && changed === entry.id}{@render problem(change.error)}{/if}
 					</ReleaseCard>
 				{/if}

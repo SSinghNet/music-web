@@ -670,8 +670,9 @@ test('on a phone the filters open from a button and stay open', async ({ page })
 	await toggle.press('Enter');
 	await album.press('Space');
 	await expect(page).toHaveURL(/type=album/);
-	await expect(toggle).toHaveText('Filters (1)');
 	await expect(album).toBeFocused();
-	await toggle.click();
+	await page.keyboard.press('Escape');
 	await expect(album).toBeHidden();
+	await expect(toggle).toHaveText('Filters (1)');
+	await expect(toggle).toBeFocused();
 });

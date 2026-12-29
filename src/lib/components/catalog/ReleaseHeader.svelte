@@ -47,20 +47,22 @@
 						{#each editions as edition (edition)}<div class="muted">{edition}</div>{/each}
 					</div>
 					<div class="facts">
-						{#if types}<span class="type">{types}</span>{/if}
-						{#if released}<span>{released}</span>{/if}
-						{#if firstReleased && firstReleased !== released}
-							<span>First released {firstReleased}</span>
-						{/if}
-						{#if release.record_labels.length > 0}
-							<span>
-								{release.record_labels.length > 1 ? 'Labels' : 'Label'}:
-								{#each release.record_labels as label, index (label.id)}{index > 0
-										? ', '
-										: ''}<RecordLabelLink {label} />{/each}
-							</span>
-						{/if}
-						{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
+						<div class="details">
+							{#if types}<span class="type">{types}</span>{/if}
+							{#if released}<span>{released}</span>{/if}
+							{#if firstReleased && firstReleased !== released}
+								<span>First released {firstReleased}</span>
+							{/if}
+							{#if release.record_labels.length > 0}
+								<span>
+									{release.record_labels.length > 1 ? 'Labels' : 'Label'}:
+									{#each release.record_labels as label, index (label.id)}{index > 0
+											? ', '
+											: ''}<RecordLabelLink {label} />{/each}
+								</span>
+							{/if}
+							{#if release.duration}<span>{formatDuration(release.duration)}</span>{/if}
+						</div>
 						{#if children}<div class="more">{@render children()}</div>{/if}
 					</div>
 				</div>
@@ -112,8 +114,10 @@
 		margin-block: calc(-1 * var(--space-small));
 	}
 
-	.release-header :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.release-header :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.main {
@@ -186,11 +190,20 @@
 		gap: var(--space-small) var(--space-medium);
 	}
 
+	.details {
+		display: contents;
+	}
+
 	.type {
 		border: var(--type-border);
 		border-radius: var(--card-radius);
 		padding: 0 0.5em;
 		font-size: var(--font-size-small);
+	}
+
+	.tags :global(a) {
+		display: block;
+		padding-block: var(--release-tags-link-padding);
 	}
 
 	.tags {
@@ -203,5 +216,65 @@
 		list-style: none;
 		background: var(--tag-strip-background);
 		color: var(--card-text-muted);
+	}
+
+	@media (max-width: 40rem) {
+		.main {
+			display: grid;
+			grid-template-columns: var(--release-cover-size-small) minmax(0, 1fr);
+			row-gap: var(--space-medium);
+			padding-block-end: var(--space-medium);
+		}
+
+		.about,
+		.summary {
+			display: contents;
+		}
+
+		.names {
+			align-self: center;
+			min-inline-size: 0;
+			padding: var(--review-header-padding);
+			padding-block-end: 0;
+			overflow-wrap: anywhere;
+		}
+
+		.names :global(h1) {
+			font-size: var(--review-title-size);
+		}
+
+		.artists {
+			font-size: inherit;
+		}
+
+		.facts,
+		.activity,
+		.tracks {
+			grid-column: 1 / -1;
+			min-inline-size: 0;
+			padding-inline: var(--review-header-padding);
+		}
+
+		.facts {
+			flex-wrap: nowrap;
+			justify-content: space-between;
+			font-size: var(--font-size-small);
+		}
+
+		.details {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: calc(var(--space-small) / 2) var(--space-medium);
+			min-inline-size: 0;
+		}
+
+		.more {
+			flex: none;
+		}
+
+		.tags {
+			padding-inline: var(--review-header-padding);
+		}
 	}
 </style>

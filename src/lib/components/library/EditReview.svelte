@@ -35,11 +35,13 @@
 	id={uid}
 	icon={SquarePen}
 	label={review ? 'Edit your review' : 'Write a review'}
+	text="Review"
 	onclick={() => setOpen(true)}
 />
 <Dialog
 	title="Your review"
 	wide
+	full
 	bind:open={() => open, setOpen}
 	returnFocus={() => document.getElementById(uid)}
 >

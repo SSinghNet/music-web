@@ -17,8 +17,10 @@
 	transition: background-color var(--card-transition);
 }
 
-.button:hover {
-	background: var(--button-hover-background);
+@media (hover: hover) {
+	.button:hover {
+		background: var(--button-hover-background);
+	}
 }
 
 .button:focus-visible {
@@ -32,8 +34,10 @@
 	color: var(--button-primary-text);
 }
 
-.button.primary:hover {
-	background: var(--button-primary-hover-background);
+@media (hover: hover) {
+	.button.primary:hover {
+		background: var(--button-primary-hover-background);
+	}
 }
 
 .button.quiet {
@@ -42,14 +46,37 @@
 	color: var(--color-text-muted);
 }
 
-.button.quiet:hover {
-	background: var(--button-hover-background);
-	color: var(--color-text);
+@media (hover: hover) {
+	.button.quiet:hover {
+		background: var(--button-hover-background);
+		color: var(--color-text);
+	}
 }
 
 .icon-button {
 	inline-size: var(--button-size);
 	padding: 0;
+}
+
+.icon-button .button-text {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.icon-button.texted {
+		inline-size: auto;
+		padding-inline: var(--button-text-padding);
+	}
+
+	.icon-button.texted .button-label {
+		display: flex;
+		align-items: center;
+		gap: var(--button-text-gap);
+	}
+
+	.icon-button .button-text {
+		display: inline;
+	}
 }
 
 .icon-button svg {
@@ -78,6 +105,68 @@
 
 .dialog.wide {
 	inline-size: 100%;
+}
+
+@media (max-width: 40rem), (max-height: 30rem) and (pointer: coarse) {
+	.dialog.full {
+		inset: var(--visible-top, 0) 0 auto;
+		display: flex;
+		flex-direction: column;
+		inline-size: 100%;
+		block-size: var(--visible-height, 100dvh);
+		min-inline-size: 0;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		padding: var(--sheet-padding) var(--sheet-padding) 0;
+	}
+
+	.dialog.full > .stack {
+		flex: 1 0 auto;
+		grid-template-rows: auto 1fr;
+	}
+
+	.dialog.full form > .stack {
+		display: flex;
+		flex-direction: column;
+		block-size: 100%;
+	}
+
+	.dialog.full .field:has(> .editor) {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+	}
+
+	.dialog.full .editor {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+	}
+
+	.dialog.full .editor > :is(textarea, [role='region']) {
+		flex: 1;
+		min-block-size: var(--editor-size-smallest);
+		resize: none;
+	}
+
+	.dialog.full form > .stack > .cluster:has(> [type='submit']) {
+		position: sticky;
+		inset-block-end: 0;
+		order: 1;
+		justify-content: space-between;
+		margin-inline: calc(-1 * var(--sheet-padding));
+		border-block-start: var(--row-border);
+		padding: var(--space-small) var(--sheet-padding);
+		background: var(--dialog-background);
+	}
+
+	.dialog.full .dialog-close {
+		inset-block-start: calc(var(--sheet-padding) - var(--space-small));
+		inset-inline-end: var(--space-small);
+	}
 }
 
 .dialog-close {
@@ -238,8 +327,10 @@ fieldset.group > .cluster {
 	cursor: pointer;
 }
 
-.field-control::file-selector-button:hover {
-	background: var(--button-hover-background);
+@media (hover: hover) {
+	.field-control::file-selector-button:hover {
+		background: var(--button-hover-background);
+	}
 }
 
 .checkbox-field {
@@ -337,8 +428,10 @@ fieldset.rows .colored .checkbox-label {
 	padding-inline-start: var(--choice-indent);
 }
 
-fieldset.rows .checkbox:hover:not(:disabled) {
-	background: var(--button-hover-background);
+@media (hover: hover) {
+	fieldset.rows .checkbox:hover:not(:disabled) {
+		background: var(--button-hover-background);
+	}
 }
 
 fieldset.rows .choice .checkbox[data-state='checked'],
@@ -374,6 +467,7 @@ fieldset.rows .checkbox-label {
 	display: flex;
 	align-items: center;
 	block-size: var(--button-size);
+	margin-inline: var(--slider-inset);
 	touch-action: none;
 	cursor: pointer;
 }
@@ -567,6 +661,74 @@ fieldset.rows .checkbox-label {
 	overflow-wrap: anywhere;
 }
 
+.sheet {
+	position: fixed;
+	inset: auto 0 0;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	max-block-size: var(--sheet-max-height);
+	max-inline-size: var(--dialog-max-width);
+	margin-inline: auto;
+	border: var(--dialog-border);
+	border-block-end: 0;
+	border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+	background: var(--dialog-background);
+	box-shadow: var(--dialog-shadow);
+	color: var(--dialog-text);
+	overflow: hidden;
+	overflow-wrap: anywhere;
+	animation: sheet-in var(--sheet-transition);
+}
+
+.sheet-top,
+.sheet-content,
+.sheet-actions {
+	padding: var(--sheet-padding);
+}
+
+.sheet-top {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: space-between;
+	padding-block: var(--space-small);
+	border-block-end: var(--row-border);
+}
+
+.sheet-content {
+	flex: 1 1 auto;
+	min-block-size: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.sheet-content .filters {
+	flex-flow: column;
+	align-items: stretch;
+	gap: var(--filter-group-gap);
+}
+
+.sheet-content fieldset.rows > .cluster {
+	align-items: stretch;
+}
+
+.sheet-actions {
+	display: grid;
+	flex: none;
+	border-block-start: var(--row-border);
+}
+
+.sheet-actions > .button {
+	justify-self: stretch;
+}
+
+@keyframes sheet-in {
+	from {
+		translate: 0 100%;
+	}
+}
+
 .dialog-title {
 	font-size: var(--dialog-title-size);
 	font-weight: var(--font-weight-strong);
@@ -585,7 +747,7 @@ fieldset.rows .checkbox-label {
 	border-block-end: var(--row-border);
 }
 
-.disclosure .heading {
+.disclosure .heading.heading {
 	margin: 0;
 }
 
@@ -605,8 +767,10 @@ fieldset.rows .checkbox-label {
 	cursor: pointer;
 }
 
-.disclosure-trigger:hover {
-	text-decoration: underline;
+@media (hover: hover) {
+	.disclosure-trigger:hover {
+		text-decoration: underline;
+	}
 }
 
 .disclosure-trigger:focus-visible {
@@ -626,6 +790,10 @@ fieldset.rows .checkbox-label {
 
 .disclosure-content {
 	padding-block: var(--space-small) var(--space-large);
+}
+
+.disclosure-content[data-state='closed'] {
+	padding-block: 0;
 }
 
 .avatar {

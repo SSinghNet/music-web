@@ -46,13 +46,15 @@
 	}
 
 	.site {
-		display: grid;
-		grid-template-rows: auto 1fr auto;
-		grid-template-columns: minmax(0, 1fr);
+		isolation: isolate;
+		container: site / inline-size;
+		display: flex;
+		flex-direction: column;
 		min-block-size: 100dvh;
 	}
 
 	main {
+		flex: 1;
 		box-sizing: border-box;
 		inline-size: 100%;
 		max-inline-size: var(--content-max-width);

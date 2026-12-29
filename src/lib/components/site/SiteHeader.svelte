@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { siteName } from '#lib/site.ts';
 	import Search from '@lucide/svelte/icons/search';
+	import X from '@lucide/svelte/icons/x';
+	import { tick } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import AccountMenu from '#lib/components/account/AccountMenu.svelte';
@@ -19,11 +22,29 @@
 		page.url.pathname === resolve('/search') ? (page.url.searchParams.get('q') ?? '') : ''
 	);
 
+	let header = $state<HTMLElement>();
+	let searching = $state(false);
+
+	async function setSearching(value: boolean) {
+		searching = value;
+		await tick();
+		header
+			?.querySelector<HTMLElement>(value ? 'input[type="search"]' : '.open-search button')
+			?.focus();
+	}
+
+	afterNavigate(() => {
+		searching = false;
+		const sections = header?.querySelector<HTMLElement>('.sections');
+		const current = sections?.querySelector<HTMLElement>('[aria-current]');
+		if (sections && current) sections.scrollLeft = current.offsetLeft - sections.offsetLeft;
+	});
+
 	const at = (href: string) => page.url.pathname === href;
 </script>
 
-<header class="site-header">
-	<div class="inner">
+<header bind:this={header} class="site-header">
+	<div class={['inner', { searching }]}>
 		<a class="name" href={resolve('/')}>{siteName}</a>
 		<div class="sections">
 			<NavLinks
@@ -34,6 +55,14 @@
 				}))}
 			/>
 		</div>
+		<div class="open-search">
+			<IconButton
+				icon={Search}
+				label="Open search"
+				kind="quiet"
+				onclick={() => setSearching(true)}
+			/>
+		</div>
 		<form role="search" action={resolve('/search')}>
 			<TextField
 				label="Search"
@@ -42,9 +71,22 @@
 				placeholder="Search"
 				maxlength={200}
 				required
+				onkeydown={(event) => {
+					if (event.key === 'Escape' && searching) void setSearching(false);
+				}}
 				bind:value={query}
 			/>
-			<IconButton type="submit" icon={Search} label="Search" kind="quiet" />
+			<div class="submit">
+				<IconButton type="submit" icon={Search} label="Search" kind="quiet" />
+			</div>
+			<div class="close-search">
+				<IconButton
+					icon={X}
+					label="Close search"
+					kind="quiet"
+					onclick={() => setSearching(false)}
+				/>
+			</div>
 		</form>
 		<div class="account">
 			{#if session.profile}
@@ -61,23 +103,38 @@
 
 <style>
 	.site-header {
-		container-type: inline-size;
 		border-block-end: var(--site-border);
 		background: var(--site-header-background);
 	}
 
+	@media (max-width: 50rem), (pointer: coarse) {
+		.site-header {
+			position: sticky;
+			z-index: 1;
+			inset-block-start: calc(-1 * var(--site-top-size));
+		}
+
+		.site-header:has(:global(:focus-visible)) {
+			inset-block-start: 0;
+		}
+	}
+
 	.inner {
-		display: flex;
-		flex-wrap: wrap;
+		display: grid;
+		grid-template:
+			'name account account' var(--site-top-size)
+			'sections sections search' var(--site-sections-size) / minmax(0, 1fr) auto auto;
 		align-items: center;
-		gap: var(--space-small);
+		column-gap: var(--space-small);
 		box-sizing: border-box;
 		max-inline-size: var(--content-max-width);
 		margin-inline: auto;
-		padding: var(--site-header-padding) var(--site-gutter);
+		padding-inline: var(--site-gutter);
 	}
 
 	.name {
+		grid-area: name;
+		justify-self: start;
 		color: var(--color-text);
 		font-size: var(--site-name-size-narrow);
 		font-weight: var(--font-weight-strong);
@@ -85,23 +142,46 @@
 		white-space: nowrap;
 	}
 
+	@media (pointer: coarse) {
+		.name {
+			padding-block: var(--space-small);
+		}
+	}
+
 	.sections {
-		order: 1;
-		flex: 1 1 100%;
+		grid-area: sections;
+		position: relative;
+		min-inline-size: 0;
+		overflow: auto hidden;
+		scrollbar-width: none;
+	}
+
+	.sections :global(.cluster) {
+		flex-wrap: nowrap;
+		gap: 0 var(--site-sections-gap);
 	}
 
 	.site-header :global(.nav) {
 		border: 0;
 	}
 
+	.open-search {
+		grid-area: search;
+		margin-inline-end: var(--site-search-offset);
+	}
+
 	form {
+		grid-column: sections / search;
+		grid-row: sections;
+		display: none;
 		position: relative;
-		flex: 1 1 var(--site-search-min-width);
+		align-items: center;
 		min-inline-size: 0;
 	}
 
 	form :global(.field) {
 		display: block;
+		flex: 1;
 		max-inline-size: none;
 	}
 
@@ -117,13 +197,24 @@
 		padding-inline-end: var(--button-size);
 	}
 
-	form :global(.icon-button) {
+	.submit {
 		position: absolute;
-		inset-block-start: 0;
-		inset-inline-end: 0;
+		inset-block: 0;
+		inset-inline-end: var(--button-size);
+	}
+
+	.searching form {
+		display: flex;
+	}
+
+	.searching .sections,
+	.searching .open-search {
+		display: none;
 	}
 
 	.account {
+		grid-area: account;
+		justify-self: end;
 		max-inline-size: var(--site-account-max-width);
 	}
 
@@ -131,34 +222,69 @@
 		display: none;
 	}
 
-	@container (inline-size < 22rem) {
-		.account {
-			margin-inline-start: auto;
+	@container site (inline-size < 24rem) {
+		.sections :global(.cluster) {
+			gap: 0 var(--site-sections-gap-tight);
 		}
 
-		form {
-			order: 1;
-			flex-basis: 100%;
+		.sections :global(.nav-link) {
+			font-size: var(--site-sections-font-size-tight);
 		}
 	}
 
-	@container (inline-size >= 44rem) {
+	@container site (inline-size >= 44rem) {
+		.site-header {
+			inset-block-start: 0;
+		}
+
 		.inner {
+			grid-template: 'name sections search account' auto / auto minmax(0, 1fr) auto auto;
 			column-gap: var(--space-medium);
+			padding-block: var(--site-header-padding);
 		}
 
 		.name {
 			font-size: var(--site-name-size);
 		}
 
-		.sections {
-			order: 0;
-			flex: 1 1 auto;
+		.sections,
+		form {
 			margin-inline-start: var(--space-medium);
 		}
 
-		form {
-			flex: 0 1 var(--site-search-width);
+		.sections :global(.cluster) {
+			gap: 0 var(--tab-gap);
+		}
+
+		.open-search {
+			margin-inline-end: 0;
+		}
+	}
+
+	@container site (inline-size >= 60rem) {
+		.inner {
+			grid-template-columns:
+				auto minmax(max-content, 1fr) minmax(var(--site-search-min-width), var(--site-search-width))
+				auto;
+		}
+
+		.inner .sections {
+			display: block;
+		}
+
+		.inner form {
+			display: block;
+			grid-column: search;
+			margin-inline-start: 0;
+		}
+
+		.inner .open-search,
+		.close-search {
+			display: none;
+		}
+
+		.submit {
+			inset-inline-end: 0;
 		}
 	}
 </style>

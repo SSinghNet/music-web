@@ -76,8 +76,10 @@
 		text-decoration: none;
 	}
 
-	.title :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.title :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.facts {

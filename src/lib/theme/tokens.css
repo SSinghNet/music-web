@@ -33,6 +33,14 @@
 	--card-radius: 0.375rem;
 	--card-padding: 0.75rem;
 	--card-names-gap: 0.25rem;
+	--card-place-background: var(--color-surface);
+	--card-place-padding: 0.375rem 0.625rem;
+	--card-check-offset: 0.5rem;
+	--card-check-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+	--card-title-lines: 2;
+	--card-check-reach: -0.625rem;
+	--card-artist-reach: 0.75rem;
+	--card-tags-link-padding: 0rem;
 	--card-shadow: 0 2px 8px light-dark(rgb(24 26 28 / 0.2), rgb(0 0 0 / 0.6));
 
 	--card-shadow-raised: 0 6px 20px light-dark(rgb(24 26 28 / 0.3), rgb(0 0 0 / 0.8));
@@ -46,6 +54,8 @@
 	--source-other-background: light-dark(#cfd2cd, #393c3f);
 	--found-padding-block: 0.25rem;
 	--found-padding-inline: 0.5rem;
+	--mention-padding: 0.25rem;
+	--mention-link-padding: 0rem;
 	--found-font-size: 0.75rem;
 	--score-strip-padding: 0.25rem;
 	--score-strip-font-size: 0.75rem;
@@ -79,12 +89,14 @@
 	--ribbon-offset: 3rem;
 
 	--release-cover-size: 26rem;
+	--release-cover-size-small: clamp(6.5rem, 32vw, 10rem);
 	--release-about-min-width: 20rem;
 	--release-summary-min-width: 10rem;
 	--release-title-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
 	--release-artist-size: 1.125rem;
 	--release-tags-padding: 0.5rem;
 	--release-tags-gap: 0.5rem 1rem;
+	--release-tags-link-padding: 0rem;
 	--release-tags-font-size: 0.8125rem;
 	--track-columns: 17rem 2;
 	--review-score-size: 1.75rem;
@@ -105,7 +117,9 @@
 	--breadcrumb-max-width: 35%;
 	--breadcrumb-gap: 0.375rem;
 	--breadcrumb-padding: 0.25rem;
+	--breadcrumb-margin: 0rem;
 	--editor-size: 16rem;
+	--editor-size-smallest: 6rem;
 	--editor-tools-padding: 0.25rem;
 	--tooltip-background: light-dark(#222426, #e5e6e4);
 	--tooltip-text: light-dark(#e5e6e4, #222426);
@@ -115,6 +129,8 @@
 	--page-title-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
 	--section-title-size: 1.25rem;
 	--tab-gap: 1.25rem;
+	--tab-padding: 0.5rem;
+	--row-link-padding: 0.5rem;
 	--message-edge: 3px solid var(--color-error);
 	--message-padding: 0.5rem 0.75rem;
 	--message-error-background: light-dark(rgb(168 31 39 / 0.08), rgb(242 84 91 / 0.12));
@@ -137,6 +153,8 @@
 
 	--button-size: 2.25rem;
 	--button-padding: 0.375rem 0.875rem;
+	--button-text-padding: 0.625rem;
+	--button-text-gap: 0.375rem;
 	--button-font-weight: 550;
 	--button-text: var(--color-text);
 	--button-background: light-dark(#fbfbfa, #2f3235);
@@ -165,6 +183,7 @@
 	--slider-track-size: 0.25rem;
 	--slider-track-background: light-dark(#b9bdb8, #4a4e52);
 	--slider-thumb-size: 1.5rem;
+	--slider-inset: 0rem;
 	--slider-thumb-border: 2px solid light-dark(#a81f27, #f2545b);
 	--field-gap: 0.25rem;
 	--field-max-width: 24rem;
@@ -172,6 +191,7 @@
 	--page-number-width: 2.75rem;
 	--page-number-padding: 0.25rem;
 	--page-number-gap: 0.375rem;
+	--page-number-font-size: var(--font-size-small);
 	--field-padding: 0.375rem 0.625rem;
 	--field-background: light-dark(#fbfbfa, #181a1c);
 	--field-border: 1px solid #7d8285;
@@ -184,6 +204,13 @@
 	--site-header-padding: 0.625rem;
 	--site-footer-font-size: 0.75rem;
 	--site-footer-padding: 1rem;
+	--site-stuck-size: 0rem;
+	--site-top-size: 3rem;
+	--site-sections-size: 2.75rem;
+	--site-sections-gap: 0.75rem;
+	--site-sections-gap-tight: 0.625rem;
+	--site-sections-font-size-tight: 0.8125rem;
+	--site-search-offset: -0.5rem;
 	--site-name-size: 1.25rem;
 	--site-name-size-narrow: 1.0625rem;
 	--site-search-min-width: 7rem;
@@ -256,6 +283,10 @@
 	--dialog-title-size: 1.25rem;
 	--dialog-max-width: 40rem;
 	--dialog-margin: 1rem;
+	--sheet-max-height: 85dvh;
+	--sheet-radius: 0.75rem;
+	--sheet-padding: 1rem;
+	--sheet-transition: 200ms ease-out;
 	--overlay-background: rgb(0 0 0 / 0.6);
 
 	--spinner-display: inline-block;
@@ -276,6 +307,46 @@
 	:root {
 		--card-tint-filter: blur(2.5rem) saturate(3) contrast(0.4) brightness(1.4);
 		--card-tint-strength: 0.4;
+	}
+}
+
+@media (max-width: 50rem) {
+	:root {
+		--site-stuck-size: 3.0625rem;
+	}
+}
+
+@media (max-width: 40rem) {
+	:root {
+		--space-medium: 0.75rem;
+		--tab-gap: 1rem;
+		--card-padding: 0.625rem;
+		--score-strip-font-size: 0.8125rem;
+		--section-gap: 1.75rem;
+		--collection-item-size: max(7.5rem, min(10rem, 50% - var(--space-medium)));
+	}
+}
+
+@media (pointer: coarse) {
+	:root {
+		--page-number-font-size: 1rem;
+		--button-size: 2.75rem;
+		--mention-padding: 0rem;
+		--mention-link-padding: 0.75rem;
+		--choice-size: 2.75rem;
+		--option-padding: 0.75rem;
+		--link-padding: 0.8125rem 0.75rem;
+		--tab-padding: 0.84375rem;
+		--row-link-padding: 0.8125rem;
+		--breadcrumb-padding: 0.84375rem;
+		--breadcrumb-margin: calc(-1 * var(--space-small));
+		--release-tags-padding: 0;
+		--release-tags-gap: 0 1rem;
+		--release-tags-link-padding: 0.875rem;
+		--card-tags-link-padding: 0.75rem;
+		--site-header-padding: 0.125rem;
+		--site-stuck-size: 3.0625rem;
+		--slider-inset: calc(var(--slider-thumb-size) / 2);
 	}
 }
 

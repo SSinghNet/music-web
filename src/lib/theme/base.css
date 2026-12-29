@@ -2,7 +2,7 @@
 @import './components.css';
 
 html {
-	scroll-padding-block-start: var(--space-medium);
+	scroll-padding-block-start: calc(var(--site-stuck-size) + var(--space-medium));
 }
 
 body {

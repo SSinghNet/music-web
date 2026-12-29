@@ -58,8 +58,10 @@
 		text-decoration: none;
 	}
 
-	.review-header :global(a:hover) {
-		text-decoration: underline;
+	@media (hover: hover) {
+		.review-header :global(a:hover) {
+			text-decoration: underline;
+		}
 	}
 
 	.about {

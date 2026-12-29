@@ -95,4 +95,17 @@
 		display: flex;
 		flex-wrap: wrap;
 	}
+
+	@media (max-width: 40rem) {
+		.controls {
+			display: grid;
+			flex: 1;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			margin-inline: calc(-1 * var(--card-padding) + 1px);
+		}
+
+		.controls :global(.icon-button) {
+			inline-size: 100%;
+		}
+	}
 </style>

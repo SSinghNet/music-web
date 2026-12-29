@@ -127,7 +127,7 @@
 						key={(edition) => edition.id}
 						label="Other editions"
 					>
-						{#snippet item(edition)}<ReleaseCard release={edition} />{/snippet}
+						{#snippet item(edition)}<ReleaseCard release={edition} showEdition />{/snippet}
 					</Collection>
 				</Section>
 			{/if}

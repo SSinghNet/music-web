@@ -29,6 +29,7 @@ export { default as RangeSlider } from './RangeSlider.svelte';
 export { default as ReadingPage } from './ReadingPage.svelte';
 export { default as Section } from './Section.svelte';
 export { default as Select } from './Select.svelte';
+export { default as Sheet } from './Sheet.svelte';
 export { default as Stack } from './Stack.svelte';
 export { default as TextArea } from './TextArea.svelte';
 export { default as TextField } from './TextField.svelte';

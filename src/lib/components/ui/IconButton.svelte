@@ -5,6 +5,7 @@
 	type Props = {
 		icon: Component<{ size?: string | number }>;
 		label: string;
+		text?: string;
 		hint?: string;
 		href?: string;
 		id?: string;
@@ -22,6 +23,7 @@
 	let {
 		icon: Icon,
 		label,
+		text,
 		hint = label,
 		href,
 		id = uid,
@@ -34,7 +36,7 @@
 		onclick
 	}: Props = $props();
 
-	const names = $derived(['button', 'icon-button', kind, { busy }]);
+	const names = $derived(['button', 'icon-button', kind, { busy, texted: text }]);
 
 	function click() {
 		if (!busy && !locked) onclick?.();
@@ -42,7 +44,9 @@
 </script>
 
 {#snippet content()}
-	<span class="button-label"><Icon size="1.125rem" /></span>
+	<span class="button-label">
+		<Icon size="1.125rem" />{#if text}<span class="button-text">{text}</span>{/if}
+	</span>
 	{#if busy}<span class="spinner" aria-hidden="true"></span>{/if}
 {/snippet}
 
