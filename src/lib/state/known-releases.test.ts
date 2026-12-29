@@ -10,6 +10,7 @@ const release = (id: string): ReleaseSummary => ({
 	disambiguation: '',
 	edition_note: '',
 	cover_url: '',
+	small_cover_url: '',
 	tags: []
 });
 const mention: NewMusicMention = {
