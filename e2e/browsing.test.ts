@@ -485,10 +485,13 @@ test('filtering the releases of an artist does not load the artist again', async
 	expect(calls.filter((path) => path === '/v1/artists/artist-1/releases')).toHaveLength(2);
 });
 
-test('pointing at a link asks for nothing', async ({ page }) => {
+test('pointing at a link that is not the title of a release asks for nothing', async ({ page }) => {
 	const calls = await serveMany(page);
 	await page.goto('/releases');
-	await page.getByRole('link', { name: 'Release 1', exact: true }).hover();
+	await expect(page.getByRole('link', { name: 'Release 1', exact: true })).toBeVisible();
+	await page.getByRole('main').getByRole('link', { name: 'Björk' }).first().hover();
+	await page.waitForTimeout(500);
+	await page.getByRole('banner').getByRole('link', { name: 'New music' }).hover();
 	await page.waitForTimeout(500);
 	expect(calls).toEqual(['/v1/releases']);
 });

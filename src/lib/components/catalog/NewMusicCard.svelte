@@ -2,10 +2,15 @@
 	import type { NewMusicItem } from '#lib/api/catalog.ts';
 	import { ExternalLink } from '#lib/components/ui/index.ts';
 	import { formatDay, formatShortDay } from '#lib/format.ts';
+	import { rememberRelease } from '#lib/state/known-releases.ts';
 	import ReleaseCard from './ReleaseCard.svelte';
 	import { sourceColor } from './source-color.ts';
 
 	let { item }: { item: NewMusicItem } = $props();
+
+	$effect(() => {
+		if (item.release) rememberRelease(item.release, [item]);
+	});
 </script>
 
 {#if item.release}

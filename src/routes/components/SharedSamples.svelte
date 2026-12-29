@@ -4,6 +4,7 @@
 		ActionButton,
 		ActionError,
 		ActionForm,
+		ChangeError,
 		Filtered,
 		FilterForm,
 		Loaded,
@@ -127,6 +128,8 @@
 		</ActionForm>
 	</State>
 </Sample>
+
+<Sample {folder} name="ChangeError"><ChangeError error={unavailable} /></Sample>
 
 <Sample {folder} name="Filtered">
 	<Filtered chosen={2}>

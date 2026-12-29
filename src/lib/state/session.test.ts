@@ -46,7 +46,7 @@ it('continues a session after a reload', async () => {
 	answer(signedInAs(avery));
 	const session = new Session();
 	const started = session.start();
-	expect(session.starting).toBe(true);
+	expect(session).toMatchObject({ starting: true, user: avery.id });
 	await started;
 	expect(session).toMatchObject({ profile: avery, starting: false });
 });
@@ -66,9 +66,10 @@ it('stays when the server is down', async () => {
 	const session = new Session();
 	await session.start();
 	expect(session.error?.message).toContain('could not answer');
+	expect(session.user).toBeUndefined();
 	answer(signedInAs(avery));
 	await session.start();
-	expect(session).toMatchObject({ profile: avery, error: undefined });
+	expect(session).toMatchObject({ profile: avery, user: avery.id, error: undefined });
 });
 
 it('signs in and out without storing a token', async () => {
@@ -78,7 +79,7 @@ it('signs in and out without storing a token', async () => {
 	expect(session.profile).toEqual(avery);
 	expect({ ...localStorage }).toEqual({ [key]: avery.id });
 	await session.signOut();
-	expect(session.profile).toBeUndefined();
+	expect(session).toMatchObject({ profile: undefined, user: undefined });
 	expect(localStorage).toHaveLength(0);
 });
 

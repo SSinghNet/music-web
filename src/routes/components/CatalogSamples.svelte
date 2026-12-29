@@ -216,6 +216,7 @@
 			{/snippet}
 		</ReleaseHeader>
 	</State>
+	<State label="Still loading"><ReleaseHeader release={data.bareRelease} partial /></State>
 	<State label="Missing image, nothing known">
 		<ReleaseHeader release={{ ...data.bareRelease, cover_url: '' }} />
 	</State>

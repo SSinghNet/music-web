@@ -7,6 +7,7 @@
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate } from '#lib/format.ts';
 	import { myRelease, requestMyRelease } from '#lib/state/my-releases.svelte.ts';
+	import { rememberRelease } from '#lib/state/known-releases.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
 	import CardTags from './CardTags.svelte';
@@ -46,6 +47,8 @@
 	const yours = $derived(mine ? mine.review?.score : isMyReview ? review?.score : undefined);
 	const theirs = $derived(isMyReview ? undefined : (review?.score ?? theirScore));
 
+	$effect(() => rememberRelease(release));
+
 	$effect(() => {
 		const [user, id] = [me, release.id];
 		if (user !== undefined) untrack(() => requestMyRelease(user, id));
@@ -67,7 +70,13 @@
 	<div class="cover"><ReleaseCover src={release.cover_url} type={release.type} {ribbon} /></div>
 	<div class="about">
 		<div class="names">
-			<a class="title" href={resolve('/releases/[id]', { id: release.id })}>{release.title}</a>
+			<a
+				class="title"
+				href={resolve('/releases/[id]', { id: release.id })}
+				data-sveltekit-preload-data="hover"
+			>
+				{release.title}
+			</a>
 			<div class="artists"><ArtistCredits credits={release.artist_credits} /></div>
 			{#if edition}<div class="edition">{edition}</div>{/if}
 		</div>

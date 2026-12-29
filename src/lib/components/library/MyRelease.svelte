@@ -10,10 +10,13 @@
 		unmarkListened,
 		type ReleaseState
 	} from '#lib/api/library.ts';
-	import { ActionButton, Loaded } from '#lib/components/shared/index.ts';
-	import { Cluster, Message, Stack } from '#lib/components/ui/index.ts';
+	import { ChangeError, Loaded } from '#lib/components/shared/index.ts';
+	import { Cluster, IconButton, Message, Stack } from '#lib/components/ui/index.ts';
 	import { formatLocalDay } from '#lib/format.ts';
+	import { Eager } from '#lib/state/eager.svelte.ts';
+	import { showMyRelease } from '#lib/state/my-releases.svelte.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
+	import { session } from '#lib/state/session.svelte.ts';
 	import EditReview from './EditReview.svelte';
 
 	type Props = {
@@ -26,6 +29,7 @@
 	let { releaseId, resource, onreviewchange, onlistenedchange }: Props = $props();
 
 	const mine = untrack(() => resource) ?? new Resource(() => getReleaseState(releaseId));
+	const me = session.profile?.id;
 	const review = $derived(mine.value?.review);
 
 	let message = $state('');
@@ -36,53 +40,71 @@
 		return listened_at ? `Listened, marked ${formatLocalDay(listened_at)}` : 'Mark as listened';
 	}
 
-	async function mark() {
-		await markListened(releaseId);
-		onlistenedchange?.();
-		await refreshMarks();
+	const isMarked = ({ marked, listened_at, review }: ReleaseState) =>
+		marked || Boolean(listened_at && !review);
+
+	const marks = new Eager(mine, {
+		fetch: () => getReleaseState(releaseId),
+		next: nextChange,
+		take: (found, shown) => ({ ...found, review: shown.review }),
+		onshow: (shown, settled) => {
+			if (!onlistenedchange && me && me === session.profile?.id) showMyRelease(me, shown, settled);
+		}
+	});
+
+	function nextChange(saved: ReleaseState, shown: ReleaseState) {
+		const { marked, listened_at, to_listen_at } = shown;
+		if (isMarked(saved) !== isMarked(shown)) {
+			return async () => {
+				await (isMarked(shown) ? markListened(releaseId) : unmarkListened(releaseId));
+				onlistenedchange?.();
+				return {
+					...saved,
+					marked,
+					listened_at,
+					to_listen_at: isMarked(shown) ? undefined : saved.to_listen_at
+				};
+			};
+		}
+		if (Boolean(saved.to_listen_at) === Boolean(to_listen_at)) return;
+		return async () => {
+			await (to_listen_at ? saveToListen(releaseId) : removeToListen(releaseId));
+			return { ...saved, to_listen_at };
+		};
 	}
 
-	async function unmark() {
-		await unmarkListened(releaseId);
-		onlistenedchange?.();
-		await refreshMarks();
-	}
+	const now = () => new Date().toISOString();
 
-	async function save() {
-		await saveToListen(releaseId);
-		await refreshMarks();
-	}
+	const toggleListened = () =>
+		marks.change((shown) =>
+			isMarked(shown)
+				? { ...shown, marked: false, listened_at: shown.review && shown.listened_at }
+				: { ...shown, marked: true, listened_at: now(), to_listen_at: undefined }
+		);
 
-	async function unsave() {
-		await removeToListen(releaseId);
-		await refreshMarks();
-	}
-
-	async function refreshMarks() {
-		const { listened_at, marked, to_listen_at } = await getReleaseState(releaseId);
-		if (mine.value) mine.value = { ...mine.value, listened_at, marked, to_listen_at };
-	}
+	const toggleToListen = () =>
+		marks.change((shown) => ({ ...shown, to_listen_at: shown.to_listen_at ? undefined : now() }));
 </script>
 
 <Stack>
 	<Loaded resource={mine}>
 		{#snippet children(state)}
 			<Cluster>
-				<ActionButton
+				<IconButton
 					icon={Check}
 					label="Listened"
 					hint={listenedHint(state)}
 					pressed={Boolean(review || state.listened_at)}
 					locked={Boolean(review && !state.marked)}
-					action={state.marked || state.listened_at ? unmark : mark}
+					onclick={toggleListened}
 				/>
 				{#if state.to_listen_at || !state.listened_at}
-					<ActionButton
+					<IconButton
 						icon={Bookmark}
 						label="To listen"
 						hint={state.to_listen_at ? 'Remove from your listen list' : 'Save to listen to later'}
 						pressed={Boolean(state.to_listen_at)}
-						action={state.to_listen_at ? unsave : save}
+						onclick={toggleToListen}
 					/>
 				{/if}
 				<EditReview
@@ -91,11 +113,12 @@
 					bind:message
 					onchange={async (changed) => {
 						mine.value = { ...state, review: changed };
-						await Promise.all([onreviewchange(), refreshMarks()]);
+						await Promise.all([onreviewchange(), marks.refresh()]);
 					}}
 				/>
 			</Cluster>
 		{/snippet}
 	</Loaded>
+	<ChangeError error={marks.error} />
 	<Message>{message}</Message>
 </Stack>
