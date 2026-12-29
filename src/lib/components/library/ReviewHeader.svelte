@@ -5,6 +5,7 @@
 	import CoverTint from '#lib/components/catalog/CoverTint.svelte';
 	import ReleaseCover from '#lib/components/catalog/ReleaseCover.svelte';
 	import { PageTitle } from '#lib/components/shared/index.ts';
+	import { smallCover } from '#lib/covers.ts';
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate } from '#lib/format.ts';
 
@@ -17,9 +18,9 @@
 </script>
 
 <header class="review-header">
-	<CoverTint src={release.cover_url} />
+	<CoverTint src={smallCover(release)} />
 	<a class="cover" {href} tabindex="-1" aria-hidden="true">
-		<ReleaseCover src={release.cover_url} type={release.type} />
+		<ReleaseCover src={smallCover(release)} type={release.type} />
 	</a>
 	<div class="about">
 		<PageTitle title="Review of {release.title}">

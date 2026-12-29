@@ -337,7 +337,8 @@ test('your state appears when the session starts after the release', async ({ pa
 	await page.addInitScript(() => localStorage.setItem('signed-in-user', 'user-1'));
 	await page.goto('/releases/release-1');
 	await expect(page.getByRole('list', { name: 'Reviews' })).toBeVisible();
-	expect(api.calls).not.toContain('GET /v1/me/release-states');
+	await expect.poll(() => api.calls).toContain('GET /v1/me/release-states');
+	await expect(write(page)).toHaveCount(0);
 	start();
 	await expect(write(page)).toBeVisible();
 });

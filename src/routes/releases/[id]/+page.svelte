@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import AdminReleaseLink from '#lib/components/admin/AdminReleaseLink.svelte';
 	import RemoveReview from '#lib/components/admin/RemoveReview.svelte';
@@ -20,13 +21,37 @@
 		Section,
 		Stack
 	} from '#lib/components/ui/index.ts';
+	import {
+		getReleaseState,
+		listMyLists,
+		type MyList,
+		type ReleaseState
+	} from '#lib/api/library.ts';
+	import { isKept } from '#lib/state/kept.ts';
+	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, params }: PageProps = $props();
 
-	let removals = $state(0);
+	let marks = $state.raw<Resource<ReleaseState>>();
+	let lists = $state.raw<Resource<MyList[]>>();
 	let refreshed: Promise<unknown> = Promise.resolve();
+
+	$effect.pre(() => {
+		const { release, reviews } = data;
+		untrack(() => {
+			const outdated = !isKept(release);
+			if (outdated || release.error) void release.load();
+			if (outdated || reviews.error) void reviews.reload();
+		});
+	});
+
+	$effect.pre(() => {
+		const [id, user] = [params.id, session.user];
+		marks = user ? untrack(() => new Resource(() => getReleaseState(id))) : undefined;
+		lists = user ? untrack(() => new Resource(() => listMyLists(id))) : undefined;
+	});
 
 	async function showReviewChange() {
 		refreshed = refreshed.then(() => Promise.all([data.release.load(), data.reviews.reload()]));
@@ -34,25 +59,29 @@
 	}
 
 	async function showReviewRemoval() {
-		removals++;
+		marks = new Resource(() => getReleaseState(params.id));
 		await showReviewChange();
 	}
 </script>
 
-<Loaded resource={data.release} title="Release">
+<Loaded resource={data.release} meanwhile={data.known} title="Release">
 	{#snippet children(release)}
 		{const links = $derived(release.links.filter(({ type }) => type !== 'review'))}
 		<Breadcrumbs
 			trail={[{ name: 'Releases', href: resolve('/releases') }, { name: release.title }]}
 		/>
 		<Stack as="article">
-			<ReleaseHeader {release}>
+			<ReleaseHeader {release} partial={!data.release.value}>
 				<AdminReleaseLink releaseId={release.id} />
 				{#snippet activity()}
 					<SignedIn purpose="review this">
 						{#snippet children()}
-							{#key `${release.id} ${removals}`}
-								<MyRelease releaseId={release.id} onreviewchange={showReviewChange} />
+							{#key marks}
+								<MyRelease
+									releaseId={release.id}
+									resource={marks}
+									onreviewchange={showReviewChange}
+								/>
 							{/key}
 						{/snippet}
 					</SignedIn>
@@ -62,30 +91,35 @@
 				<Message kind="error">{data.release.error.message}</Message>
 				<div><Button onclick={data.release.load}>Try again</Button></div>
 			{/if}
-			<Columns>
-				{#snippet side()}
-					{#if session.profile}{#key release.id}<ReleaseLists releaseId={release.id} />{/key}{/if}
-					{#if links.length > 0}
-						<Section title="Links"><LinkList {links} /></Section>
-					{/if}
-				{/snippet}
-				<Section title="Reviews">
-					{#snippet aside()}<Scores average={release.stats?.average_score} plain />{/snippet}
-					<PagedCollection pager={data.reviews} label="Reviews" range={false} rows>
-						{#snippet item(review)}
-							<ReviewEntry {review}>
-								<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
-							</ReviewEntry>
-						{/snippet}
-						{#snippet empty()}<p>No reviews yet.</p>{/snippet}
-					</PagedCollection>
-				</Section>
-				{#if release.description?.text}
-					<Section title="About">
-						<SourcedText content={release.description} />
+			{#if data.release.value}
+				<Columns>
+					{#snippet side()}
+						{#if session.profile}{#key lists}<ReleaseLists
+									releaseId={release.id}
+									resource={lists}
+								/>{/key}{/if}
+						{#if links.length > 0}
+							<Section title="Links"><LinkList {links} /></Section>
+						{/if}
+					{/snippet}
+					<Section title="Reviews">
+						{#snippet aside()}<Scores average={release.stats?.average_score} plain />{/snippet}
+						<PagedCollection pager={data.reviews} label="Reviews" range={false} rows>
+							{#snippet item(review)}
+								<ReviewEntry {review}>
+									<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
+								</ReviewEntry>
+							{/snippet}
+							{#snippet empty()}<p>No reviews yet.</p>{/snippet}
+						</PagedCollection>
 					</Section>
-				{/if}
-			</Columns>
+					{#if release.description?.text}
+						<Section title="About">
+							<SourcedText content={release.description} />
+						</Section>
+					{/if}
+				</Columns>
+			{/if}
 			{#if release.other_editions.length > 0}
 				<Section title="Other editions">
 					<Collection

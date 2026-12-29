@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import type { List } from '#lib/api/library.ts';
 	import CoverTint from '#lib/components/catalog/CoverTint.svelte';
+	import { smallCovers } from '#lib/covers.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import ListCovers from './ListCovers.svelte';
 	import UserLink from './UserLink.svelte';
@@ -10,11 +11,13 @@
 	type Props = { list: List; owned?: boolean; children?: Snippet };
 
 	let { list, owned = false, children }: Props = $props();
+
+	const covers = $derived(smallCovers(list));
 </script>
 
 <article class="release-card list-card">
-	<div class="panel"><CoverTint src={list.cover_urls[0] ?? ''} lazy /></div>
-	<div class="covers"><ListCovers covers={list.cover_urls} /></div>
+	<div class="panel"><CoverTint src={covers[0] ?? ''} lazy /></div>
+	<div class="covers"><ListCovers {covers} /></div>
 	<div class="about">
 		<a class="title" href={resolve('/lists/[id]', { id: list.id })}>{list.name}</a>
 		{#if list.user && !owned}<div class="by">By <UserLink user={list.user} /></div>{/if}

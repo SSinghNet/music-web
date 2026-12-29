@@ -12,6 +12,7 @@ export class Session {
 	profile = $state.raw<Profile>();
 	admin = $state(false);
 	starting = $state(false);
+	user = $state<string>();
 	error = $state.raw<Error>();
 	#version = 0;
 
@@ -20,8 +21,10 @@ export class Session {
 	}
 
 	start = async () => {
-		if (localStorage.getItem(signedInKey) === null) return;
+		const user = localStorage.getItem(signedInKey);
+		if (user === null) return;
 		const version = ++this.#version;
+		this.user = user;
 		this.starting = true;
 		this.error = undefined;
 		try {
@@ -29,7 +32,10 @@ export class Session {
 		} catch (error) {
 			if (version !== this.#version) return;
 			if (error instanceof ApiError && error.status === 401) this.#end();
-			else this.error = asError(error);
+			else {
+				this.user = undefined;
+				this.error = asError(error);
+			}
 		} finally {
 			if (version === this.#version) this.starting = false;
 		}
@@ -74,6 +80,7 @@ export class Session {
 		const { profile, admin } = await read(client.GET('/v1/me'));
 		if (version !== this.#version) return;
 		if (!profile) throw new Error('The answer is empty.');
+		this.user = profile.id;
 		this.profile = profile;
 		this.admin = admin;
 		this.error = undefined;
@@ -89,6 +96,7 @@ export class Session {
 		this.#version++;
 		this.starting = false;
 		forgetKept();
+		this.user = undefined;
 		this.profile = undefined;
 		this.admin = false;
 		this.error = undefined;

@@ -3,17 +3,20 @@
 	import type { List } from '#lib/api/library.ts';
 	import CoverTint from '#lib/components/catalog/CoverTint.svelte';
 	import { PageTitle } from '#lib/components/shared/index.ts';
+	import { smallCovers } from '#lib/covers.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import ListCovers from './ListCovers.svelte';
 	import PlainText from './PlainText.svelte';
 	import UserLink from './UserLink.svelte';
 
 	let { list, children }: { list: List; children?: Snippet } = $props();
+
+	const covers = $derived(smallCovers(list));
 </script>
 
 <header class="list-header">
-	<CoverTint src={list.cover_urls[0] ?? ''} />
-	<ListCovers covers={list.cover_urls} />
+	<CoverTint src={covers[0] ?? ''} />
+	<ListCovers {covers} />
 	<div class="about">
 		<div class="top">
 			<div class="names">

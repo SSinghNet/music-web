@@ -2,6 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import type { Release } from '#lib/api/catalog.ts';
 	import { PageTitle } from '#lib/components/shared/index.ts';
+	import { Waiting } from '#lib/components/ui/index.ts';
+	import { smallCover } from '#lib/covers.ts';
 	import { typeLabel } from '#lib/filters.ts';
 	import { formatDate, formatDuration } from '#lib/format.ts';
 	import ArtistCredits from './ArtistCredits.svelte';
@@ -11,9 +13,9 @@
 	import ReleaseTracks from './ReleaseTracks.svelte';
 	import TagLink from './TagLink.svelte';
 
-	type Props = { release: Release; activity?: Snippet; children?: Snippet };
+	type Props = { release: Release; partial?: boolean; activity?: Snippet; children?: Snippet };
 
-	let { release, activity, children }: Props = $props();
+	let { release, partial = false, activity, children }: Props = $props();
 
 	const types = $derived(
 		[typeLabel(release.type), ...release.secondary_types].filter(Boolean).join(', ')
@@ -26,10 +28,15 @@
 <div>
 	{#if release.new_music.length > 0}<NewMusicMentions mentions={release.new_music} />{/if}
 	<header class={['release-header', { tabbed: release.new_music.length > 0 }]}>
-		<CoverTint src={release.cover_url} />
+		<CoverTint src={smallCover(release)} />
 		<div class="main">
 			<div class="cover">
-				<ReleaseCover src={release.cover_url} type={release.type} alt="Cover of {release.title}" />
+				<ReleaseCover
+					src={release.cover_url}
+					small={smallCover(release)}
+					type={release.type}
+					alt="Cover of {release.title}"
+				/>
 			</div>
 			<div class="about">
 				<div class="summary">
@@ -55,6 +62,8 @@
 					<div class="tracks">
 						<ReleaseTracks media={release.media} releaseCredits={release.artist_credits} />
 					</div>
+				{:else if partial}
+					<div class="tracks"><Waiting /></div>
 				{/if}
 			</div>
 		</div>

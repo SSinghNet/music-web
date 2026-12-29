@@ -6,8 +6,18 @@
 
 	let { groups }: { groups: NewMusicGroup[] } = $props();
 
-	const shown = $derived(groups.filter(({ pager }) => pager.items.length > 0 || pager.error));
-	const waiting = $derived(groups.some(({ pager }) => !pager.started && !pager.error));
+	const answered = new WeakSet<NewMusicGroup>();
+	const reached = $derived.by(() => {
+		for (const group of groups) {
+			if (group.pager.started || group.pager.error) answered.add(group);
+		}
+		const next = groups.findIndex((group) => !answered.has(group));
+		return next < 0 ? groups : groups.slice(0, next);
+	});
+	const shown = $derived(
+		reached.filter(({ pager }) => pager.items.length > 0 || pager.error || pager.loading)
+	);
+	const waiting = $derived(reached.length < groups.length);
 </script>
 
 <div class="groups">

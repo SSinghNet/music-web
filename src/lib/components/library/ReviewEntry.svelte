@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import type { Review } from '#lib/api/library.ts';
 	import { formatNumber } from '#lib/format.ts';
-	import { plainText } from '#lib/markdown.ts';
+	import { markdown } from '#lib/state/markdown.svelte.ts';
 	import ReviewDates from './ReviewDates.svelte';
 	import ReviewText from './ReviewText.svelte';
 	import UserLink from './UserLink.svelte';
@@ -13,7 +13,11 @@
 	let { review, full = false, children }: Props = $props();
 
 	const reviewer = $derived(review.user?.display_name || review.user?.username);
-	const text = $derived(plainText(review.text_markdown));
+	const { code, failed } = $derived(markdown(review.text_markdown !== '' && !full));
+	const text = $derived(
+		code?.plainText(review.text_markdown) ?? (failed ? review.text_markdown : '')
+	);
+	const waiting = $derived(review.text_markdown !== '' && !code && !failed);
 </script>
 
 <article class={['review-entry', { full }]}>
@@ -30,8 +34,8 @@
 			</div>
 			{#if children}<div class="more">{@render children()}</div>{/if}
 		</div>
-		{#if text && !full}
-			<p class="excerpt">{text}</p>
+		{#if (text || waiting) && !full}
+			<p class="excerpt" aria-busy={waiting}>{text || '\u00a0'}</p>
 			<a
 				class="read"
 				href={resolve('/reviews/[id]', { id: review.id })}

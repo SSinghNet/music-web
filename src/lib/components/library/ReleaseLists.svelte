@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
+	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { ApiError } from '#lib/api/errors.ts';
 	import {
@@ -25,11 +26,13 @@
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import { neighbours, restoreFocus } from './focus.ts';
 
-	let { releaseId }: { releaseId: string } = $props();
+	type Props = { releaseId: string; resource?: Resource<MyList[]> };
+
+	let { releaseId, resource }: Props = $props();
 
 	const uid = $props.id();
 
-	const lists = new Resource(() => listMyLists(releaseId));
+	const lists = untrack(() => resource) ?? new Resource(() => listMyLists(releaseId));
 	const holding = $derived(lists.value?.filter(({ itemId }) => itemId !== '') ?? []);
 	const others = $derived(lists.value?.filter(({ itemId }) => itemId === '') ?? []);
 
