@@ -85,6 +85,7 @@
 	--ribbon-offset: 3rem;
 
 	--release-cover-size: 26rem;
+	--release-cover-size-small: clamp(6.5rem, 32vw, 10rem);
 	--release-about-min-width: 20rem;
 	--release-summary-min-width: 10rem;
 	--release-title-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
@@ -112,6 +113,7 @@
 	--breadcrumb-gap: 0.375rem;
 	--breadcrumb-padding: 0.25rem;
 	--editor-size: 16rem;
+	--editor-size-smallest: 6rem;
 	--editor-tools-padding: 0.25rem;
 	--tooltip-background: light-dark(#222426, #e5e6e4);
 	--tooltip-text: light-dark(#e5e6e4, #222426);

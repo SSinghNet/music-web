@@ -86,6 +86,68 @@
 	inline-size: 100%;
 }
 
+@media (max-width: 40rem), (max-height: 30rem) and (pointer: coarse) {
+	.dialog.full {
+		inset: var(--visible-top, 0) 0 auto;
+		display: flex;
+		flex-direction: column;
+		inline-size: 100%;
+		block-size: var(--visible-height, 100dvh);
+		min-inline-size: 0;
+		max-inline-size: none;
+		max-block-size: none;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		padding: var(--sheet-padding) var(--sheet-padding) 0;
+	}
+
+	.dialog.full > .stack {
+		flex: 1 0 auto;
+		grid-template-rows: auto 1fr;
+	}
+
+	.dialog.full form > .stack {
+		display: flex;
+		flex-direction: column;
+		block-size: 100%;
+	}
+
+	.dialog.full .field:has(> .editor) {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+	}
+
+	.dialog.full .editor {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+	}
+
+	.dialog.full .editor > :is(textarea, [role='region']) {
+		flex: 1;
+		min-block-size: var(--editor-size-smallest);
+		resize: none;
+	}
+
+	.dialog.full form > .stack > .cluster:has(> [type='submit']) {
+		position: sticky;
+		inset-block-end: 0;
+		order: 1;
+		justify-content: space-between;
+		margin-inline: calc(-1 * var(--sheet-padding));
+		border-block-start: var(--row-border);
+		padding: var(--space-small) var(--sheet-padding);
+		background: var(--dialog-background);
+	}
+
+	.dialog.full .dialog-close {
+		inset-block-start: calc(var(--sheet-padding) - var(--space-small));
+		inset-inline-end: var(--space-small);
+	}
+}
+
 .dialog-close {
 	position: absolute;
 	inset-block-start: calc(var(--dialog-padding) - var(--space-small));

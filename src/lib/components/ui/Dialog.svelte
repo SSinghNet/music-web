@@ -8,11 +8,34 @@
 		open: boolean;
 		title: string;
 		wide?: boolean;
+		full?: boolean;
 		returnFocus?: () => HTMLElement | null | undefined;
 		children: Snippet;
 	};
 
-	let { open = $bindable(), title, wide = false, returnFocus, children }: Props = $props();
+	let {
+		open = $bindable(),
+		title,
+		wide = false,
+		full = false,
+		returnFocus,
+		children
+	}: Props = $props();
+
+	let visible = $state<{ height: number; top: number }>();
+
+	$effect(() => {
+		const viewport = window.visualViewport;
+		if (!open || !full || !viewport) return;
+		const measure = () => (visible = { height: viewport.height, top: viewport.offsetTop });
+		measure();
+		viewport.addEventListener('resize', measure);
+		viewport.addEventListener('scroll', measure);
+		return () => {
+			viewport.removeEventListener('resize', measure);
+			viewport.removeEventListener('scroll', measure);
+		};
+	});
 
 	function focusAfterClosing(event: Event) {
 		const target = returnFocus?.();
@@ -25,7 +48,14 @@
 <Dialog.Root bind:open>
 	<Dialog.Portal>
 		<Dialog.Overlay class="dialog-overlay" />
-		<Dialog.Content class={['dialog', { wide }]} onCloseAutoFocus={focusAfterClosing}>
+		<Dialog.Content
+			class={['dialog', { wide, full }]}
+			style={visible && {
+				'--visible-height': `${visible.height}px`,
+				'--visible-top': `${visible.top}px`
+			}}
+			onCloseAutoFocus={focusAfterClosing}
+		>
 			<Stack>
 				<Dialog.Title class="dialog-title">{title}</Dialog.Title>
 				{@render children()}

@@ -76,6 +76,7 @@
 	let confirming = $state(false);
 	let dialog = $state(false);
 	let sheet = $state(false);
+	let fullDialog = $state(false);
 	let longDialog = $state(false);
 	let area = $state('Sample text\nwith two lines.');
 
@@ -229,6 +230,12 @@
 		<Dialog title="A dialog" bind:open={dialog}>
 			<p>Some text with <a href={resolve('/components')}>a link</a>.</p>
 			<TextField label="Text" name="dialog_text" value="Sample" />
+		</Dialog>
+	</State>
+	<State label="Full screen on phones">
+		<Button onclick={() => (fullDialog = true)}>Open the full dialog</Button>
+		<Dialog title="A full dialog" wide full bind:open={fullDialog}>
+			<TextField label="Text" name="full_text" value="Sample" />
 		</Dialog>
 	</State>
 	<State label="Long text">

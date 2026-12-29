@@ -40,6 +40,7 @@
 <Dialog
 	title="Your review"
 	wide
+	full
 	bind:open={() => open, setOpen}
 	returnFocus={() => document.getElementById(uid)}
 >
