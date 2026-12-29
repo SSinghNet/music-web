@@ -81,6 +81,10 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 	'/v1/admin/artists/{id}/edits': () => ({ fields: ['ARTIST_FIELD_BIO'] }),
 	'/v1/tags': (asked) => paged('tags', data.tags, asked, 6),
 	'/v1/tags/{id}': () => ({ tag: data.tag }),
+	'/v1/record-labels/{id}': () => ({
+		record_label: data.describedLabel,
+		details: data.describedLabel.details
+	}),
 	'/v1/search': ({ query }) => {
 		const text = (query.get('q') ?? '').toLowerCase();
 		const type = query.get('types');

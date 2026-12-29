@@ -11,6 +11,8 @@ export type ArtistSummary = Schemas['ArtistSummary'];
 export type ArtistCredit = Schemas['ArtistCredit'];
 export type Tag = Schemas['v1.Tag'];
 export type RecordLabel = Schemas['RecordLabel'];
+export type RecordLabelDetails = Schemas['RecordLabelDetails'];
+export type DescribedRecordLabel = RecordLabel & { details?: RecordLabelDetails };
 export type ReleaseRecordLabel = Schemas['ReleaseRecordLabel'];
 export type RecordLabelSort = Exclude<Schemas['RecordLabelSort'], 'RECORD_LABEL_SORT_UNSPECIFIED'>;
 export type Medium = Schemas['Medium'];
@@ -155,10 +157,9 @@ export async function listRecordLabels(
 	return { items: found.record_labels, next: found.next_page_token, total: found.total_size };
 }
 
-export async function getRecordLabel(id: string): Promise<RecordLabel> {
-	return present(
-		(await read(client.GET('/v1/record-labels/{id}', { params: { path: { id } } }))).record_label
-	);
+export async function getRecordLabel(id: string): Promise<DescribedRecordLabel> {
+	const found = await read(client.GET('/v1/record-labels/{id}', { params: { path: { id } } }));
+	return { ...present(found.record_label), details: found.details };
 }
 
 export async function listRecordLabelReleases(

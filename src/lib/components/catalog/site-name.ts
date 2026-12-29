@@ -22,7 +22,7 @@ const names: Record<string, string> = {
 };
 
 export function siteName({ type, url }: { type: string; url: string }): string {
-	if (type === 'official homepage') return 'Official site';
+	if (type === 'official homepage' || type === 'official site') return 'Official site';
 	const host = URL.parse(url)?.hostname.replace(/^www\./, '') || url;
 	return names[host] ?? (host.endsWith('.bandcamp.com') ? 'Bandcamp' : host);
 }

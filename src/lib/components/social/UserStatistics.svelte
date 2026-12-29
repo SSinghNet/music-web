@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { getStatistics } from '#lib/api/social.ts';
-	import { TagLink } from '#lib/components/catalog/index.ts';
+	import { RecordLabelLink, TagLink } from '#lib/components/catalog/index.ts';
 	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
 	import { Figures, Message, Section, Select } from '#lib/components/ui/index.ts';
 	import { formatDate } from '#lib/format.ts';
@@ -95,6 +95,11 @@
 						</StatisticsTable>
 						<StatisticsTable caption="Top tags" heading="Tag" rows={found.tags}>
 							{#snippet name({ tag })}{#if tag}<TagLink {tag} />{/if}{/snippet}
+						</StatisticsTable>
+						<StatisticsTable caption="Top labels" heading="Label" rows={found.record_labels}>
+							{#snippet name({ record_label })}
+								{#if record_label}<RecordLabelLink label={record_label} />{/if}
+							{/snippet}
 						</StatisticsTable>
 						<StatisticsTable caption="Top artists" heading="Artist" rows={found.artists}>
 							{#snippet name({ artist })}

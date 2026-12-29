@@ -119,6 +119,7 @@ for (const path of [
 	'/admin/pending/pending-1',
 	'/admin/metadata?q=x',
 	'/admin/releases/release-1',
+	'/admin/labels/label-1',
 	'/admin/tags',
 	'/admin/tags/tag-1',
 	'/admin/artists/artist-1',
@@ -669,6 +670,73 @@ test('a tag is renamed, then merged after a question', async ({ page }) => {
 	await expect(page.getByText('which is now on 6 releases')).toBeVisible();
 	await expect(page.locator(':focus')).toContainText('which is now on 6 releases');
 	expect(bodies('POST /v1/admin/tags/tag-1/merge')).toEqual([{ into_tag_id: 'tag-2' }]);
+});
+
+test('a label is renamed, given its MusicBrainz name back, then merged', async ({ page }) => {
+	const label = { id: 'label-1', name: 'Warp Records', release_count: 3 };
+	const other = { id: 'label-2', name: 'Warp', release_count: 4 };
+	let name = label.name;
+	const { bodies } = await open(page, '/labels/label-1', {
+		'GET /v1/record-labels/label-1': () => ({
+			record_label: { ...label, name },
+			details: {
+				musicbrainz_id: 'mb-1',
+				country: '',
+				ended: false,
+				links: [],
+				parents: []
+			}
+		}),
+		'GET /v1/record-labels/label-1/releases': {
+			releases: [],
+			next_page_token: '',
+			total_size: 0
+		},
+		'PATCH /v1/admin/record-labels/label-1': () => {
+			name = name === label.name ? 'Warp UK' : label.name;
+			return { record_label: { ...label, name } };
+		},
+		'GET /v1/search': {
+			releases: [],
+			artists: [],
+			lists: [],
+			tags: [],
+			record_labels: [label, other],
+			next_page_token: '',
+			total_record_labels: 2
+		},
+		'POST /v1/admin/record-labels/label-1/merge': {
+			record_label: { ...other, release_count: 6 }
+		}
+	});
+	await page.getByRole('link', { name: 'Edit this label' }).click();
+	const field = page.getByRole('textbox', { name: 'Name' });
+	const rename = page.getByRole('button', { name: 'Rename' });
+	await field.fill('Warp UK');
+	await rename.click();
+	await expect(page.getByRole('heading', { name: 'Warp UK', exact: true })).toBeVisible();
+	await field.fill('');
+	await rename.click();
+	await expect(page.getByRole('heading', { name: 'Warp Records', exact: true })).toBeVisible();
+	await expect(field).toHaveValue('Warp Records');
+	expect(bodies('PATCH /v1/admin/record-labels/label-1')).toEqual([
+		{ name: 'Warp UK' },
+		{ name: '' }
+	]);
+	const picker = page.getByRole('combobox', { name: 'Find the other label' });
+	await picker.fill('warp');
+	await expect(page.getByRole('option')).toHaveText(['Warp Records (3), this label', 'Warp (4)']);
+	await expect(page.getByRole('option', { name: 'this label' })).toBeDisabled();
+	await picker.press('Enter');
+	await page.getByRole('button', { name: 'Merge', exact: true }).click();
+	await expect(page.getByRole('alertdialog')).toHaveAccessibleName(
+		'Merge Warp Records into Warp? Warp Records is no longer shown. This cannot be undone.'
+	);
+	await answerQuestion(page, 'Merge');
+	await expect(page.locator(':focus')).toContainText('which is now on 6 releases');
+	expect(bodies('POST /v1/admin/record-labels/label-1/merge')).toEqual([
+		{ into_record_label_id: 'label-2' }
+	]);
 });
 
 test('an artist is searched for, more are loaded at the end, and one is added', async ({
