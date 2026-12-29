@@ -40,10 +40,12 @@
 		gap: 0 var(--space-small);
 		min-inline-size: 0;
 		border-radius: var(--card-radius) var(--card-radius) 0 0;
-		padding: var(--found-padding-block) var(--found-padding-inline);
+		padding: var(--mention-padding) var(--found-padding-inline);
 	}
 
 	li :global(a) {
+		display: inline-block;
+		padding-block: var(--mention-link-padding);
 		color: var(--color-text);
 		text-decoration: none;
 	}

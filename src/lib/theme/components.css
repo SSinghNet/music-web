@@ -747,7 +747,7 @@ fieldset.rows .checkbox-label {
 	border-block-end: var(--row-border);
 }
 
-.disclosure .heading {
+.disclosure .heading.heading {
 	margin: 0;
 }
 

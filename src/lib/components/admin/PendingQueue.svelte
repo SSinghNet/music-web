@@ -41,10 +41,12 @@
 </script>
 
 <Stack>
-	<TitleBar>
-		{#snippet aside()}<FilterToggle {chosen} bind:open={filtering} />{/snippet}
-		<NavLinks label="Pending items" links={views} />
-	</TitleBar>
+	<div class="top">
+		<TitleBar>
+			{#snippet aside()}<FilterToggle {chosen} bind:open={filtering} />{/snippet}
+			<NavLinks label="Pending items" links={views} />
+		</TitleBar>
+	</div>
 	<Filtered
 		bind:open={filtering}
 		found={items.started ? items.total : undefined}
@@ -66,3 +68,9 @@
 		</Sections>
 	</Filtered>
 </Stack>
+
+<style>
+	.top :global(.title) {
+		flex: 1;
+	}
+</style>

@@ -33,10 +33,12 @@
 </script>
 
 <Stack>
-	<TitleBar>
-		{#snippet aside()}<FilterToggle {chosen} bind:open={filtering} />{/snippet}
-		<PageTitle title="New music" />
-	</TitleBar>
+	<div class="top">
+		<TitleBar>
+			{#snippet aside()}<FilterToggle {chosen} bind:open={filtering} />{/snippet}
+			<PageTitle title="New music" />
+		</TitleBar>
+	</div>
 	<Filtered bind:open={filtering} {found}>
 		{#snippet filters()}
 			<Loaded resource={data.offered}>
@@ -75,3 +77,15 @@
 		<NewMusicGroups groups={data.items.groups} />
 	</Filtered>
 </Stack>
+
+<style>
+	.top {
+		padding-block-end: var(--space-medium);
+	}
+
+	@media (max-width: 50rem), (max-height: 30rem) and (pointer: coarse) {
+		.top {
+			padding-block-end: 0;
+		}
+	}
+</style>
