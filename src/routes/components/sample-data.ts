@@ -18,6 +18,7 @@ import type {
 	Release,
 	ReleaseSummary,
 	Tag,
+	DescribedRecordLabel,
 	RecordLabel
 } from '#lib/api/catalog.ts';
 import type { List, ListItem, Profile, Review, UserSummary } from '#lib/api/library.ts';
@@ -189,6 +190,21 @@ export const longLabel: RecordLabel = {
 	id: 'sample-long-label',
 	name: longText,
 	release_count: 0
+};
+export const describedLabel: DescribedRecordLabel = {
+	...labels[1],
+	details: {
+		musicbrainz_id: 'sample-musicbrainz-label',
+		country: 'GB',
+		begin_date: { year: 1983, month: 0, day: 0 },
+		end_date: { year: 1999, month: 11, day: 0 },
+		ended: true,
+		links: [{ type: 'official site', url: 'https://example.com' }],
+		parents: [
+			{ id: 'sample-label-3', name: 'Sample Records 4' },
+			{ id: '', name: 'Sample Holdings' }
+		]
+	}
 };
 export const tags: Tag[] = Array.from({ length: 12 }, (_, index) => ({
 	id: `sample-tag-${index}`,
@@ -730,6 +746,11 @@ export const statistics: Statistics = {
 		review_count: 20 - index,
 		average_score: 80 - index
 	})),
+	record_labels: [labels[1], longLabel].map((entry, index) => ({
+		record_label: entry,
+		review_count: 12 - index,
+		average_score: 85 - index
+	})),
 	artists: [artist, artists['Long text']].map((entry, index) => ({
 		artist: { ...entry, id: `sample-top-${index}` },
 		review_count: 9 - index,
@@ -746,6 +767,7 @@ export const emptyStatistics: Statistics = {
 	review_months: [],
 	release_decades: [],
 	tags: [],
+	record_labels: [],
 	artists: [],
 	highest_reviews: [],
 	lowest_reviews: [],

@@ -12,6 +12,7 @@ export { default as NewMusicCard } from './NewMusicCard.svelte';
 export { default as NewMusicGroups } from './NewMusicGroups.svelte';
 export { default as NewMusicMentions } from './NewMusicMentions.svelte';
 export { default as RecordLabelCollection } from './RecordLabelCollection.svelte';
+export { default as RecordLabelHeader } from './RecordLabelHeader.svelte';
 export { default as RecordLabelItem } from './RecordLabelItem.svelte';
 export { default as RecordLabelLink } from './RecordLabelLink.svelte';
 export { default as ReleaseCard } from './ReleaseCard.svelte';
@@ -31,4 +32,5 @@ export {
 	recordLabelSortChoice,
 	recordLabelSortOptions
 } from './record-label-sort.ts';
+export { recordLabelLinks } from './record-label-facts.ts';
 export { sourceOptions } from './source-color.ts';

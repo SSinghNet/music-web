@@ -271,6 +271,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/record-labels/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminService_UpdateRecordLabel"];
+        trace?: never;
+    };
+    "/v1/admin/record-labels/{id}/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminService_MergeRecordLabel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/releases": {
         parameters: {
             query?: never;
@@ -1716,6 +1748,7 @@ export interface components {
         };
         GetRecordLabelResponse: {
             record_label?: components["schemas"]["RecordLabel"];
+            details?: components["schemas"]["RecordLabelDetails"];
         };
         GetReleaseResponse: {
             release?: components["schemas"]["Release"];
@@ -1756,6 +1789,7 @@ export interface components {
             highest_reviews: components["schemas"]["Review"][];
             lowest_reviews: components["schemas"]["Review"][];
             years: number[];
+            record_labels: components["schemas"]["RecordLabelStatistics"][];
         };
         ImageCredit: {
             author: string;
@@ -1984,6 +2018,12 @@ export interface components {
             position: number;
             tracks: components["schemas"]["TrackEdit"][];
         };
+        MergeRecordLabelBody: {
+            into_record_label_id?: string;
+        };
+        MergeRecordLabelResponse: {
+            record_label?: components["schemas"]["RecordLabel"];
+        };
         MergeTagBody: {
             into_tag_id?: string;
         };
@@ -2139,11 +2179,27 @@ export interface components {
             /** Format: int32 */
             release_count: number;
         };
+        RecordLabelDetails: {
+            musicbrainz_id: string;
+            country: string;
+            begin_date?: components["schemas"]["Date"];
+            end_date?: components["schemas"]["Date"];
+            ended: boolean;
+            links: components["schemas"]["Link"][];
+            parents: components["schemas"]["ReleaseRecordLabel"][];
+        };
         /**
          * @default RECORD_LABEL_SORT_UNSPECIFIED
          * @enum {string}
          */
         RecordLabelSort: "RECORD_LABEL_SORT_UNSPECIFIED" | "RECORD_LABEL_SORT_NAME" | "RECORD_LABEL_SORT_MOST_RELEASES";
+        RecordLabelStatistics: {
+            record_label?: components["schemas"]["RecordLabel"];
+            /** Format: int32 */
+            review_count: number;
+            /** Format: double */
+            average_score: number;
+        };
         RecordLabelsEdit: {
             values: components["schemas"]["ReleaseRecordLabel"][];
         };
@@ -2503,6 +2559,12 @@ export interface components {
         };
         UpdateMeResponse: {
             profile?: components["schemas"]["Profile"];
+        };
+        UpdateRecordLabelBody: {
+            name?: string;
+        };
+        UpdateRecordLabelResponse: {
+            record_label?: components["schemas"]["RecordLabel"];
         };
         UpdateReleaseBody: {
             title?: string;
@@ -3183,6 +3245,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetryPendingItemResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_UpdateRecordLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRecordLabelBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UpdateRecordLabelResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_MergeRecordLabel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MergeRecordLabelBody"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MergeRecordLabelResponse"];
                 };
             };
             /** @description An unexpected error response. */

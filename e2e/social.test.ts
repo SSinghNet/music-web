@@ -61,6 +61,13 @@ const statistics = (year: number) => ({
 			average_score: 72.5
 		}
 	],
+	record_labels: [
+		{
+			record_label: { id: 'label-1', name: 'One Little Independent', release_count: 4 },
+			review_count: 2,
+			average_score: 72.5
+		}
+	],
 	artists: [
 		{
 			artist: { id: 'artist-1', name: 'Björk', disambiguation: '', image_url: '' },
@@ -79,6 +86,7 @@ const nothing = {
 	review_months: [],
 	release_decades: [],
 	tags: [],
+	record_labels: [],
 	artists: [],
 	highest_reviews: [],
 	lowest_reviews: [],
@@ -274,6 +282,7 @@ test('statistics cover all time or one year', async ({ page }) => {
 	await expect(page.getByRole('row', { name: '90 to 100 1' })).toBeVisible();
 	await expect(page.getByRole('row', { name: '1990s 2 72.5' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'trip hop 2 72.5' })).toBeVisible();
+	await expect(page.getByRole('row', { name: 'One Little Independent 2 72.5' })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'Björk 1 95' })).toBeVisible();
 	await expect(page.getByRole('table', { name: 'Months' })).toHaveCount(0);
 	await expect(page.getByRole('list', { name: 'Highest scores' })).toContainText('Release 1');

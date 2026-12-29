@@ -151,7 +151,24 @@ const answers: Record<string, (query: URLSearchParams) => object> = {
 		if (query.get('sort') === 'RECORD_LABEL_SORT_MOST_RELEASES') record_labels.reverse();
 		return { record_labels, next_page_token: '', total_size: 2 };
 	},
-	'/v1/record-labels/label-1': () => ({ record_label: label }),
+	'/v1/record-labels/label-1': () => ({
+		record_label: label,
+		details: {
+			musicbrainz_id: 'mb-1',
+			country: 'GB',
+			begin_date: { year: 1985, month: 0, day: 0 },
+			ended: false,
+			links: [
+				{ type: 'logo', url: 'https://example.com/logo.png' },
+				{ type: 'discogs', url: 'https://www.discogs.com/label/1' },
+				{ type: 'official site', url: 'https://www.olirecords.com' }
+			],
+			parents: [
+				{ id: 'label-2', name: 'Zomba' },
+				{ id: '', name: 'Southern' }
+			]
+		}
+	}),
 	'/v1/record-labels/label-1/releases': () => ({
 		releases,
 		next_page_token: '',
@@ -308,6 +325,17 @@ test('labels lead from a release to a label, its releases and the section', asyn
 	await page.getByRole('link', { name: 'One Little Independent' }).click();
 	await expect(page).toHaveURL('/labels/label-1');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('One Little Independent');
+	await expect(page.getByText('United Kingdom')).toBeVisible();
+	await expect(page.getByText('Founded 1985')).toBeVisible();
+	await expect(page.getByText('Part of Zomba, Southern')).toBeVisible();
+	await expect(page.getByRole('main').getByRole('link', { name: 'Zomba' })).toHaveAttribute(
+		'href',
+		'/labels/label-2'
+	);
+	await expect(page.locator('.link-list').getByRole('link')).toHaveText([
+		/Official site/,
+		/Discogs/
+	]);
 	await expect(page.getByRole('list', { name: 'Releases' }).getByRole('article')).toHaveCount(3);
 	await page
 		.getByRole('navigation', { name: 'Main' })

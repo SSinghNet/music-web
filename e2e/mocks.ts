@@ -64,6 +64,13 @@ export function answersWith(text: string, image = '') {
 		review_months: [{ period: 12, review_count: 2, average_score: 72.5 }],
 		release_decades: [{ period: 1990, review_count: 2, average_score: 72.5 }],
 		tags: [{ tag, review_count: 2, average_score: 72.5 }],
+		record_labels: [
+			{
+				record_label: { ...tag, id: 'label-1' },
+				review_count: 2,
+				average_score: 72.5
+			}
+		],
 		artists: [{ artist, review_count: 1, average_score: 95 }],
 		highest_reviews: [review],
 		lowest_reviews: [review],
@@ -74,6 +81,17 @@ export function answersWith(text: string, image = '') {
 		artist: { ...artist, country: 'IS' },
 		tag,
 		record_label: { ...tag, id: 'label-1' },
+		details: {
+			musicbrainz_id: 'mb-label-1',
+			country: 'GB',
+			begin_date: { year: 1983, month: 0, day: 0 },
+			ended: true,
+			links: [{ type: 'official site', url: 'https://example.com' }],
+			parents: [
+				{ id: 'label-2', name: text },
+				{ id: '', name: text }
+			]
+		},
 		list,
 		profile: { ...user, bio: text, review_count: 1, list_count: 1 },
 		releases: [release],

@@ -20,6 +20,7 @@
 		NewMusicGroups,
 		NewMusicMentions,
 		RecordLabelCollection,
+		RecordLabelHeader,
 		RecordLabelItem,
 		RecordLabelLink,
 		ReleaseCard,
@@ -268,6 +269,12 @@
 
 <Sample {folder} name="RecordLabelCollection">
 	<RecordLabelCollection pager={pagerOf(data.labels)} />
+</Sample>
+
+<Sample {folder} name="RecordLabelHeader">
+	<State label="With details"><RecordLabelHeader label={data.describedLabel} /></State>
+	<State label="Without details"><RecordLabelHeader label={data.labels[2]} /></State>
+	<State label="Long text"><RecordLabelHeader label={data.longLabel} /></State>
 </Sample>
 
 <Sample {folder} name="RecordLabelItem">
