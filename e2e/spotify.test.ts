@@ -33,6 +33,7 @@ const release = {
 	edition_note: '',
 	cover_url: '',
 	secondary_types: [],
+	record_labels: [],
 	tags: [],
 	links: [],
 	media: [],

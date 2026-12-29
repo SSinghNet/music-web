@@ -1,5 +1,12 @@
 import { creditText } from '#lib/api/admin.ts';
-import type { ArtistCredit, Link, Medium, PartialDate, SourcedText } from '#lib/api/catalog.ts';
+import type {
+	ArtistCredit,
+	Link,
+	Medium,
+	PartialDate,
+	ReleaseRecordLabel,
+	SourcedText
+} from '#lib/api/catalog.ts';
 import { typeLabel } from '#lib/filters.ts';
 import { formatDate, formatDuration, formatNumber } from '#lib/format.ts';
 
@@ -19,7 +26,8 @@ const labels: Record<string, string> = {
 	listener_count: 'ListenBrainz listeners',
 	musicbrainz_rating: 'MusicBrainz rating',
 	musicbrainz_votes: 'MusicBrainz votes',
-	media: 'Tracks'
+	media: 'Tracks',
+	record_labels: 'Labels'
 };
 
 export function fieldLabel(field: string): string {
@@ -51,6 +59,8 @@ function known(field: string, value: unknown): string {
 		case 'secondary_types':
 		case 'tags':
 			return (value as string[]).join(', ');
+		case 'record_labels':
+			return (value as ReleaseRecordLabel[]).map(({ name }) => name).join(', ');
 		case 'release_date':
 		case 'first_release_date':
 			return formatDate(value as PartialDate);

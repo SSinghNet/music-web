@@ -46,6 +46,7 @@
 	import ReleaseCovers from '#lib/components/admin/ReleaseCovers.svelte';
 	import ReleaseDescriptionForm from '#lib/components/admin/ReleaseDescriptionForm.svelte';
 	import ReleaseDetailsForm from '#lib/components/admin/ReleaseDetailsForm.svelte';
+	import ReleaseLabelsForm from '#lib/components/admin/ReleaseLabelsForm.svelte';
 	import ReleaseLinksForm from '#lib/components/admin/ReleaseLinksForm.svelte';
 	import ReleaseTags from '#lib/components/admin/ReleaseTags.svelte';
 	import ReleaseTracksForm from '#lib/components/admin/ReleaseTracksForm.svelte';
@@ -310,6 +311,13 @@
 
 <Sample {folder} name="ReleaseEditor">
 	<ReleaseEditor id="sample-release" />
+</Sample>
+
+<Sample {folder} name="ReleaseLabelsForm">
+	<State label="Labels"><ReleaseLabelsForm release={data.fullRelease} onsaved={nothing} /></State>
+	<State label="No labels">
+		<ReleaseLabelsForm release={data.bareRelease} onsaved={nothing} />
+	</State>
 </Sample>
 
 <Sample {folder} name="ReleaseLinksForm">

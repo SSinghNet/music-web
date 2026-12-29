@@ -33,7 +33,7 @@
 								onchange={apply}
 							/>
 							<CheckboxGroup
-								legend="Label"
+								legend="Highlights"
 								name="label"
 								options={withChosen(offered.special_labels, data.choices.labels)}
 								bind:values={labels}

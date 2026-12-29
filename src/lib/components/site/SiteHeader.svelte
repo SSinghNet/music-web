@@ -11,6 +11,7 @@
 		{ href: resolve('/new-music'), name: 'New music' },
 		{ href: resolve('/releases'), name: 'Releases' },
 		{ href: resolve('/artists'), name: 'Artists' },
+		{ href: resolve('/labels'), name: 'Labels' },
 		{ href: resolve('/tags'), name: 'Tags' }
 	];
 

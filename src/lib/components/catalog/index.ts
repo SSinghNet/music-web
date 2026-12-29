@@ -11,6 +11,9 @@ export { default as LinkList } from './LinkList.svelte';
 export { default as NewMusicCard } from './NewMusicCard.svelte';
 export { default as NewMusicGroups } from './NewMusicGroups.svelte';
 export { default as NewMusicMentions } from './NewMusicMentions.svelte';
+export { default as RecordLabelCollection } from './RecordLabelCollection.svelte';
+export { default as RecordLabelItem } from './RecordLabelItem.svelte';
+export { default as RecordLabelLink } from './RecordLabelLink.svelte';
 export { default as ReleaseCard } from './ReleaseCard.svelte';
 export { default as ReleaseCover } from './ReleaseCover.svelte';
 export { default as ReleaseFilterForm } from './ReleaseFilterForm.svelte';
@@ -23,4 +26,9 @@ export { default as TagCollection } from './TagCollection.svelte';
 export { default as TagItem } from './TagItem.svelte';
 export { default as TagLink } from './TagLink.svelte';
 export { tagSort, tagSortChoice, tagSortOptions } from './tag-sort.ts';
+export {
+	recordLabelSort,
+	recordLabelSortChoice,
+	recordLabelSortOptions
+} from './record-label-sort.ts';
 export { sourceOptions } from './source-color.ts';

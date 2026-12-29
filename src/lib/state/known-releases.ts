@@ -10,6 +10,7 @@ export function rememberRelease(release: ReleaseSummary, mentions: NewMusicMenti
 		...release,
 		tags: release.tags ?? [],
 		secondary_types: [],
+		record_labels: [],
 		links: [],
 		media: [],
 		other_editions: [],

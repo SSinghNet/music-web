@@ -114,6 +114,7 @@ class Api {
 					release: {
 						...summary(1),
 						secondary_types: [],
+						record_labels: [],
 						tags: [],
 						links: [],
 						media: [],

@@ -88,16 +88,19 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 			type === wanted ? items.filter(({ name }) => name.toLowerCase().includes(text)) : [];
 		const artists = found('SEARCH_TYPE_ARTIST', [data.artist]);
 		const tags = found('SEARCH_TYPE_TAG', [data.tag, ...data.tags]);
+		const labels = found('SEARCH_TYPE_RECORD_LABEL', data.labels);
 		return {
 			releases: [],
 			artists,
 			tags,
 			lists: [],
+			record_labels: labels,
 			next_page_token: '',
 			total_releases: 0,
 			total_artists: artists.length,
 			total_tags: tags.length,
-			total_lists: 0
+			total_lists: 0,
+			total_record_labels: labels.length
 		};
 	},
 
