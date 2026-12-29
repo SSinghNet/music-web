@@ -25,12 +25,15 @@
 
 	li {
 		min-inline-size: 0;
+		margin-block: calc(-1 * var(--card-tags-link-padding));
+		padding-block: var(--card-tags-link-padding);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
 	li :global(a) {
+		padding-block: var(--card-tags-link-padding);
 		color: inherit;
 		text-decoration: none;
 	}

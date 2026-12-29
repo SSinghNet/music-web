@@ -107,6 +107,18 @@
 		background: var(--site-header-background);
 	}
 
+	@media (max-width: 50rem), (pointer: coarse) {
+		.site-header {
+			position: sticky;
+			z-index: 1;
+			inset-block-start: calc(-1 * var(--site-top-size));
+		}
+
+		.site-header:has(:focus-visible) {
+			inset-block-start: 0;
+		}
+	}
+
 	.inner {
 		display: grid;
 		grid-template:
@@ -130,11 +142,17 @@
 		white-space: nowrap;
 	}
 
+	@media (pointer: coarse) {
+		.name {
+			padding-block: var(--space-small);
+		}
+	}
+
 	.sections {
 		grid-area: sections;
 		position: relative;
 		min-inline-size: 0;
-		overflow-x: auto;
+		overflow: auto hidden;
 		scrollbar-width: none;
 	}
 
@@ -215,6 +233,10 @@
 	}
 
 	@container site (inline-size >= 44rem) {
+		.site-header {
+			inset-block-start: 0;
+		}
+
 		.inner {
 			grid-template: 'name sections search account' auto / auto minmax(0, 1fr) auto auto;
 			column-gap: var(--space-medium);

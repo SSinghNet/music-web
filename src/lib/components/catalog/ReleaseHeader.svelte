@@ -201,6 +201,11 @@
 		font-size: var(--font-size-small);
 	}
 
+	.tags :global(a) {
+		display: block;
+		padding-block: var(--release-tags-link-padding);
+	}
+
 	.tags {
 		display: flex;
 		flex-wrap: wrap;

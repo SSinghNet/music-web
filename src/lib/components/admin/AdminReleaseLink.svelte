@@ -11,6 +11,7 @@
 	<IconButton
 		icon={Pencil}
 		label="Edit this release"
+		text="Edit"
 		kind="quiet"
 		href={resolve('/admin/releases/[id]', { id: releaseId })}
 	/>

@@ -95,6 +95,7 @@
 			id={uid}
 			icon={Plus}
 			label="Add to a list"
+			text="Add"
 			kind="quiet"
 			disabled={!lists.value}
 			onclick={() => (adding = true)}

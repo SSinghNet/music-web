@@ -46,6 +46,7 @@
 	}
 
 	.site {
+		isolation: isolate;
 		container: site / inline-size;
 		display: flex;
 		flex-direction: column;

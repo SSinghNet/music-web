@@ -22,7 +22,7 @@
 
 <style>
 	.breadcrumbs {
-		margin-block-end: var(--space-small);
+		margin-block: var(--breadcrumb-margin) calc(var(--space-small) + var(--breadcrumb-margin));
 		color: var(--color-text-muted);
 		font-size: var(--font-size-small);
 	}

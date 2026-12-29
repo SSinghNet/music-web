@@ -254,6 +254,36 @@
 		font-size: var(--font-size-small);
 	}
 
+	@media (pointer: coarse) {
+		.title::after {
+			position: absolute;
+			inset: 0;
+			content: '';
+		}
+
+		.artists :global(a) {
+			padding-block-end: var(--card-artist-reach);
+		}
+
+		.artists :global(a),
+		.release-card > :is(.top, .tags) {
+			position: relative;
+			z-index: 1;
+		}
+
+		.more :global(:is(a, button)),
+		.about > :global(.check) {
+			position: relative;
+			z-index: 1;
+		}
+
+		.about > :global(.check)::after {
+			position: absolute;
+			inset: var(--card-check-reach);
+			content: '';
+		}
+	}
+
 	@media (max-width: 40rem) {
 		.release-card > .top,
 		.release-card > .tags,
@@ -286,6 +316,8 @@
 
 		.facts {
 			block-size: 1lh;
+			margin-block-end: var(--card-padding);
+			padding-block-end: 0;
 			box-sizing: content-box;
 			gap: 0 calc(var(--space-small) / 2);
 			overflow: hidden;

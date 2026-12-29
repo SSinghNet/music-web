@@ -48,7 +48,7 @@
 		<span class="place">Page {page}</span>
 	{:else}
 		<form class="place" onsubmit={goToTyped}>
-			<span aria-hidden="true">Page</span>
+			<span class="word" aria-hidden="true">Page</span>
 			<input
 				class="field-control number"
 				enterkeyhint="go"
@@ -104,5 +104,17 @@
 		padding-inline: var(--page-number-padding);
 		font-size: var(--page-number-font-size);
 		text-align: center;
+	}
+
+	@media (max-width: 40rem) {
+		.pagination {
+			gap: calc(var(--space-small) / 2);
+		}
+	}
+
+	@media (max-width: 23rem) {
+		.word {
+			display: none;
+		}
 	}
 </style>

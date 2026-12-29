@@ -35,6 +35,7 @@
 	id={uid}
 	icon={SquarePen}
 	label={review ? 'Edit your review' : 'Write a review'}
+	text="Review"
 	onclick={() => setOpen(true)}
 />
 <Dialog

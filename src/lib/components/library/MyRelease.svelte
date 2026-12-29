@@ -93,6 +93,7 @@
 				<IconButton
 					icon={Check}
 					label="Listened"
+					text="Listened"
 					hint={listenedHint(state)}
 					pressed={Boolean(review || state.listened_at)}
 					locked={Boolean(review && !state.marked)}
@@ -102,6 +103,7 @@
 					<IconButton
 						icon={Bookmark}
 						label="To listen"
+						text="To listen"
 						hint={state.to_listen_at ? 'Remove from your listen list' : 'Save to listen to later'}
 						pressed={Boolean(state.to_listen_at)}
 						onclick={toggleToListen}

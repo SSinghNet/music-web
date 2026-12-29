@@ -309,6 +309,9 @@
 
 <Sample {folder} name="IconButton">
 	<State label="Normal"><IconButton icon={Check} label="Check" /></State>
+	<State label="With text on touch screens">
+		<IconButton icon={Check} label="Check with text" text="Check" />
+	</State>
 	<State label="Quiet"><IconButton icon={Check} label="Quiet check" kind="quiet" /></State>
 	<State label="Pressed"><IconButton icon={Check} label="Pressed check" pressed /></State>
 	<State label="Busy"><IconButton icon={Check} label="Busy check" busy /></State>

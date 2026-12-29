@@ -26,7 +26,7 @@
 	.counted-item :global(a) {
 		flex: 1;
 		min-inline-size: 0;
-		padding-block: var(--space-small);
+		padding-block: var(--row-link-padding);
 		color: var(--color-text);
 		overflow-wrap: anywhere;
 		text-decoration: none;

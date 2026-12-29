@@ -67,6 +67,20 @@
 		}
 	}
 
+	@media (pointer: coarse) {
+		.title::after {
+			position: absolute;
+			inset: 0;
+			content: '';
+		}
+
+		.by :global(a),
+		.more {
+			position: relative;
+			z-index: 1;
+		}
+	}
+
 	.covers {
 		grid-area: 2 / 1;
 		margin: 1px 1px 0;
