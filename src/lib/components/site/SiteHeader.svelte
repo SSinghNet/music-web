@@ -114,7 +114,7 @@
 			inset-block-start: calc(-1 * var(--site-top-size));
 		}
 
-		.site-header:has(:focus-visible) {
+		.site-header:has(:global(:focus-visible)) {
 			inset-block-start: 0;
 		}
 	}

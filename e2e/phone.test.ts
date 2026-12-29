@@ -8,7 +8,7 @@ test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true
 
 async function open(page: Page, path: string, { signedIn = false, text = 'Pop' } = {}) {
 	await mock(page, { signedIn, text });
-	const { release } = answersWith(text);
+	const { release } = answersWith(text).everything;
 	const releases = Array.from({ length: 12 }, (_, index) => ({
 		...release,
 		id: `release-${index + 1}`,
