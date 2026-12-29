@@ -8,7 +8,7 @@
 		PageTitle,
 		TitleBar
 	} from '#lib/components/shared/index.ts';
-	import { CheckboxGroup, Stack } from '#lib/components/ui/index.ts';
+	import { BlankChoices, CheckboxGroup, Stack } from '#lib/components/ui/index.ts';
 	import { countChosen, typeOptions, withChosen } from '#lib/filters.ts';
 	import type { PageProps } from './$types';
 
@@ -42,6 +42,7 @@
 	<Filtered bind:open={filtering} {found}>
 		{#snippet filters()}
 			<Loaded resource={data.offered}>
+				{#snippet waiting()}<BlankChoices counts={[5, 3, typeOptions.length]} />{/snippet}
 				{#snippet children(offered)}
 					<FilterForm label="Filter new music" clearable={chosen > 0}>
 						{#snippet children(apply)}

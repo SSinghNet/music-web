@@ -4,6 +4,7 @@
 	import AdminReleaseLink from '#lib/components/admin/AdminReleaseLink.svelte';
 	import RemoveReview from '#lib/components/admin/RemoveReview.svelte';
 	import {
+		BlankRelease,
 		LinkList,
 		ReleaseCard,
 		ReleaseHeader,
@@ -13,6 +14,8 @@
 	import { MyRelease, ReleaseLists, ReviewEntry } from '#lib/components/library/index.ts';
 	import { Loaded, PagedCollection, SignedIn } from '#lib/components/shared/index.ts';
 	import {
+		BlankButtons,
+		BlankText,
 		Breadcrumbs,
 		Button,
 		Collection,
@@ -65,6 +68,11 @@
 </script>
 
 <Loaded resource={data.release} meanwhile={data.known} title="Release">
+	{#snippet waiting()}
+		<Breadcrumbs trail={[{ name: 'Releases', href: resolve('/releases') }, { name: '' }]} />
+		<div class="mentions"><BlankText /></div>
+		<BlankRelease />
+	{/snippet}
 	{#snippet children(release)}
 		{const links = $derived(release.links.filter(({ type }) => type !== 'review'))}
 		<Breadcrumbs
@@ -75,6 +83,7 @@
 				<AdminReleaseLink releaseId={release.id} />
 				{#snippet activity()}
 					<SignedIn purpose="review this">
+						{#snippet waiting()}<BlankButtons count={3} />{/snippet}
 						{#snippet children()}
 							{#key marks}
 								<MyRelease
@@ -104,7 +113,14 @@
 					{/snippet}
 					<Section title="Reviews">
 						{#snippet aside()}<Scores average={release.stats?.average_score} plain />{/snippet}
-						<PagedCollection pager={data.reviews} label="Reviews" range={false} rows>
+						<PagedCollection
+							pager={data.reviews}
+							label="Reviews"
+							range={false}
+							rows
+							blank="review"
+							blanks={1}
+						>
 							{#snippet item(review)}
 								<ReviewEntry {review}>
 									<RemoveReview reviewId={review.id} onremoved={showReviewRemoval} />
@@ -134,3 +150,10 @@
 		</Stack>
 	{/snippet}
 </Loaded>
+
+<style>
+	.mentions {
+		padding-block: calc(var(--mention-padding) + var(--mention-link-padding));
+		font-size: var(--found-font-size);
+	}
+</style>

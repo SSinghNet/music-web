@@ -215,6 +215,7 @@
 	--site-name-size-narrow: 1.0625rem;
 	--site-search-min-width: 7rem;
 	--site-search-width: 18rem;
+	--site-account-min-width: 5rem;
 	--site-account-max-width: 10rem;
 	--site-current-width: 2px;
 	--site-current-color: var(--color-link);
@@ -288,6 +289,15 @@
 	--sheet-padding: 1rem;
 	--sheet-transition: 200ms ease-out;
 	--overlay-background: rgb(0 0 0 / 0.6);
+
+	--blank-background: light-dark(#cfd2cd, #393c3f);
+	--blank-text-size: 0.7em;
+	--blank-short: 4rem;
+	--blank-medium: 8rem;
+	--blank-long: 14rem;
+	--blank-animation:
+		blank-arrive 200ms ease-out 150ms backwards, blank-breathe 1.8s ease-in-out 350ms infinite;
+	--turning-opacity: 0.5;
 
 	--spinner-display: inline-block;
 	--spinner-size: 1em;

@@ -8,7 +8,7 @@
 		SourcedText
 	} from '#lib/components/catalog/index.ts';
 	import { Loaded } from '#lib/components/shared/index.ts';
-	import { Breadcrumbs, Columns, Section, Stack } from '#lib/components/ui/index.ts';
+	import { BlankHeader, Breadcrumbs, Columns, Section, Stack } from '#lib/components/ui/index.ts';
 	import type { Artist } from '#lib/api/catalog.ts';
 	import type { PageProps } from './$types';
 
@@ -22,6 +22,10 @@
 {/snippet}
 
 <Loaded resource={data.artist} title="Artist">
+	{#snippet waiting()}
+		<Breadcrumbs trail={[{ name: 'Artists', href: resolve('/artists') }, { name: '' }]} />
+		<BlankHeader kind="artist" />
+	{/snippet}
 	{#snippet children(artist)}
 		<Breadcrumbs trail={[{ name: 'Artists', href: resolve('/artists') }, { name: artist.name }]} />
 		<Stack as="article">

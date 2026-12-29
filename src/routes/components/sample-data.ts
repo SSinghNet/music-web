@@ -203,7 +203,12 @@ export const describedLabel: DescribedRecordLabel = {
 		parents: [
 			{ id: 'sample-label-3', name: 'Sample Records 4' },
 			{ id: '', name: 'Sample Holdings' }
-		]
+		],
+		description: {
+			text: 'Sample text about the label.',
+			source_url: 'https://example.com',
+			license: 'CC BY-SA 4.0'
+		}
 	}
 };
 export const tags: Tag[] = Array.from({ length: 12 }, (_, index) => ({

@@ -10,7 +10,7 @@
 	const activities = keep('feed', () => new Pager(byToken(listFeed)));
 </script>
 
-<PagedCollection pager={activities} label="Feed" counted={false}>
+<PagedCollection pager={activities} label="Feed" counted={false} blank="card">
 	{#snippet item(activity)}<ActivityCard {activity} />{/snippet}
 	{#snippet empty()}
 		<Message>

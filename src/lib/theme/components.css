@@ -836,6 +836,26 @@ fieldset.rows .checkbox-label {
 	margin-inline-end: var(--space-small);
 }
 
+.blank-group {
+	animation: var(--blank-animation);
+}
+
+.blank-group > * {
+	--blank-animation: none;
+}
+
+@keyframes blank-arrive {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes blank-breathe {
+	50% {
+		opacity: 0.55;
+	}
+}
+
 @keyframes spin {
 	to {
 		rotate: 1turn;

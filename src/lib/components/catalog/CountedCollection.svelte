@@ -9,7 +9,7 @@
 </script>
 
 <div class="counted">
-	<PagedCollection {pager} {label} {item} />
+	<PagedCollection {pager} {label} {item} blank="line" blanks={24} />
 </div>
 
 <style>

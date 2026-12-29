@@ -12,6 +12,8 @@
 		ArtistCollection,
 		ArtistCredits,
 		ArtistHeader,
+		BlankRelease,
+		BlankTracks,
 		CardTags,
 		FilteredReleases,
 		ImageCredit,
@@ -119,6 +121,10 @@
 <Sample {folder} name="ArtistPicture">
 	<div class="tinted"><ArtistPicture src="" /></div>
 </Sample>
+
+<Sample {folder} name="BlankRelease"><BlankRelease /></Sample>
+
+<Sample {folder} name="BlankTracks"><BlankTracks /></Sample>
 
 <Sample {folder} name="CardTags">
 	<State label="Few"><CardTags tags={cardTags.slice(0, 2)} /></State>

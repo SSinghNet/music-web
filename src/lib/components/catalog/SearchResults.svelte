@@ -15,7 +15,17 @@
 <script lang="ts">
 	import ListCard from '#lib/components/library/ListCard.svelte';
 	import { PagedCollection } from '#lib/components/shared/index.ts';
-	import { Message, Section, Waiting } from '#lib/components/ui/index.ts';
+	import {
+		BlankItems,
+		BlankTabs,
+		BlankText,
+		Message,
+		NavLinks,
+		Pending,
+		Section,
+		Stack
+	} from '#lib/components/ui/index.ts';
+	import { formatNumber } from '#lib/format.ts';
 	import ArtistCollection from './ArtistCollection.svelte';
 	import RecordLabelCollection from './RecordLabelCollection.svelte';
 	import ReleaseCard from './ReleaseCard.svelte';
@@ -23,47 +33,92 @@
 
 	let { results }: { results: Found } = $props();
 
-	const all = $derived(Object.values(results));
-	const waiting = $derived(all.some(({ started, error }) => !started && !error));
-	const nothing = $derived(!waiting && !all.some(shown));
+	const kinds: { kind: keyof Found; name: string }[] = [
+		{ kind: 'releases', name: 'Releases' },
+		{ kind: 'artists', name: 'Artists' },
+		{ kind: 'labels', name: 'Labels' },
+		{ kind: 'tags', name: 'Tags' },
+		{ kind: 'lists', name: 'Lists' }
+	];
 
-	function shown({ items, error }: { items: unknown[]; error?: Error }): boolean {
-		return items.length > 0 || error !== undefined;
-	}
+	const next = $derived(
+		kinds.findIndex(({ kind }) => !results[kind].started && !results[kind].error)
+	);
+	const waiting = $derived(next >= 0);
+	const shown = $derived(
+		(waiting ? kinds.slice(0, next) : kinds).filter(
+			({ kind }) => results[kind].items.length > 0 || results[kind].error
+		)
+	);
 </script>
 
-<div class="search-results">
-	{#if shown(results.releases)}
-		<Section title="Releases">
-			<PagedCollection pager={results.releases} label="Releases">
-				{#snippet item(release)}<ReleaseCard {release} />{/snippet}
-			</PagedCollection>
-		</Section>
+<Stack>
+	{#if shown.length > 0}
+		<div class="kinds">
+			<NavLinks
+				label="Search results"
+				links={shown.map(({ kind, name }) => ({
+					href: `#${kind}`,
+					name: results[kind].error ? name : `${name} (${formatNumber(results[kind].total)})`,
+					current: false
+				}))}
+			/>
+		</div>
 	{/if}
-	{#if shown(results.artists)}
-		<Section title="Artists"><ArtistCollection pager={results.artists} /></Section>
-	{/if}
-	{#if shown(results.labels)}
-		<Section title="Labels"><RecordLabelCollection pager={results.labels} /></Section>
-	{/if}
-	{#if shown(results.tags)}
-		<Section title="Tags"><TagCollection pager={results.tags} /></Section>
-	{/if}
-	{#if shown(results.lists)}
-		<Section title="Lists">
-			<PagedCollection pager={results.lists} label="Lists">
-				{#snippet item(list)}<ListCard {list} />{/snippet}
-			</PagedCollection>
-		</Section>
-	{/if}
-	<Waiting active={waiting} />
-	<Message>{nothing ? 'Nothing found.' : ''}</Message>
-</div>
+	<div class="search-results">
+		{#each shown as { kind, name } (kind)}
+			<div id={kind}>
+				<Section title={name}>
+					{#if kind === 'releases'}
+						<PagedCollection pager={results.releases} label="Releases">
+							{#snippet item(release)}<ReleaseCard {release} />{/snippet}
+						</PagedCollection>
+					{:else if kind === 'artists'}
+						<ArtistCollection pager={results.artists} />
+					{:else if kind === 'labels'}
+						<RecordLabelCollection pager={results.labels} />
+					{:else if kind === 'tags'}
+						<TagCollection pager={results.tags} />
+					{:else}
+						<PagedCollection pager={results.lists} label="Lists">
+							{#snippet item(list)}<ListCard {list} />{/snippet}
+						</PagedCollection>
+					{/if}
+				</Section>
+			</div>
+		{/each}
+		{#if waiting}
+			{#key next}
+				<Pending tall={shown.length === 0}>
+					<Stack>
+						{#if shown.length === 0}<BlankTabs count={3} />{/if}
+						<Section title={kinds[next].name}><Stack><BlankText /><BlankItems /></Stack></Section>
+					</Stack>
+				</Pending>
+			{/key}
+		{/if}
+	</div>
+	<Message>{!waiting && shown.length === 0 ? 'Nothing found.' : ''}</Message>
+</Stack>
 
 <style>
+	.kinds {
+		min-inline-size: 0;
+		overflow: auto hidden;
+		scrollbar-width: none;
+	}
+
+	.kinds :global(.cluster) {
+		flex-wrap: nowrap;
+	}
+
 	.search-results {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--section-gap);
+	}
+
+	.search-results > div {
+		min-inline-size: 0;
 	}
 </style>

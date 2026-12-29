@@ -8,6 +8,7 @@
 	import { withChosen } from '#lib/filters.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
+	import BlankStatistics from './BlankStatistics.svelte';
 	import RankedReviews from './RankedReviews.svelte';
 	import StatisticsTable from './StatisticsTable.svelte';
 
@@ -39,7 +40,7 @@
 
 <Section title={year === undefined ? 'Statistics' : `Year in review: ${year}`}>
 	{#snippet aside()}
-		{#if years.length > 0}
+		{#if years.length > 0 || statistics.loading}
 			<div class="period">
 				<FilterForm label="Choose a period">
 					{#snippet children(apply)}
@@ -58,6 +59,7 @@
 	{/snippet}
 	<div class="statistics">
 		<Loaded resource={statistics}>
+			{#snippet waiting()}<BlankStatistics />{/snippet}
 			{#snippet children(found)}
 				{#if found.review_count === 0}
 					<Message>{year === undefined ? 'No reviews yet.' : `No reviews in ${year}.`}</Message>
@@ -114,9 +116,11 @@
 				{/if}
 			{/snippet}
 		</Loaded>
-		<p class="note">
-			These statistics come from reviews only. Listened marks are private and are not counted.
-		</p>
+		{#if !statistics.loading}
+			<p class="note">
+				These statistics come from reviews only. Listened marks are private and are not counted.
+			</p>
+		{/if}
 	</div>
 </Section>
 

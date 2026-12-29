@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { listChartYears } from '#lib/api/library.ts';
 	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
-	import { Message, NavLinks, Select, Stack } from '#lib/components/ui/index.ts';
+	import { BlankItems, Message, NavLinks, Select, Stack } from '#lib/components/ui/index.ts';
 	import { withChosen } from '#lib/filters.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
@@ -49,6 +49,7 @@
 		{/if}
 	</div>
 	<Loaded resource={years}>
+		{#snippet waiting()}<BlankItems />{/snippet}
 		{#snippet children()}
 			{#if shown}
 				{#key `${kind} ${shown}`}
@@ -66,6 +67,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
+		min-block-size: var(--button-size);
 		justify-content: space-between;
 		gap: var(--space-small) var(--space-medium);
 	}

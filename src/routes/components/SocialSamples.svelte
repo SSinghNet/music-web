@@ -1,10 +1,12 @@
 <script lang="ts">
 	import {
 		ActivityCard,
+		BlankStatistics,
 		Feed,
 		FollowButton,
 		ProfileFollows,
 		ProfileHeader,
+		ProfileTabs,
 		RankedReviews,
 		StatisticsTable,
 		UserCard,
@@ -25,6 +27,8 @@
 		'Long text': data.longUser
 	};
 </script>
+
+<Sample {folder} name="BlankStatistics"><BlankStatistics /></Sample>
 
 <Sample {folder} name="ActivityCard">
 	<States of={data.activities}>
@@ -58,6 +62,8 @@
 		<ProfileHeader profile={data.bareProfile} onchange={succeed} />
 	</State>
 </Sample>
+
+<Sample {folder} name="ProfileTabs"><ProfileTabs profile={data.profile} /></Sample>
 
 <Sample {folder} name="RankedReviews">
 	<RankedReviews title="Highest scores" reviews={data.statistics.highest_reviews} />

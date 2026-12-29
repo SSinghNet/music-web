@@ -717,10 +717,13 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await expect(details).toHaveCount(0);
 	await expect(card.getByRole('button', { name: /^Reviewed/ })).toBeFocused();
 
-	const sections = page.getByRole('navigation', { name: 'Profile' });
+	const sections = page.getByRole('navigation', { name: 'Your pages' });
 	await expect(sections.getByRole('link')).toHaveText([
-		'Reviews (1,234)',
-		'Lists (1)',
+		'Feed',
+		'To listen',
+		'Listened',
+		'Reviews',
+		'Lists',
 		'Charts',
 		'Statistics'
 	]);
@@ -737,7 +740,6 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await create.click();
 	await expect(form.getByLabel('Name')).toHaveValue('');
 	await page.keyboard.press('Escape');
-	await expect(sections.getByRole('link', { name: 'Lists (2)' })).toBeVisible();
 
 	await sections.getByRole('link', { name: 'Charts' }).click();
 	const ranks = page.getByRole('list', { name: 'Chart' }).locator('.place');

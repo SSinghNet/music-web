@@ -14,6 +14,11 @@
 	);
 </script>
 
-<PagedCollection pager={users} label={direction === 'followers' ? 'Followers' : 'Following'}>
+<PagedCollection
+	pager={users}
+	label={direction === 'followers' ? 'Followers' : 'Following'}
+	blank="user"
+	blanks={4}
+>
 	{#snippet item(user)}<UserCard {user} />{/snippet}
 </PagedCollection>

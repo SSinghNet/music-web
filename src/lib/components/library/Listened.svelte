@@ -3,7 +3,7 @@
 	import { listListened, type ListenedRelease } from '#lib/api/library.ts';
 	import { ReleaseCard } from '#lib/components/catalog/index.ts';
 	import { Loaded, PagedCollection } from '#lib/components/shared/index.ts';
-	import { Message, Stack } from '#lib/components/ui/index.ts';
+	import { BlankText, Message, Stack } from '#lib/components/ui/index.ts';
 	import { formatNumber } from '#lib/format.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
@@ -29,6 +29,7 @@
 <section bind:this={region} tabindex="-1" aria-label="Listened releases">
 	<Stack>
 		<Loaded resource={total}>
+			{#snippet waiting()}<p class="count"><BlankText size="long" /></p>{/snippet}
 			{#snippet children(count)}
 				<p class="count">
 					You have listened to {formatNumber(count)}
@@ -37,7 +38,7 @@
 			{/snippet}
 		</Loaded>
 		<Message>{message}</Message>
-		<PagedCollection pager={releases} label="Listened releases" range={false}>
+		<PagedCollection pager={releases} label="Listened releases" range={false} blank="card">
 			{#snippet item(entry)}
 				<ReleaseCard
 					release={entry.release}

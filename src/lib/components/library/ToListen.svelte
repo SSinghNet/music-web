@@ -27,7 +27,7 @@
 <section bind:this={region} tabindex="-1" aria-label="Releases to listen to">
 	<Stack>
 		<Message>{message}</Message>
-		<PagedCollection pager={releases} label="Releases to listen to">
+		<PagedCollection pager={releases} label="Releases to listen to" blank="card">
 			{#snippet item(entry)}
 				<ReleaseCard release={entry.release}>
 					<div class="saved" id={entry.id}>

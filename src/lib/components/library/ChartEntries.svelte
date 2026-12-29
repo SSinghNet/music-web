@@ -19,7 +19,7 @@
 	const own = $derived(session.profile?.id === userId);
 </script>
 
-<PagedCollection pager={entries} label="Chart">
+<PagedCollection pager={entries} label="Chart" blank="card">
 	{#snippet item(entry)}
 		{#if entry.release}
 			<ReleaseCard release={entry.release} theirScore={own ? undefined : entry.score}>

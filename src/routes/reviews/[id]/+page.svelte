@@ -5,7 +5,7 @@
 	import RemoveReview from '#lib/components/admin/RemoveReview.svelte';
 	import { EditReview, ReviewEntry, ReviewHeader } from '#lib/components/library/index.ts';
 	import { Loaded, PageTitle } from '#lib/components/shared/index.ts';
-	import { Breadcrumbs, Message, ReadingPage } from '#lib/components/ui/index.ts';
+	import { BlankHeader, Breadcrumbs, Message, ReadingPage } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import type { PageProps } from './$types';
 
@@ -29,6 +29,10 @@
 
 <ReadingPage>
 	<Loaded resource={data.review} title="Review">
+		{#snippet waiting()}
+			<Breadcrumbs trail={[{ name: 'Releases', href: resolve('/releases') }, { name: '' }]} />
+			<BlankHeader kind="review" />
+		{/snippet}
 		{#snippet children(review)}
 			{const release = $derived(review.release)}
 			{const own = $derived(session.profile && session.profile.id === review.user?.id)}

@@ -1,6 +1,13 @@
 <script lang="ts">
 	import { PagedCollection } from '#lib/components/shared/index.ts';
-	import { Message, Section, Waiting } from '#lib/components/ui/index.ts';
+	import {
+		BlankItems,
+		BlankText,
+		Message,
+		Pending,
+		Section,
+		Stack
+	} from '#lib/components/ui/index.ts';
 	import NewMusicCard from './NewMusicCard.svelte';
 	import type { NewMusicGroup } from './new-music-groups.ts';
 
@@ -35,7 +42,18 @@
 			</PagedCollection>
 		</Section>
 	{/each}
-	<Waiting active={waiting} />
+	{#if waiting}
+		{#key reached.length}
+			<Pending tall={shown.length === 0}>
+				<Section title={groups[reached.length].name}>
+					<Stack>
+						<div class="showing"><BlankText /></div>
+						<BlankItems kind="labelled-card" count={8} />
+					</Stack>
+				</Section>
+			</Pending>
+		{/key}
+	{/if}
 	{#if !waiting && shown.length === 0}<Message>Nothing found.</Message>{/if}
 </div>
 
@@ -54,6 +72,10 @@
 	}
 
 	@media (max-width: 40rem) {
+		.showing {
+			display: none;
+		}
+
 		.range {
 			display: block;
 		}

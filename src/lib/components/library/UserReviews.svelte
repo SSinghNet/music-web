@@ -14,7 +14,7 @@
 	);
 </script>
 
-<PagedCollection pager={reviews} label="Reviews">
+<PagedCollection pager={reviews} label="Reviews" blank="card">
 	{#snippet item(review)}
 		{#if review.release}
 			<ReleaseCard release={review.release} {review} onchange={reviews.reload} />

@@ -2187,6 +2187,7 @@ export interface components {
             ended: boolean;
             links: components["schemas"]["Link"][];
             parents: components["schemas"]["ReleaseRecordLabel"][];
+            description?: components["schemas"]["SourcedText"];
         };
         /**
          * @default RECORD_LABEL_SORT_UNSPECIFIED
