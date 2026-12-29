@@ -1,6 +1,7 @@
 export { default as ActionButton } from './ActionButton.svelte';
 export { default as ActionError } from './ActionError.svelte';
 export { default as ActionForm } from './ActionForm.svelte';
+export { default as ChangeError } from './ChangeError.svelte';
 export { default as Filtered } from './Filtered.svelte';
 export { default as FilterForm } from './FilterForm.svelte';
 export { default as Loaded } from './Loaded.svelte';

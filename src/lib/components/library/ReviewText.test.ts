@@ -1,6 +1,15 @@
-import { render } from '@testing-library/svelte';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { expect, it } from 'vitest';
 import ReviewText from './ReviewText.svelte';
+
+it('waits for the Markdown code only when there is text', async () => {
+	const { rerender } = render(ReviewText, { markdown: '' });
+	expect(screen.queryByText('Loading…')).toBeNull();
+	await rerender({ markdown: '**Loud**' });
+	expect(screen.getByRole('status')).toHaveTextContent('Loading…');
+	await waitFor(() => expect(screen.getByText('Loud').tagName).toBe('STRONG'));
+	expect(screen.queryByText('Loading…')).toBeNull();
+});
 
 const html = (markdown: string) =>
 	render(ReviewText, { markdown }).container.querySelector('div')?.innerHTML.trim();

@@ -1,10 +1,20 @@
 <script lang="ts">
-	import { safeHtml } from '#lib/markdown.ts';
+	import { Waiting } from '#lib/components/ui/index.ts';
+	import { markdown as load } from '#lib/state/markdown.svelte.ts';
+	import PlainText from './PlainText.svelte';
 
 	let { markdown }: { markdown: string } = $props();
+
+	const { code, failed } = $derived(load(markdown !== ''));
 </script>
 
-{#if markdown}<div class="review-text">{@html safeHtml(markdown)}</div>{/if}
+{#if !markdown}{:else if code}
+	<div class="review-text">{@html code.safeHtml(markdown)}</div>
+{:else if failed}
+	<div class="review-text"><PlainText text={markdown} /></div>
+{:else}
+	<Waiting />
+{/if}
 
 <style>
 	.review-text {

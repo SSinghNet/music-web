@@ -1,6 +1,6 @@
 type Keepable = { error?: Error };
 
-const most = 20;
+const most = 100;
 const kept = new Map<string, Keepable>();
 let returning = false;
 
@@ -10,6 +10,10 @@ export function expectReturn(isReturn: boolean) {
 
 export function forgetKept() {
 	kept.clear();
+}
+
+export function isKept(value: Keepable) {
+	return [...kept.values()].includes(value);
 }
 
 export function keep<T extends Keepable>(key: string, make: () => T): T {

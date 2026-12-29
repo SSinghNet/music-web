@@ -5,17 +5,19 @@
 	import PageTitle from './PageTitle.svelte';
 	import { tabTitle } from '#lib/site.ts';
 
-	type Props = { resource: Resource<T>; title?: string; children: Snippet<[T]> };
+	type Props = { resource: Resource<T>; title?: string; meanwhile?: T; children: Snippet<[T]> };
 
-	let { resource, title, children }: Props = $props();
+	let { resource, title, meanwhile, children }: Props = $props();
+
+	const value = $derived(resource.value ?? (resource.error ? undefined : meanwhile));
 </script>
 
 <svelte:head>
-	{#if title && resource.value === undefined}<title>{tabTitle(title)}</title>{/if}
+	{#if title && value === undefined}<title>{tabTitle(title)}</title>{/if}
 </svelte:head>
 
-{#if resource.value !== undefined}
-	{@render children(resource.value)}
+{#if value !== undefined}
+	{#key resource}{@render children(value)}{/key}
 {:else if resource.error}
 	<Stack>
 		{#if title}<PageTitle {title} />{/if}
