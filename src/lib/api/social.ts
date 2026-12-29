@@ -5,8 +5,6 @@ import type { UserSummary } from './library.ts';
 export type Activity = Schemas['Activity'];
 export type FollowState = Schemas['GetFollowStateResponse'];
 export type Statistics = Schemas['GetUserStatisticsResponse'];
-export type ExportKind = Exclude<Schemas['ExportKind'], 'EXPORT_KIND_UNSPECIFIED'>;
-export type ExportedFile = Schemas['ExportMyDataResponse'];
 export type FollowDirection = 'followers' | 'following';
 
 export function getFollowState(userId: string): Promise<FollowState> {
@@ -48,8 +46,4 @@ export function getStatistics(userId: string, year: number | undefined): Promise
 			params: { path: { user_id: userId }, query: { year } }
 		})
 	);
-}
-
-export function exportMyData(kind: ExportKind): Promise<ExportedFile> {
-	return read(client.GET('/v1/me/export', { params: { query: { kind } } }));
 }

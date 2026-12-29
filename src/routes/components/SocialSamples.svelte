@@ -1,7 +1,6 @@
 <script lang="ts">
 	import {
 		ActivityCard,
-		ExportData,
 		Feed,
 		FollowButton,
 		ProfileFollows,
@@ -31,10 +30,6 @@
 	<States of={data.activities}>
 		{#snippet show(activity)}<ActivityCard {activity} />{/snippet}
 	</States>
-</Sample>
-
-<Sample {folder} name="ExportData">
-	<State label="Downloads nothing here"><ExportData /></State>
 </Sample>
 
 <Sample {folder} name="Feed">

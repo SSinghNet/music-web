@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { expect, test, type Page, type Route } from '@playwright/test';
 
 const at = '2026-12-01T10:00:00Z';
@@ -308,31 +307,4 @@ test('a year without reviews says so, and a wrong year means all time', async ({
 	await page.goto('/users/bob/statistics?year=soon');
 	await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible();
 	await expect(page.getByRole('table', { name: 'Scores' })).toBeVisible();
-});
-
-test('settings downloads a CSV file, or says why not', async ({ page }) => {
-	await open(page, '/settings', { signedIn: true });
-	const content = 'title,score\n"Hüsker, Dü",90\n';
-	await page.route('**/v1/me/export?*', (route) =>
-		new URL(route.request().url()).searchParams.get('kind') === 'EXPORT_KIND_REVIEWS'
-			? route.fulfill({
-					json: {
-						file_name: 'reviews-2026-12-27.csv',
-						content_type: 'text/csv; charset=utf-8',
-						content
-					}
-				})
-			: route.fulfill({
-					status: 400,
-					json: { code: 9, message: 'this is too much to export at once', details: [] }
-				})
-	);
-	const downloading = page.waitForEvent('download');
-	await page.getByRole('button', { name: 'Download reviews' }).click();
-	const file = await downloading;
-	expect(file.suggestedFilename()).toBe('reviews-2026-12-27.csv');
-	expect(await readFile(await file.path(), 'utf8')).toBe(content);
-
-	await page.getByRole('button', { name: 'Download lists' }).click();
-	await expect(main(page).getByRole('alert')).toHaveText('This is too much to export at once.');
 });
