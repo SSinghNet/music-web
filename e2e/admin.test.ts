@@ -599,12 +599,12 @@ test(
 	}
 );
 
-test('an unknown type in the address searches for everything', async ({ page }) => {
+test('an unknown type in the address searches for releases and artists', async ({ page }) => {
 	const { calls } = await open(page, '/admin/metadata?q=snow&type=constructor', {
 		'GET /v1/admin/metadata/search': { releases: [], artists: [], next_page_token: '' }
 	});
 	await expect(page.getByText('No releases found.')).toBeVisible();
-	await expect(typeField(page)).toHaveText('All');
+	await expect(typeField(page)).toHaveText('Releases and artists');
 	expect(searchedFor(calls)).toEqual([['snow', 'METADATA_SEARCH_TYPE_UNSPECIFIED']]);
 });
 
@@ -624,7 +624,13 @@ test('a scraped track is searched for among tracks and resolved by its recording
 	const type = typeField(page);
 	await expect(type).toHaveText('Tracks');
 	await type.click();
-	await expect(page.getByRole('option')).toHaveText(['All', 'Albums', 'EPs', 'Singles', 'Tracks']);
+	await expect(page.getByRole('option')).toHaveText([
+		'Releases',
+		'Albums',
+		'EPs',
+		'Singles',
+		'Tracks'
+	]);
 	await page.keyboard.press('Escape');
 	await main(page).getByRole('button', { name: 'Search MusicBrainz' }).click();
 	await page.getByRole('button', { name: 'Choose Snow' }).click();
@@ -646,7 +652,7 @@ test('a rematch finds a track and moves to its recording', async ({ page }) => {
 		'POST /v1/admin/releases/release-1/rematch': { release: { ...release, id: 'release-2' } }
 	});
 	await unfold(page, 'Fix a wrong match');
-	await expect(typeField(page)).toHaveText('All');
+	await expect(typeField(page)).toHaveText('Releases');
 	await chooseType(page, 'Tracks');
 	await page.getByRole('button', { name: 'Choose Snow' }).click();
 	await page.getByRole('button', { name: 'Move to this release' }).click();

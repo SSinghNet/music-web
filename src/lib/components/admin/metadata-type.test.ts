@@ -3,6 +3,7 @@ import type { PendingItem } from '#lib/api/admin-pending.ts';
 import {
 	metadataSearchType,
 	metadataTypeChoice,
+	metadataTypeOptions,
 	pendingMetadataType,
 	releaseMetadataTypeOptions
 } from './metadata-type.ts';
@@ -17,9 +18,13 @@ it.each([
 	expect(metadataSearchType(metadataTypeChoice(new URLSearchParams(query)))).toBe(type);
 });
 
+it('names both kinds that a search without a type finds', () => {
+	expect(metadataTypeOptions[0]).toEqual({ value: 'all', label: 'Releases and artists' });
+});
+
 it('offers no artists where a release is chosen', () => {
 	expect(releaseMetadataTypeOptions.map(({ label }) => label)).toEqual([
-		'All',
+		'Releases',
 		'Albums',
 		'EPs',
 		'Singles',

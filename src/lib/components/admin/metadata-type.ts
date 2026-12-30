@@ -4,7 +4,7 @@ import type { PendingItem } from '#lib/api/admin-pending.ts';
 const types: Record<string, { api: MetadataSearchType; label: string; none: string }> = {
 	all: {
 		api: 'METADATA_SEARCH_TYPE_UNSPECIFIED',
-		label: 'All',
+		label: 'Releases and artists',
 		none: 'No releases found.'
 	},
 	album: { api: 'METADATA_SEARCH_TYPE_ALBUM', label: 'Albums', none: 'No albums found.' },
@@ -21,9 +21,9 @@ export const metadataTypeOptions = Object.entries(types).map(([value, { label }]
 	value,
 	label
 }));
-export const releaseMetadataTypeOptions = metadataTypeOptions.filter(
-	({ value }) => value !== artistMetadataType
-);
+export const releaseMetadataTypeOptions = metadataTypeOptions
+	.filter(({ value }) => value !== artistMetadataType)
+	.map((option) => (option.value === anyMetadataType ? { ...option, label: 'Releases' } : option));
 
 export function metadataTypeChoice(params: URLSearchParams): string {
 	const type = params.get('type') ?? '';
