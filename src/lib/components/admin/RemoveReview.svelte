@@ -5,9 +5,9 @@
 	import { session } from '#lib/state/session.svelte.ts';
 	import { nextRowFocus, rowId } from './next-row.ts';
 
-	type Props = { reviewId: string; onremoved: () => unknown };
+	type Props = { reviewId: string; about?: string; onremoved: () => unknown };
 
-	let { reviewId, onremoved }: Props = $props();
+	let { reviewId, about, onremoved }: Props = $props();
 
 	async function remove() {
 		const focusNext = nextRowFocus(reviewId);
@@ -21,10 +21,13 @@
 	<div id={rowId(reviewId)}>
 		<ActionButton
 			icon={Trash2}
-			label="Remove review"
+			label={about ? `Remove review of ${about}` : 'Remove review'}
+			hint="Remove review"
 			kind="quiet"
 			action={remove}
-			question="Remove this review? This cannot be undone."
-		/>
+			question="Remove {about ? `the review of ${about}` : 'this review'}? This cannot be undone."
+		>
+			Remove review
+		</ActionButton>
 	</div>
 {/if}

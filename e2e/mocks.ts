@@ -229,6 +229,12 @@ export function answersWith(text: string, image = '') {
 		'/v1/releases/release-1': { release: { ...release, musicbrainz } },
 		'/v1/admin/releases/release-1/covers': { covers: [] },
 		'/v1/admin/artists/artist-1/edits': { fields: ['ARTIST_FIELD_BIO'] },
+		'/v1/admin/reviews': { reviews: [review], next_page_token: '', total_size: 1 },
+		'/v1/admin/metadata/search': {
+			releases: [{ ...release, musicbrainz, confidence: 1 }],
+			artists: [{ musicbrainz_id: 'mb-1', name: text, disambiguation: text }],
+			next_page_token: ''
+		},
 		'/v1/admin/users': { users: [account], next_page_token: '', total_size: 1 },
 		'/v1/admin/users/user-1': { user: account }
 	};

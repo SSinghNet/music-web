@@ -119,6 +119,7 @@ for (const path of [
 	'/admin/pending/pending-1',
 	'/admin/queues/covers',
 	'/admin/metadata?q=x',
+	'/admin/reviews',
 	'/admin/releases/release-1',
 	'/admin/labels/label-1',
 	'/admin/tags',
@@ -508,7 +509,7 @@ test('a search says it waits, can be tried again, and adds a release', async ({ 
 	});
 	await main(page).getByRole('searchbox', { name: 'Search MusicBrainz' }).fill('winter');
 	await main(page).getByRole('button', { name: 'Search MusicBrainz' }).click();
-	await expect(page).toHaveURL('/admin/metadata?q=winter');
+	await expect(page).toHaveURL('/admin/metadata?q=winter&type=all');
 	await expect(page.getByText('Searching MusicBrainz. This can take 30 seconds.')).toBeVisible();
 	answerSearch();
 	await expect(alert(page)).toHaveText('Too many attempts. Try again later.');
@@ -517,6 +518,143 @@ test('a search says it waits, can be tried again, and adds a release', async ({ 
 	await expect(page.getByText('In the catalog: Winter')).toBeVisible();
 	await expect(page.locator(':focus')).toContainText('In the catalog: Winter');
 	expect(bodies('POST /v1/admin/releases')).toEqual([{ musicbrainz: candidate.musicbrainz }]);
+});
+
+const recording = '33333333-3333-4333-8333-333333333333';
+const track = {
+	...candidate,
+	musicbrainz: { release_group_id: group, edition_id: '', recording_id: recording },
+	title: 'Snow',
+	type: 'RELEASE_TYPE_TRACK',
+	edition_note: ''
+};
+const typeField = (page: Page) =>
+	page.getByRole('form', { name: 'Search MusicBrainz' }).getByLabel('Type', { exact: true });
+const chooseType = async (page: Page, name: string) => {
+	await typeField(page).click();
+	await page.getByRole('option', { name, exact: true }).click();
+};
+const searchedFor = (calls: { call: string; query: string }[]) =>
+	calls
+		.filter(({ call }) => call === 'GET /v1/admin/metadata/search')
+		.map(({ query }) => new URLSearchParams(query))
+		.map((sent) => [sent.get('q'), sent.get('type')]);
+
+test(
+	'a type is chosen, stays in the address, and a track is added by its recording',
+	{ tag: '@safari' },
+	async ({ page }) => {
+		const { bodies, calls } = await open(page, '/admin/metadata', {
+			'GET /v1/admin/metadata/search': (route) => {
+				const type = new URL(route.request().url()).searchParams.get('type');
+				const artist = { musicbrainz_id: 'mb-1', name: 'Snow Patrol', disambiguation: 'band' };
+				return {
+					releases: type === 'METADATA_SEARCH_TYPE_TRACK' ? [track] : [],
+					artists: type === 'METADATA_SEARCH_TYPE_ARTIST' ? [artist] : [],
+					next_page_token: ''
+				};
+			},
+			'POST /v1/admin/releases': { release: { ...release, title: 'Snow' } }
+		});
+		const type = typeField(page);
+		await chooseType(page, 'Tracks');
+		await expect(type).toHaveText('Tracks');
+		expect(searchedFor(calls)).toEqual([]);
+
+		await main(page).getByRole('searchbox', { name: 'Search MusicBrainz' }).fill('snow');
+		await main(page).getByRole('button', { name: 'Search MusicBrainz' }).click();
+		await expect(page).toHaveURL('/admin/metadata?q=snow&type=track');
+		await expect(main(page).getByRole('link', { name: 'Snow' })).toHaveAttribute(
+			'href',
+			`https://musicbrainz.org/recording/${recording}`
+		);
+
+		await chooseType(page, 'EPs');
+		await expect(page).toHaveURL('/admin/metadata?q=snow&type=ep');
+		await expect(page.getByText('No EPs found.')).toBeVisible();
+		await expect(type).toBeFocused();
+
+		await chooseType(page, 'Artists');
+		await expect(
+			page.getByRole('list', { name: 'MusicBrainz artists' }).getByRole('link', {
+				name: 'Snow Patrol'
+			})
+		).toHaveAttribute('href', 'https://musicbrainz.org/artist/mb-1');
+		await expect(page.getByText(/^No .* found/)).toHaveCount(0);
+
+		await page.goBack();
+		await expect(type).toHaveText('EPs');
+		await page.goBack();
+		await expect(type).toHaveText('Tracks');
+		await page.reload();
+		await expect(type).toHaveText('Tracks');
+		await page.getByRole('button', { name: 'Add to catalog: Snow' }).click();
+		await expect(page.getByText('In the catalog: Snow')).toBeVisible();
+		expect(bodies('POST /v1/admin/releases')).toEqual([{ musicbrainz: track.musicbrainz }]);
+		expect(searchedFor(calls).slice(0, 3)).toEqual([
+			['snow', 'METADATA_SEARCH_TYPE_TRACK'],
+			['snow', 'METADATA_SEARCH_TYPE_EP'],
+			['snow', 'METADATA_SEARCH_TYPE_ARTIST']
+		]);
+	}
+);
+
+test('an unknown type in the address searches for everything', async ({ page }) => {
+	const { calls } = await open(page, '/admin/metadata?q=snow&type=constructor', {
+		'GET /v1/admin/metadata/search': { releases: [], artists: [], next_page_token: '' }
+	});
+	await expect(page.getByText('No releases found.')).toBeVisible();
+	await expect(typeField(page)).toHaveText('All');
+	expect(searchedFor(calls)).toEqual([['snow', 'METADATA_SEARCH_TYPE_UNSPECIFIED']]);
+});
+
+test('a scraped track is searched for among tracks and resolved by its recording', async ({
+	page
+}) => {
+	const item = {
+		...pending,
+		original: { ...pending.original, title: 'Snow', type: 'RELEASE_TYPE_TRACK' }
+	};
+	const { bodies, calls } = await open(page, '/admin/pending/pending-1', {
+		'GET /v1/admin/pending/pending-1': detail(item),
+		'GET /v1/admin/pending/pending-1/candidates': { candidates: [] },
+		'GET /v1/admin/metadata/search': { releases: [track], artists: [], next_page_token: '' },
+		'POST /v1/admin/pending/pending-1/resolve': { release }
+	});
+	const type = typeField(page);
+	await expect(type).toHaveText('Tracks');
+	await type.click();
+	await expect(page.getByRole('option')).toHaveText(['All', 'Albums', 'EPs', 'Singles', 'Tracks']);
+	await page.keyboard.press('Escape');
+	await main(page).getByRole('button', { name: 'Search MusicBrainz' }).click();
+	await page.getByRole('button', { name: 'Choose Snow' }).click();
+	await expect(page.getByLabel('Recording ID')).toHaveValue(recording);
+	await page.getByRole('button', { name: 'Resolve' }).click();
+	await answerQuestion(page, 'Resolve');
+	await expect(page.getByText('Resolved', { exact: true })).toBeVisible();
+	expect(searchedFor(calls)).toEqual([['Snow Ann', 'METADATA_SEARCH_TYPE_TRACK']]);
+	expect(bodies('POST /v1/admin/pending/pending-1/resolve')).toEqual([
+		{ musicbrainz: track.musicbrainz }
+	]);
+});
+
+test('a rematch finds a track and moves to its recording', async ({ page }) => {
+	const { bodies, calls } = await open(page, '/admin/releases/release-1', {
+		'GET /v1/releases/release-1': { release },
+		'GET /v1/admin/releases/release-1/covers': { covers: [] },
+		'GET /v1/admin/metadata/search': { releases: [track], artists: [], next_page_token: '' },
+		'POST /v1/admin/releases/release-1/rematch': { release: { ...release, id: 'release-2' } }
+	});
+	await unfold(page, 'Fix a wrong match');
+	await expect(typeField(page)).toHaveText('All');
+	await chooseType(page, 'Tracks');
+	await page.getByRole('button', { name: 'Choose Snow' }).click();
+	await page.getByRole('button', { name: 'Move to this release' }).click();
+	await answerQuestion(page, 'Move to this release');
+	await expect
+		.poll(() => bodies('POST /v1/admin/releases/release-1/rematch'))
+		.toEqual([{ musicbrainz: track.musicbrainz }]);
+	expect(searchedFor(calls)).toEqual([['Winter Ann', 'METADATA_SEARCH_TYPE_TRACK']]);
 });
 
 test('leaving while a release is added does not jump later', async ({ page }) => {
@@ -1391,6 +1529,97 @@ test('the admin removes a review from the release page', async ({ page }) => {
 	await expect(remove).toBeFocused();
 	expect(removals().map(({ call }) => call)).toEqual(['DELETE /v1/admin/reviews/review-1']);
 });
+
+test(
+	'all reviews are listed, searched for and removed one by one',
+	{ tag: '@safari' },
+	async ({ page }) => {
+		const review = (n: number) => ({
+			id: `review-${n}`,
+			user: ann,
+			release: { ...release, id: `release-${n}`, title: `Winter ${n}` },
+			score: 70 + n,
+			text_markdown: n === 1 ? 'A **cold** <b>album</b>.' : '',
+			created_at: at,
+			updated_at: at
+		});
+		let reviews = [review(1), review(2), review(3)];
+		const { calls } = await open(page, '/admin/reviews', {
+			'GET /v1/admin/reviews': (route) => {
+				const sent = new URL(route.request().url()).searchParams;
+				const start = 2 * (Number(sent.get('page')) - 1);
+				const found = sent.has('q') ? [] : reviews;
+				return {
+					reviews: found.slice(start, start + 2),
+					next_page_token: start + 2 < found.length ? 'more' : '',
+					total_size: found.length
+				};
+			},
+			...Object.fromEntries(
+				[1, 2, 3].map((n) => [
+					`DELETE /v1/admin/reviews/review-${n}`,
+					() => {
+						reviews = reviews.filter(({ id }) => id !== `review-${n}`);
+						return {};
+					}
+				])
+			)
+		});
+		await expect(page).toHaveTitle(/^Reviews/);
+		await expect(
+			page.getByRole('navigation', { name: 'Admin' }).getByRole('link', { name: 'Reviews' })
+		).toHaveAttribute('aria-current', 'page');
+		const rows = page.getByRole('list', { name: 'Reviews' }).getByRole('article');
+		const first = rows.first();
+		await expect(page.getByText('Showing 1 to 2 of 3')).toBeVisible();
+		await expect(first.getByText('A cold album.')).toBeVisible();
+		await expect(first.getByText('Score: 71')).toBeVisible();
+		for (const [name, address] of [
+			['Winter 1', '/releases/release-1'],
+			['Ann', '/artists/artist-1'],
+			['See review of Winter 1 (Ann) by Ann', '/reviews/review-1']
+		]) {
+			await expect(first.getByRole('link', { name, exact: true }).first()).toHaveAttribute(
+				'href',
+				address
+			);
+		}
+		await expect(first.getByRole('link', { name: 'Ann', exact: true }).last()).toHaveAttribute(
+			'href',
+			'/admin/users/user-2'
+		);
+
+		const remove = (n: number) =>
+			page.getByRole('button', { name: `Remove review of Winter ${n} (Ann) by Ann` });
+		await page.getByRole('button', { name: 'Next page' }).click();
+		await expect(rows).toHaveCount(1);
+		await remove(3).click();
+		await answerQuestion(page, 'Cancel');
+		await expect(remove(3)).toBeFocused();
+		await remove(3).click();
+		await expect(page.getByRole('alertdialog')).toHaveAccessibleName(
+			'Remove the review of Winter 3 (Ann) by Ann? This cannot be undone.'
+		);
+		await answerQuestion(page, 'Remove review');
+		await expect(page.getByText('Showing 1 to 2 of 2')).toBeVisible();
+		await expect(rows).toHaveCount(2);
+		await expect(page.getByRole('region', { name: 'All reviews' })).toBeFocused();
+		await remove(1).click();
+		await answerQuestion(page, 'Remove review');
+		await expect(rows).toHaveCount(1);
+		await expect(remove(2)).toBeFocused();
+		await remove(2).click();
+		await answerQuestion(page, 'Remove review');
+		await expect(page.getByText('There are no reviews yet.')).toBeVisible();
+
+		await page.getByRole('searchbox', { name: 'Find reviews' }).fill('bob');
+		await page.getByRole('button', { name: 'Find', exact: true }).click();
+		await expect(page).toHaveURL('/admin/reviews?q=bob');
+		await expect(page.getByText('No reviews found for “bob”.')).toBeVisible();
+		const last = calls.filter(({ call }) => call === 'GET /v1/admin/reviews').at(-1);
+		expect(new URLSearchParams(last?.query).get('q')).toBe('bob');
+	}
+);
 
 test('only the admin sees the controls on the release page', async ({ page }) => {
 	await open(
