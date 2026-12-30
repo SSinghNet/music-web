@@ -5,6 +5,7 @@
 	import '#lib/theme/base.css';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { SiteFooter, SiteHeader } from '#lib/components/site/index.ts';
+	import { focusClickedButton } from '#lib/state/clicked-button.ts';
 	import { expectReturn } from '#lib/state/kept.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import type { LayoutProps } from './$types';
@@ -18,6 +19,7 @@
 </script>
 
 <svelte:window onstorage={session.followOtherTabs} onpageshow={session.followAfterReturn} />
+<svelte:document onclickcapture={focusClickedButton} />
 
 <Tooltip.Provider delayDuration={300}>
 	<a class="button skip-link" href="#main">Skip to content</a>
