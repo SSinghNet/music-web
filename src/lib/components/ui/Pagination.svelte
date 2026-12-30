@@ -18,6 +18,14 @@
 
 	let typed = $derived(String(page));
 
+	function select({ currentTarget }: { currentTarget: HTMLInputElement }) {
+		currentTarget.select();
+	}
+
+	function selectAfterTap({ currentTarget }: { currentTarget: HTMLInputElement }) {
+		setTimeout(() => currentTarget.select());
+	}
+
 	function goToTyped(event: SubmitEvent) {
 		event.preventDefault();
 		if (busy || pages === undefined) return;
@@ -55,7 +63,8 @@
 				autocomplete="off"
 				aria-label="Page, 1 to {pages}"
 				bind:value={typed}
-				onfocus={(event) => event.currentTarget.select()}
+				onfocus={select}
+				onclick={selectAfterTap}
 				onblur={() => (typed = String(page))}
 			/>
 			<span aria-hidden="true">of {pages}</span>

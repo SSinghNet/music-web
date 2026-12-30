@@ -87,6 +87,14 @@ test('the page number is large enough that the phone does not zoom in', async ({
 	expect(size).toBeGreaterThanOrEqual(16);
 });
 
+test('a tapped page number is replaced by what is typed', async ({ page }) => {
+	await open(page, '/releases');
+	const number = page.getByRole('textbox', { name: /^Page,/ });
+	await number.tap();
+	await page.keyboard.type('2');
+	await expect(number).toHaveValue('2');
+});
+
 test('a closed section of the admin takes only the height of its button', async ({ page }) => {
 	await open(page, '/admin/releases/release-1', { signedIn: true });
 	const section = page.locator('.disclosure').first();
