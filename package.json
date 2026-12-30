@@ -17,7 +17,8 @@
 		"lint": "prettier --check .",
 		"format": "prettier --write .",
 		"test": "vitest run",
-		"test:e2e": "playwright test",
+		"test:e2e": "playwright test --project=chromium",
+		"test:safari": "playwright test --project=webkit",
 		"generate": "npm --prefix tools run generate"
 	},
 	"devDependencies": {

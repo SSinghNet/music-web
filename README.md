@@ -65,11 +65,12 @@ npm run lint
 npm run check
 ./check-comments.sh
 npm test
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:e2e
+npm run test:safari
 ```
 
-`npm run test:e2e` builds the app and tests it in Chromium.
+`npm run test:e2e` builds the app and tests it in Chromium. `npm run test:safari` runs only the tests tagged `@safari`, in WebKit, the engine of Safari, as an iPhone. It cannot replace a check on a real iPhone.
 
 ## API types
 

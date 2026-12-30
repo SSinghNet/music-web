@@ -38,12 +38,15 @@ npm run check
 ./check-comments.sh
 npm test
 npm run test:e2e
+npm run test:safari
 npm run generate
 docker build -t music-web .
 ./check-server.sh http://localhost:8000
 ```
 
 `check-server.sh` tests a running Apache. Run it after changing `.htaccess`, `httpd.conf` or the `Dockerfile`.
+
+`test:e2e` uses Chromium, and `test:safari` runs the tests tagged `@safari` in WebKit. Tag a test of dialogs, focus or touch if it passes there.
 
 In the generated types, a field is optional only if the API can leave it out: messages, dates, durations and fields marked `optional` in the proto. All other fields are always sent, even when empty.
 
