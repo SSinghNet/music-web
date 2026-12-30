@@ -28,6 +28,7 @@ expect_app() {
 
 expect_app /
 expect_app /releases/x
+expect /favicon.ico 200 'content-type: image/'
 expect /_app/immutable/missing.js 404
 expect /_app/missing 404
 script=$(curl -sS "$base/" | grep -o '/_app/immutable/entry/start[^"]*' | head -n 1)
