@@ -189,7 +189,16 @@ export function answersWith(text: string, image = '') {
 			sources: [{ source: text, releases: '5' }],
 			retrying_count: 2,
 			escalated_count: 3,
-			lag_unavailable: false
+			lag_unavailable: false,
+			queues: [
+				{
+					kind: 'BACKGROUND_QUEUE_KIND_COVERS',
+					done: 5,
+					waiting: 1,
+					retrying: 1,
+					next_retry_at: at
+				}
+			]
 		},
 		'/v1/admin/scrape-jobs': { jobs: [], next_page_token: '', total_size: 0 },
 		'/v1/admin/pending': { items: [pending], next_page_token: '', total_size: 1 },

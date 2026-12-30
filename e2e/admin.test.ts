@@ -140,7 +140,17 @@ test('the overview shows counts without Kafka, and scrape jobs with errors', asy
 			lag_unavailable: true,
 			sources: [{ source: 'nme', releases: '1200' }],
 			retrying_count: 2,
-			escalated_count: 5
+			escalated_count: 5,
+			queues: [
+				{ kind: 'BACKGROUND_QUEUE_KIND_ARTIST_DETAILS', done: 900, waiting: 0, retrying: 0 },
+				{
+					kind: 'BACKGROUND_QUEUE_KIND_LABEL_DETAILS',
+					done: 1454,
+					waiting: 12,
+					retrying: 3,
+					next_retry_at: at
+				}
+			]
 		},
 		'GET /v1/admin/scrape-jobs': {
 			jobs: [
@@ -161,6 +171,8 @@ test('the overview shows counts without Kafka, and scrape jobs with errors', asy
 	});
 	await expect(alert(page)).toHaveText('Kafka could not be asked. Refresh to try again.');
 	await expect(page.getByText('1,200')).toBeVisible();
+	await expect(page.getByRole('row', { name: 'Artist details 900 0 0' })).toBeVisible();
+	await expect(page.getByRole('row', { name: /^Label details 1,454 12 3 .*2026/ })).toBeVisible();
 	await expect(page.getByRole('row', { name: 'npr 7 3 blocked' })).toBeVisible();
 	await expect(page.getByRole('link', { name: '5', exact: true })).toHaveAttribute(
 		'href',

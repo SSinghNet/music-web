@@ -1562,6 +1562,22 @@ export interface components {
          * @enum {string}
          */
         ArtistType: "ARTIST_TYPE_UNSPECIFIED" | "ARTIST_TYPE_PERSON" | "ARTIST_TYPE_GROUP" | "ARTIST_TYPE_ORCHESTRA" | "ARTIST_TYPE_CHOIR" | "ARTIST_TYPE_CHARACTER" | "ARTIST_TYPE_OTHER";
+        BackgroundQueue: {
+            kind: components["schemas"]["BackgroundQueueKind"];
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            waiting: number;
+            /** Format: int32 */
+            retrying: number;
+            /** Format: date-time */
+            next_retry_at?: string;
+        };
+        /**
+         * @default BACKGROUND_QUEUE_KIND_UNSPECIFIED
+         * @enum {string}
+         */
+        BackgroundQueueKind: "BACKGROUND_QUEUE_KIND_UNSPECIFIED" | "BACKGROUND_QUEUE_KIND_ARTIST_DETAILS" | "BACKGROUND_QUEUE_KIND_RELEASE_LABELS" | "BACKGROUND_QUEUE_KIND_LABEL_DETAILS" | "BACKGROUND_QUEUE_KIND_COVERS" | "BACKGROUND_QUEUE_KIND_SMALL_COVERS" | "BACKGROUND_QUEUE_KIND_ARTIST_PHOTOS";
         ChangePasswordRequest: {
             current_password?: string;
             new_password?: string;
@@ -1720,6 +1736,7 @@ export interface components {
             /** Format: int32 */
             escalated_count: number;
             lag_unavailable: boolean;
+            queues: components["schemas"]["BackgroundQueue"][];
         };
         GetListResponse: {
             list?: components["schemas"]["List"];

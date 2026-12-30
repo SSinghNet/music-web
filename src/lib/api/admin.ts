@@ -2,6 +2,7 @@ import type { ArtistCredit, Page, RecordLabel, Release, Tag } from './catalog.ts
 import { client, read, type Schemas } from './client.ts';
 
 export type IngestStatus = Schemas['GetIngestStatusResponse'];
+export type BackgroundQueue = Schemas['BackgroundQueue'];
 export type ScrapeJob = Schemas['ScrapeJob'];
 export type MusicBrainzReference = Schemas['MusicBrainzReference'];
 export type MetadataCandidate = Schemas['MetadataCandidate'];

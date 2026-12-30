@@ -1,15 +1,24 @@
 <script lang="ts">
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import { resolve } from '$app/paths';
-	import { getIngestStatus } from '#lib/api/admin.ts';
+	import { getIngestStatus, type BackgroundQueue } from '#lib/api/admin.ts';
 	import { Figures, Heading, IconButton, Message, Section } from '#lib/components/ui/index.ts';
-	import { formatNumber } from '#lib/format.ts';
+	import { formatMoment, formatNumber } from '#lib/format.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import Table from './Table.svelte';
 
 	const ingest = new Latest(getIngestStatus);
 	const queue = resolve('/admin/pending');
+	const queueNames: Record<BackgroundQueue['kind'], string> = {
+		BACKGROUND_QUEUE_KIND_UNSPECIFIED: 'Other',
+		BACKGROUND_QUEUE_KIND_ARTIST_DETAILS: 'Artist details',
+		BACKGROUND_QUEUE_KIND_RELEASE_LABELS: 'Labels of releases',
+		BACKGROUND_QUEUE_KIND_LABEL_DETAILS: 'Label details',
+		BACKGROUND_QUEUE_KIND_COVERS: 'Covers',
+		BACKGROUND_QUEUE_KIND_SMALL_COVERS: 'Small covers',
+		BACKGROUND_QUEUE_KIND_ARTIST_PHOTOS: 'Artist photos'
+	};
 </script>
 
 <Section title="Ingest status">
@@ -40,6 +49,31 @@
 						}
 					]}
 				/>
+			</div>
+			<div>
+				<Heading level={3}>Background queues</Heading>
+				<Table>
+					<thead>
+						<tr>
+							<th scope="col">Queue</th>
+							<th scope="col">Done</th>
+							<th scope="col">Waiting</th>
+							<th scope="col">Retrying</th>
+							<th scope="col">Next try</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each status.queues as { kind, done, waiting, retrying, next_retry_at } (kind)}
+							<tr>
+								<td>{queueNames[kind]}</td>
+								<td class="number">{formatNumber(done)}</td>
+								<td class="number">{formatNumber(waiting)}</td>
+								<td class="number">{formatNumber(retrying)}</td>
+								<td>{formatMoment(next_retry_at)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</Table>
 			</div>
 			<div>
 				<Heading level={3}>Releases from each source</Heading>
@@ -76,3 +110,9 @@
 		{/snippet}
 	</LookedUp>
 </Section>
+
+<style>
+	.number {
+		white-space: nowrap;
+	}
+</style>

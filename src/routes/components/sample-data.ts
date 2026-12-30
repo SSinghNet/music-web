@@ -582,6 +582,16 @@ export const ingestStatus: IngestStatus = {
 		{ topic: 'sample.covers', messages: '12345' }
 	],
 	lag_unavailable: false,
+	queues: [
+		{ kind: 'BACKGROUND_QUEUE_KIND_ARTIST_DETAILS', done: 1234, waiting: 0, retrying: 0 },
+		{
+			kind: 'BACKGROUND_QUEUE_KIND_LABEL_DETAILS',
+			done: 210,
+			waiting: 12345,
+			retrying: 3,
+			next_retry_at: day
+		}
+	],
 	sources: [
 		{ source: 'sample-magazine', releases: '1234' },
 		{ source: 'another-magazine', releases: '5' }
