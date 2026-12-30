@@ -426,48 +426,52 @@ test('an item is shown at once, and a busy MusicBrainz can be asked again', asyn
 	await expect(page.getByLabel('Score, 0 to 100')).toBeHidden();
 });
 
-test('editions are asked for on request, and one can be chosen', async ({ page }) => {
-	const editions = `/v1/admin/metadata/release-groups/${group}/editions`;
-	const { bodies, calls } = await open(page, '/admin/metadata', {
-		[`GET ${editions}`]: {
-			editions: [
-				{
-					id: edition,
-					title: 'Winter',
-					disambiguation: 'deluxe',
-					date: { year: 2026, month: 12, day: 4 },
-					country: 'GB',
-					status: 'Official',
-					format: 'CD',
-					track_count: 14
-				}
-			]
-		},
-		'POST /v1/admin/releases': { release }
-	});
-	const show = page.getByRole('button', { name: 'Show its editions' });
-	await expect(show).toBeDisabled();
-	await page.getByLabel('Release group ID').fill(group);
-	await expect(show).toBeEnabled();
-	expect(calls.filter(({ call }) => call.endsWith(editions))).toEqual([]);
-	await show.click();
-	const dialog = page.getByRole('dialog', { name: 'Editions' });
-	await expect(
-		dialog.getByRole('row', { name: 'Winter (deluxe) December 4, 2026 GB CD 14 Official' })
-	).toBeVisible();
-	await dialog.getByRole('button', { name: 'Close' }).click();
-	await expect(show).toBeFocused();
-	await show.click();
-	await dialog.getByRole('button', { name: /^Choose edition Winter, deluxe/ }).click();
-	await expect(dialog).toBeHidden();
-	await expect(page.getByLabel('Edition ID')).toHaveValue(edition);
-	await expect(page.getByLabel('Edition ID')).toBeFocused();
-	await page.getByRole('button', { name: 'Add to catalog' }).click();
-	await expect(page.getByText('In the catalog: Winter')).toBeVisible();
-	expect(bodies('POST /v1/admin/releases')).toEqual([
-		{ musicbrainz: { release_group_id: group, edition_id: edition, recording_id: '' } }
-	]);
-});
+test(
+	'editions are asked for on request, and one can be chosen',
+	{ tag: '@safari' },
+	async ({ page }) => {
+		const editions = `/v1/admin/metadata/release-groups/${group}/editions`;
+		const { bodies, calls } = await open(page, '/admin/metadata', {
+			[`GET ${editions}`]: {
+				editions: [
+					{
+						id: edition,
+						title: 'Winter',
+						disambiguation: 'deluxe',
+						date: { year: 2026, month: 12, day: 4 },
+						country: 'GB',
+						status: 'Official',
+						format: 'CD',
+						track_count: 14
+					}
+				]
+			},
+			'POST /v1/admin/releases': { release }
+		});
+		const show = page.getByRole('button', { name: 'Show its editions' });
+		await expect(show).toBeDisabled();
+		await page.getByLabel('Release group ID').fill(group);
+		await expect(show).toBeEnabled();
+		expect(calls.filter(({ call }) => call.endsWith(editions))).toEqual([]);
+		await show.click();
+		const dialog = page.getByRole('dialog', { name: 'Editions' });
+		await expect(
+			dialog.getByRole('row', { name: 'Winter (deluxe) December 4, 2026 GB CD 14 Official' })
+		).toBeVisible();
+		await dialog.getByRole('button', { name: 'Close' }).click();
+		await expect(show).toBeFocused();
+		await show.click();
+		await dialog.getByRole('button', { name: /^Choose edition Winter, deluxe/ }).click();
+		await expect(dialog).toBeHidden();
+		await expect(page.getByLabel('Edition ID')).toHaveValue(edition);
+		await expect(page.getByLabel('Edition ID')).toBeFocused();
+		await page.getByRole('button', { name: 'Add to catalog' }).click();
+		await expect(page.getByText('In the catalog: Winter')).toBeVisible();
+		expect(bodies('POST /v1/admin/releases')).toEqual([
+			{ musicbrainz: { release_group_id: group, edition_id: edition, recording_id: '' } }
+		]);
+	}
+);
 
 test('a missing cover names its release and is not resolved by matching', async ({ page }) => {
 	const { original: _, ...cover } = pending;
@@ -1268,69 +1272,73 @@ test('users are created and searched for in the address', async ({ page }) => {
 	expect(new URLSearchParams(last?.query).get('q')).toBe('an');
 });
 
-test('one account is edited, reset, unblocked, disabled and enabled', async ({ page }) => {
-	const picture_url = 'https://images.example/ann.webp';
-	const before = { ...ann, picture_url, review_count: 1200, list_count: 3 };
-	let stored = account(before, { login_blocked_until: '2026-12-27T10:15:00Z' });
-	const { bodies, calls } = await open(page, '/admin/users/user-2', {
-		'GET /v1/admin/users/user-2': () => stored,
-		'PATCH /v1/admin/users/user-2': (route) => {
-			const { disabled, password, ...change } = route.request().postDataJSON();
-			const { user } = stored;
-			stored = {
-				user: {
-					...user,
-					profile: { ...user.profile, ...change },
-					disabled: disabled ?? user.disabled
-				}
-			};
-			return stored;
-		},
-		'DELETE /v1/admin/users/user-2/picture': {},
-		'DELETE /v1/admin/users/user-2/login-block': {}
-	});
-	await page.route(picture_url, (route) => route.fulfill({ status: 404 }));
-	await expect(page.getByText('1,200')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'See the public profile' })).toHaveAttribute(
-		'href',
-		'/users/ann'
-	);
-	const group = page.getByRole('group', { name: 'Account of ann' });
-	const blocked = page.getByText('Sign-in blocked until');
-	await expect(blocked).toBeVisible();
-	await page.getByRole('button', { name: 'Lift the block of ann' }).click();
-	await expect(blocked).toBeHidden();
-	await expect(group).toBeFocused();
-	const removal = page.getByRole('button', { name: 'Remove picture of ann' });
-	await removal.click();
-	await answerQuestion(page, 'Remove picture');
-	await expect(removal).toBeHidden();
-	const edit = page.getByRole('form', { name: 'Edit ann' });
-	await edit.getByLabel('Bio').fill('Hello');
-	await edit.getByRole('button', { name: 'Save' }).click();
-	await expect(page.getByText('User saved.')).toBeVisible();
-	const reset = page.getByRole('form', { name: 'Reset password of ann' });
-	await reset.getByLabel('New password').fill('another password');
-	await reset.getByRole('button').click();
-	await answerQuestion(page, 'Reset password');
-	await expect(page.getByText('Password reset.')).toBeVisible();
-	await expect(reset.getByLabel('New password')).toHaveValue('');
-	await page.getByRole('button', { name: 'Disable ann' }).click();
-	await answerQuestion(page, 'Disable');
-	await expect(page.getByText('Disabled', { exact: true })).toBeVisible();
-	await page.getByRole('button', { name: 'Enable ann' }).click();
-	await expect(page.getByText('Disabled', { exact: true })).toBeHidden();
-	expect(bodies('PATCH /v1/admin/users/user-2')).toEqual([
-		{ username: 'ann', display_name: 'Ann', bio: 'Hello' },
-		{ password: 'another password' },
-		{ disabled: true },
-		{ disabled: false }
-	]);
-	expect(calls.filter(({ call }) => call.startsWith('DELETE')).map(({ call }) => call)).toEqual([
-		'DELETE /v1/admin/users/user-2/login-block',
-		'DELETE /v1/admin/users/user-2/picture'
-	]);
-});
+test(
+	'one account is edited, reset, unblocked, disabled and enabled',
+	{ tag: '@safari' },
+	async ({ page }) => {
+		const picture_url = 'https://images.example/ann.webp';
+		const before = { ...ann, picture_url, review_count: 1200, list_count: 3 };
+		let stored = account(before, { login_blocked_until: '2026-12-27T10:15:00Z' });
+		const { bodies, calls } = await open(page, '/admin/users/user-2', {
+			'GET /v1/admin/users/user-2': () => stored,
+			'PATCH /v1/admin/users/user-2': (route) => {
+				const { disabled, password, ...change } = route.request().postDataJSON();
+				const { user } = stored;
+				stored = {
+					user: {
+						...user,
+						profile: { ...user.profile, ...change },
+						disabled: disabled ?? user.disabled
+					}
+				};
+				return stored;
+			},
+			'DELETE /v1/admin/users/user-2/picture': {},
+			'DELETE /v1/admin/users/user-2/login-block': {}
+		});
+		await page.route(picture_url, (route) => route.fulfill({ status: 404 }));
+		await expect(page.getByText('1,200')).toBeVisible();
+		await expect(page.getByRole('link', { name: 'See the public profile' })).toHaveAttribute(
+			'href',
+			'/users/ann'
+		);
+		const group = page.getByRole('group', { name: 'Account of ann' });
+		const blocked = page.getByText('Sign-in blocked until');
+		await expect(blocked).toBeVisible();
+		await page.getByRole('button', { name: 'Lift the block of ann' }).click();
+		await expect(blocked).toBeHidden();
+		await expect(group).toBeFocused();
+		const removal = page.getByRole('button', { name: 'Remove picture of ann' });
+		await removal.click();
+		await answerQuestion(page, 'Remove picture');
+		await expect(removal).toBeHidden();
+		const edit = page.getByRole('form', { name: 'Edit ann' });
+		await edit.getByLabel('Bio').fill('Hello');
+		await edit.getByRole('button', { name: 'Save' }).click();
+		await expect(page.getByText('User saved.')).toBeVisible();
+		const reset = page.getByRole('form', { name: 'Reset password of ann' });
+		await reset.getByLabel('New password').fill('another password');
+		await reset.getByRole('button').click();
+		await answerQuestion(page, 'Reset password');
+		await expect(page.getByText('Password reset.')).toBeVisible();
+		await expect(reset.getByLabel('New password')).toHaveValue('');
+		await page.getByRole('button', { name: 'Disable ann' }).click();
+		await answerQuestion(page, 'Disable');
+		await expect(page.getByText('Disabled', { exact: true })).toBeVisible();
+		await page.getByRole('button', { name: 'Enable ann' }).click();
+		await expect(page.getByText('Disabled', { exact: true })).toBeHidden();
+		expect(bodies('PATCH /v1/admin/users/user-2')).toEqual([
+			{ username: 'ann', display_name: 'Ann', bio: 'Hello' },
+			{ password: 'another password' },
+			{ disabled: true },
+			{ disabled: false }
+		]);
+		expect(calls.filter(({ call }) => call.startsWith('DELETE')).map(({ call }) => call)).toEqual([
+			'DELETE /v1/admin/users/user-2/login-block',
+			'DELETE /v1/admin/users/user-2/picture'
+		]);
+	}
+);
 
 test('the admin cannot disable their own account', async ({ page }) => {
 	await open(page, '/admin/users/user-1', {
