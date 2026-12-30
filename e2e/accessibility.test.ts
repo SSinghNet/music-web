@@ -49,6 +49,7 @@ const signedInPaths = [
 	'/admin',
 	'/admin/pending',
 	'/admin/pending/pending-1',
+	'/admin/queues/covers',
 	'/admin/metadata',
 	'/admin/releases/release-1',
 	'/admin/artists/artist-1',

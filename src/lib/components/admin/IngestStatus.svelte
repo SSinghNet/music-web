@@ -6,19 +6,17 @@
 	import { formatMoment, formatNumber } from '#lib/format.ts';
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
+	import { queueName, queueSlug } from './queues.ts';
 	import Table from './Table.svelte';
 
 	const ingest = new Latest(getIngestStatus);
 	const queue = resolve('/admin/pending');
-	const queueNames: Record<BackgroundQueue['kind'], string> = {
-		BACKGROUND_QUEUE_KIND_UNSPECIFIED: 'Other',
-		BACKGROUND_QUEUE_KIND_ARTIST_DETAILS: 'Artist details',
-		BACKGROUND_QUEUE_KIND_RELEASE_LABELS: 'Labels of releases',
-		BACKGROUND_QUEUE_KIND_LABEL_DETAILS: 'Label details',
-		BACKGROUND_QUEUE_KIND_COVERS: 'Covers',
-		BACKGROUND_QUEUE_KIND_SMALL_COVERS: 'Small covers',
-		BACKGROUND_QUEUE_KIND_ARTIST_PHOTOS: 'Artist photos'
-	};
+
+	const withNames = (status: BackgroundQueue) => ({
+		...status,
+		name: queueName(status.kind),
+		slug: queueSlug(status.kind)
+	});
 </script>
 
 <Section title="Ingest status">
@@ -59,17 +57,33 @@
 							<th scope="col">Done</th>
 							<th scope="col">Waiting</th>
 							<th scope="col">Retrying</th>
-							<th scope="col">Next try</th>
+							<th scope="col">Failed</th>
 						</tr>
 					</thead>
 					<tbody>
-						{#each status.queues as { kind, done, waiting, retrying, next_retry_at } (kind)}
+						{#each status.queues.map(withNames) as { kind, name, slug, done, waiting, retrying, failed, next_retry_at } (kind)}
 							<tr>
-								<td>{queueNames[kind]}</td>
+								<td>
+									{name}
+									{#if next_retry_at}
+										<div class="next">Next try: {formatMoment(next_retry_at)}</div>
+									{/if}
+								</td>
 								<td class="number">{formatNumber(done)}</td>
 								<td class="number">{formatNumber(waiting)}</td>
 								<td class="number">{formatNumber(retrying)}</td>
-								<td>{formatMoment(next_retry_at)}</td>
+								<td class="number">
+									{#if failed > 0 && slug}
+										<a
+											href={resolve('/admin/queues/[queue]', { queue: slug })}
+											aria-label="{formatNumber(failed)} failed in {name}"
+										>
+											{formatNumber(failed)}
+										</a>
+									{:else}
+										{formatNumber(failed)}
+									{/if}
+								</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -112,6 +126,10 @@
 </Section>
 
 <style>
+	.next {
+		color: var(--color-text-muted);
+	}
+
 	.number {
 		white-space: nowrap;
 	}

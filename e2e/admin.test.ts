@@ -117,6 +117,7 @@ for (const path of [
 	'/admin',
 	'/admin/pending',
 	'/admin/pending/pending-1',
+	'/admin/queues/covers',
 	'/admin/metadata?q=x',
 	'/admin/releases/release-1',
 	'/admin/labels/label-1',
@@ -142,12 +143,19 @@ test('the overview shows counts without Kafka, and scrape jobs with errors', asy
 			retrying_count: 2,
 			escalated_count: 5,
 			queues: [
-				{ kind: 'BACKGROUND_QUEUE_KIND_ARTIST_DETAILS', done: 900, waiting: 0, retrying: 0 },
+				{
+					kind: 'BACKGROUND_QUEUE_KIND_ARTIST_DETAILS',
+					done: 900,
+					waiting: 0,
+					retrying: 0,
+					failed: 0
+				},
 				{
 					kind: 'BACKGROUND_QUEUE_KIND_LABEL_DETAILS',
 					done: 1454,
 					waiting: 12,
 					retrying: 3,
+					failed: 1300,
 					next_retry_at: at
 				}
 			]
@@ -171,13 +179,113 @@ test('the overview shows counts without Kafka, and scrape jobs with errors', asy
 	});
 	await expect(alert(page)).toHaveText('Kafka could not be asked. Refresh to try again.');
 	await expect(page.getByText('1,200')).toBeVisible();
-	await expect(page.getByRole('row', { name: 'Artist details 900 0 0' })).toBeVisible();
-	await expect(page.getByRole('row', { name: /^Label details 1,454 12 3 .*2026/ })).toBeVisible();
+	await expect(page.getByRole('row', { name: 'Artist details 900 0 0 0' })).toBeVisible();
+	await expect(
+		page.getByRole('row', { name: /^Label details Next try: .*2026.* 1,454 12 3 / })
+	).toBeVisible();
+	await expect(page.getByRole('link', { name: '1,300 failed in Label details' })).toHaveAttribute(
+		'href',
+		'/admin/queues/label-details'
+	);
 	await expect(page.getByRole('row', { name: 'npr 7 3 blocked' })).toBeVisible();
 	await expect(page.getByRole('link', { name: '5', exact: true })).toHaveAttribute(
 		'href',
 		'/admin/pending?status=escalated'
 	);
+});
+
+const failure = (id: string, name: string, links: object = {}) => ({
+	id,
+	name,
+	release_id: '',
+	artist_id: '',
+	record_label_id: '',
+	pending_item_id: '',
+	error: `${name} cannot be read`,
+	failed_at: at,
+	...links
+});
+
+test('failed jobs link to what failed and are retried one by one or all at once', async ({
+	page
+}) => {
+	let left = [
+		failure('failure-1', 'Winter', { release_id: 'release-1', pending_item_id: 'pending-1' }),
+		failure('failure-2', 'Spring', { release_id: 'release-2' }),
+		failure('failure-3', 'Ann', { artist_id: 'artist-1' }),
+		failure('failure-4', 'Creation', { record_label_id: 'label-1' })
+	];
+	let busy = true;
+	const { bodies, calls } = await open(page, '/admin/queues/small-covers', {
+		'GET /v1/admin/queue-failures': () => ({
+			failures: left,
+			next_page_token: '',
+			total_size: left.length
+		}),
+		'POST /v1/admin/queue-failures/retry': (route) => {
+			if (busy) {
+				busy = false;
+				return refuse(503, 14, 'busy');
+			}
+			const { ids } = route.request().postDataJSON();
+			const before = left.length;
+			left = ids ? left.filter(({ id }) => !ids.includes(id)) : [];
+			return { retried_count: before - left.length };
+		}
+	});
+	await expect(page.getByRole('heading', { level: 1, name: 'Small covers' })).toBeVisible();
+	for (const [name, address] of [
+		['Winter', '/admin/pending/pending-1'],
+		['Spring', '/admin/releases/release-2'],
+		['Ann', '/admin/artists/artist-1'],
+		['Creation', '/admin/labels/label-1']
+	]) {
+		await expect(main(page).getByRole('link', { name, exact: true })).toHaveAttribute(
+			'href',
+			address
+		);
+	}
+	await expect(page.getByText('Winter cannot be read')).toBeVisible();
+	expect(calls.find(({ call }) => call === 'GET /v1/admin/queue-failures')?.query).toContain(
+		'kind=BACKGROUND_QUEUE_KIND_SMALL_COVERS'
+	);
+
+	const winter = page.getByRole('button', { name: 'Retry Winter' });
+	await winter.click();
+	await expect(alert(page)).toBeVisible();
+	await expect(winter).toBeEnabled();
+	await winter.click();
+	await expect(winter).toBeHidden();
+	await expect(page.getByText('Jobs to be tried again: 1')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Retry Spring' })).toBeFocused();
+
+	await page.getByRole('button', { name: 'Retry all (3)' }).click();
+	await expect(page.getByText('Jobs to be tried again: 3')).toBeVisible();
+	await expect(page.getByText('Nothing has failed in this queue.')).toBeVisible();
+	const kind = 'BACKGROUND_QUEUE_KIND_SMALL_COVERS';
+	expect(bodies('POST /v1/admin/queue-failures/retry')).toEqual([
+		{ kind, ids: ['failure-1'] },
+		{ kind, ids: ['failure-1'] },
+		{ kind, all: true }
+	]);
+});
+
+test('failed jobs that cannot be loaded are asked for again', async ({ page }) => {
+	let broken = true;
+	await open(page, '/admin/queues/covers', {
+		'GET /v1/admin/queue-failures': () =>
+			broken ? refuse(503, 14, 'busy') : { failures: [], next_page_token: '', total_size: 0 }
+	});
+	await expect(alert(page)).toBeVisible();
+	broken = false;
+	await page.getByRole('button', { name: 'Try again' }).click();
+	await expect(page.getByText('Nothing has failed in this queue.')).toBeVisible();
+});
+
+test('a queue that does not exist is not found', async ({ page }) => {
+	const { calls } = await open(page, '/admin/queues/nothing', {});
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	expect(calls.filter(({ call }) => call.includes('queue'))).toEqual([]);
 });
 
 test('pending filters stay in the address and go to the API', async ({ page }) => {

@@ -3,6 +3,8 @@ import { client, read, type Schemas } from './client.ts';
 
 export type IngestStatus = Schemas['GetIngestStatusResponse'];
 export type BackgroundQueue = Schemas['BackgroundQueue'];
+export type BackgroundQueueKind = Schemas['BackgroundQueueKind'];
+export type QueueFailure = Schemas['QueueFailure'];
 export type ScrapeJob = Schemas['ScrapeJob'];
 export type MusicBrainzReference = Schemas['MusicBrainzReference'];
 export type MetadataCandidate = Schemas['MetadataCandidate'];
@@ -18,6 +20,26 @@ export type UserChange = Schemas['UpdateUserBody'];
 
 export function getIngestStatus(): Promise<IngestStatus> {
 	return read(client.GET('/v1/admin/ingest'));
+}
+
+export async function listQueueFailures(
+	kind: BackgroundQueueKind,
+	page: number
+): Promise<Page<QueueFailure>> {
+	const found = await read(
+		client.GET('/v1/admin/queue-failures', { params: { query: { kind, page } } })
+	);
+	return { items: found.failures, next: found.next_page_token, total: found.total_size };
+}
+
+export async function retryQueueFailure(kind: BackgroundQueueKind, id: string): Promise<number> {
+	const body = { kind, ids: [id] };
+	return (await read(client.POST('/v1/admin/queue-failures/retry', { body }))).retried_count;
+}
+
+export async function retryAllQueueFailures(kind: BackgroundQueueKind): Promise<number> {
+	const body = { kind, all: true };
+	return (await read(client.POST('/v1/admin/queue-failures/retry', { body }))).retried_count;
 }
 
 export async function listScrapeJobs(page: number): Promise<Page<ScrapeJob>> {

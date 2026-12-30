@@ -5,6 +5,7 @@ import type {
 	MetadataArtist,
 	MetadataCandidate,
 	MetadataEdition,
+	QueueFailure,
 	ScrapeJob,
 	User
 } from '#lib/api/admin.ts';
@@ -583,12 +584,19 @@ export const ingestStatus: IngestStatus = {
 	],
 	lag_unavailable: false,
 	queues: [
-		{ kind: 'BACKGROUND_QUEUE_KIND_ARTIST_DETAILS', done: 1234, waiting: 0, retrying: 0 },
+		{
+			kind: 'BACKGROUND_QUEUE_KIND_ARTIST_DETAILS',
+			done: 1234,
+			waiting: 0,
+			retrying: 0,
+			failed: 0
+		},
 		{
 			kind: 'BACKGROUND_QUEUE_KIND_LABEL_DETAILS',
 			done: 210,
 			waiting: 12345,
 			retrying: 3,
+			failed: 1234,
 			next_retry_at: day
 		}
 	],
@@ -596,6 +604,49 @@ export const ingestStatus: IngestStatus = {
 		{ source: 'sample-magazine', releases: '1234' },
 		{ source: 'another-magazine', releases: '5' }
 	]
+};
+
+const failure: QueueFailure = {
+	id: 'sample-failure',
+	name: 'Sample Album',
+	release_id: 'sample-release',
+	artist_id: '',
+	record_label_id: '',
+	pending_item_id: '',
+	error: 'the image cannot be read',
+	failed_at: day
+};
+export const queueFailures: Record<string, QueueFailure> = {
+	Release: failure,
+	Artist: {
+		...failure,
+		id: 'sample-failure-artist',
+		name: 'Sample Artist',
+		release_id: '',
+		artist_id: 'sample-1'
+	},
+	'Record label': {
+		...failure,
+		id: 'sample-failure-label',
+		name: 'Sample Records',
+		release_id: '',
+		record_label_id: 'sample-label-1'
+	},
+	'Pending item, long text': {
+		...failure,
+		id: 'sample-failure-pending',
+		name: `${longText} ${longWord}`,
+		pending_item_id: 'sample-pending',
+		error: `${longText} ${longWord}`
+	},
+	'No link, name or error': {
+		...failure,
+		id: 'sample-failure-bare',
+		name: '',
+		release_id: '',
+		error: '',
+		failed_at: undefined
+	}
 };
 
 export const scrapeJobs: Record<string, ScrapeJob> = {
