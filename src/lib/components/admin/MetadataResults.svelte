@@ -18,23 +18,48 @@
 	} from '#lib/components/ui/index.ts';
 	import { byToken, Pager } from '#lib/state/pager.svelte.ts';
 	import CandidateCard from './CandidateCard.svelte';
+	import {
+		anyMetadataType,
+		artistMetadataType,
+		metadataSearchType,
+		nothingFound
+	} from './metadata-type.ts';
 
-	type Props = { query: string; actions: Snippet<[MetadataCandidate]> };
+	type Props = { query: string; type?: string; actions: Snippet<[MetadataCandidate]> };
 	type ReleaseEntry = MetadataEntry & { release: MetadataCandidate };
 	type ArtistEntry = MetadataEntry & { artist: MetadataArtist };
 
-	let { query, actions }: Props = $props();
+	let { query, type = anyMetadataType, actions }: Props = $props();
 
 	const searched = untrack(() => query);
-	const found = new Pager(byToken((token) => searchMetadata(searched, token)));
+	const chosen = untrack(() => type);
+	const onlyArtists = chosen === artistMetadataType;
+	const found = new Pager(
+		byToken((token) => searchMetadata(searched, metadataSearchType(chosen), token))
+	);
 	let list = $state<HTMLElement>();
+	let artistList = $state<HTMLElement>();
 	const releases = $derived(
 		found.items.filter((entry): entry is ReleaseEntry => entry.release !== undefined)
 	);
 	const artists = $derived(
 		found.items.filter((entry): entry is ArtistEntry => entry.artist !== undefined)
 	);
+	const shown = $derived(onlyArtists ? artists : releases);
 </script>
+
+{#snippet artistRows()}
+	<ul class="artists" bind:this={artistList} role="list" aria-label="MusicBrainz artists">
+		{#each artists as { id, artist } (id)}
+			<li>
+				<ExternalLink href="https://musicbrainz.org/artist/{artist.musicbrainz_id}">
+					{artist.name}
+				</ExternalLink>
+				<span class="muted">{artist.disambiguation}</span>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
 <Stack>
 	{#if releases.length > 0}
@@ -50,28 +75,25 @@
 			{/snippet}
 		</Collection>
 	{/if}
-	<Message>{found.started && releases.length === 0 ? 'No releases found.' : ''}</Message>
+	{#if onlyArtists && artists.length > 0}{@render artistRows()}{/if}
+	<Message>{found.started && shown.length === 0 ? nothingFound(chosen) : ''}</Message>
 	<Waiting active={found.loading}>Searching MusicBrainz. This can take 30 seconds.</Waiting>
 	{#if found.error}
 		<ActionError error={found.error} />
 		<p>MusicBrainz is often busy.</p>
 		<div><Button onclick={found.retry}>Try again</Button></div>
 	{:else}
-		<PagerNav pager={found} label="MusicBrainz results" counted={false} {list} />
+		<PagerNav
+			pager={found}
+			label="MusicBrainz results"
+			counted={false}
+			list={onlyArtists ? artistList : list}
+		/>
 	{/if}
-	{#if artists.length > 0}
+	{#if !onlyArtists && artists.length > 0}
 		<section>
 			<Heading level={3}>Artists</Heading>
-			<ul class="artists">
-				{#each artists as { id, artist } (id)}
-					<li>
-						<ExternalLink href="https://musicbrainz.org/artist/{artist.musicbrainz_id}">
-							{artist.name}
-						</ExternalLink>
-						<span class="muted">{artist.disambiguation}</span>
-					</li>
-				{/each}
-			</ul>
+			{@render artistRows()}
 		</section>
 	{/if}
 </Stack>

@@ -3,8 +3,8 @@
 	import { resolve } from '$app/paths';
 	import type { Review } from '#lib/api/library.ts';
 	import { formatNumber } from '#lib/format.ts';
-	import { markdown } from '#lib/state/markdown.svelte.ts';
 	import ReviewDates from './ReviewDates.svelte';
+	import ReviewExcerpt from './ReviewExcerpt.svelte';
 	import ReviewText from './ReviewText.svelte';
 	import UserLink from './UserLink.svelte';
 
@@ -13,11 +13,6 @@
 	let { review, full = false, children }: Props = $props();
 
 	const reviewer = $derived(review.user?.display_name || review.user?.username);
-	const { code, failed } = $derived(markdown(review.text_markdown !== '' && !full));
-	const text = $derived(
-		code?.plainText(review.text_markdown) ?? (failed ? review.text_markdown : '')
-	);
-	const waiting = $derived(review.text_markdown !== '' && !code && !failed);
 </script>
 
 <article class={['review-entry', { full }]}>
@@ -34,15 +29,16 @@
 			</div>
 			{#if children}<div class="more">{@render children()}</div>{/if}
 		</div>
-		{#if (text || waiting) && !full}
-			<p class="excerpt" aria-busy={waiting}>{text || '\u00a0'}</p>
-			<a
-				class="read"
-				href={resolve('/reviews/[id]', { id: review.id })}
-				aria-label={reviewer ? `Read review by ${reviewer}` : undefined}
-			>
-				Read review
-			</a>
+		{#if !full}
+			<ReviewExcerpt {review}>
+				<a
+					class="read"
+					href={resolve('/reviews/[id]', { id: review.id })}
+					aria-label={reviewer ? `Read review by ${reviewer}` : undefined}
+				>
+					Read review
+				</a>
+			</ReviewExcerpt>
 		{/if}
 	</div>
 	{#if full && review.text_markdown}
@@ -140,18 +136,6 @@
 	.dates {
 		color: var(--color-text-muted);
 		font-size: var(--font-size-small);
-	}
-
-	.excerpt {
-		display: -webkit-box;
-		max-inline-size: var(--reading-width);
-		margin-block: var(--space-small);
-		overflow: hidden;
-		overflow-wrap: anywhere;
-		line-height: var(--reading-line-height);
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: var(--review-excerpt-lines);
-		line-clamp: var(--review-excerpt-lines);
 	}
 
 	.read {

@@ -495,6 +495,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminService_ListReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/reviews/{id}": {
         parameters: {
             query?: never;
@@ -1979,6 +1995,12 @@ export interface components {
             /** Format: int32 */
             total_size: number;
         };
+        ListReviewsResponse: {
+            reviews: components["schemas"]["Review"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
         ListScrapeJobsResponse: {
             jobs: components["schemas"]["ScrapeJob"][];
             next_page_token: string;
@@ -2114,6 +2136,11 @@ export interface components {
             /** Format: int32 */
             track_count: number;
         };
+        /**
+         * @default METADATA_SEARCH_TYPE_UNSPECIFIED
+         * @enum {string}
+         */
+        MetadataSearchType: "METADATA_SEARCH_TYPE_UNSPECIFIED" | "METADATA_SEARCH_TYPE_ALBUM" | "METADATA_SEARCH_TYPE_EP" | "METADATA_SEARCH_TYPE_SINGLE" | "METADATA_SEARCH_TYPE_TRACK" | "METADATA_SEARCH_TYPE_ARTIST";
         MoveListItemBody: {
             /** Format: int32 */
             position?: number;
@@ -2941,6 +2968,7 @@ export interface operations {
                 q?: string;
                 page_size?: number;
                 page_token?: string;
+                type?: "METADATA_SEARCH_TYPE_UNSPECIFIED" | "METADATA_SEARCH_TYPE_ALBUM" | "METADATA_SEARCH_TYPE_EP" | "METADATA_SEARCH_TYPE_SINGLE" | "METADATA_SEARCH_TYPE_TRACK" | "METADATA_SEARCH_TYPE_ARTIST";
             };
             header?: never;
             path?: never;
@@ -3861,6 +3889,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RemoveReleaseTagResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_ListReviews: {
+        parameters: {
+            query?: {
+                q?: string;
+                page_size?: number;
+                page_token?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListReviewsResponse"];
                 };
             };
             /** @description An unexpected error response. */

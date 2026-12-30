@@ -15,6 +15,7 @@
 			name: 'Pending'
 		},
 		{ path: resolve('/admin/metadata'), query: '', name: 'MusicBrainz' },
+		{ path: resolve('/admin/reviews'), query: '', name: 'Reviews' },
 		{ path: resolve('/admin/tags'), query: '', name: 'Tags' },
 		{ path: resolve('/admin/users'), query: '', name: 'Users' }
 	];

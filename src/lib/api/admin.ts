@@ -1,5 +1,6 @@
 import type { ArtistCredit, Page, RecordLabel, Release, Tag } from './catalog.ts';
 import { client, read, type Schemas } from './client.ts';
+import type { Review } from './library.ts';
 
 export type IngestStatus = Schemas['GetIngestStatusResponse'];
 export type BackgroundQueue = Schemas['BackgroundQueue'];
@@ -10,6 +11,7 @@ export type MusicBrainzReference = Schemas['MusicBrainzReference'];
 export type MetadataCandidate = Schemas['MetadataCandidate'];
 export type MetadataArtist = Schemas['MetadataArtist'];
 export type MetadataEdition = Schemas['MetadataEdition'];
+export type MetadataSearchType = Schemas['MetadataSearchType'];
 export type MetadataEntry = {
 	id: string;
 	release?: MetadataCandidate;
@@ -55,9 +57,13 @@ export function creditText(credits: ArtistCredit[]): string {
 	return credits.map((credit) => credit.name + credit.join_phrase).join('');
 }
 
-export async function searchMetadata(q: string, token: string): Promise<Page<MetadataEntry>> {
+export async function searchMetadata(
+	q: string,
+	type: MetadataSearchType,
+	token: string
+): Promise<Page<MetadataEntry>> {
 	const found = await read(
-		client.GET('/v1/admin/metadata/search', { params: { query: { q, page_token: token } } })
+		client.GET('/v1/admin/metadata/search', { params: { query: { q, type, page_token: token } } })
 	);
 	const releases = found.releases.map((release) => ({
 		id: `release ${referenceKey(release.musicbrainz)}`,
@@ -163,6 +169,13 @@ export async function deleteUserPicture(id: string): Promise<void> {
 
 export async function liftLoginBlock(id: string): Promise<void> {
 	await read(client.DELETE('/v1/admin/users/{id}/login-block', { params: { path: { id } } }));
+}
+
+export async function listReviews(q: string, page: number): Promise<Page<Review>> {
+	const found = await read(
+		client.GET('/v1/admin/reviews', { params: { query: { q: q || undefined, page } } })
+	);
+	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
 }
 
 export async function deleteUserReview(id: string): Promise<void> {

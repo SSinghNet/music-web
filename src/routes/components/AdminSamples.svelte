@@ -20,6 +20,7 @@
 		ArtistEditor,
 		IngestStatus,
 		MetadataResults,
+		MetadataTypeSelect,
 		pendingChoices,
 		PendingEditor,
 		PendingItems,
@@ -28,6 +29,7 @@
 		RecordLabelEditor,
 		ReleaseEditor,
 		RemoveReview,
+		Reviews,
 		ScrapeJobs,
 		SearchForm,
 		Sections,
@@ -57,6 +59,7 @@
 	import RematchForm from '#lib/components/admin/RematchForm.svelte';
 	import ResolveForm from '#lib/components/admin/ResolveForm.svelte';
 	import RetryEscalated from '#lib/components/admin/RetryEscalated.svelte';
+	import ReviewCard from '#lib/components/admin/ReviewCard.svelte';
 	import ScrapeJobCard from '#lib/components/admin/ScrapeJobCard.svelte';
 	import UserCard from '#lib/components/admin/UserCard.svelte';
 	import { ActionButton } from '#lib/components/shared/index.ts';
@@ -90,6 +93,7 @@
 	const parents = [{ name: 'Admin', href: resolve('/admin') }];
 
 	let query = $state('');
+	let metadataType = $state('all');
 	let filled = $state({ ...reference });
 	let empty = $state(emptyReference());
 	let date = $state({ year: 2026, month: 12, day: null });
@@ -252,11 +256,23 @@
 
 <Sample {folder} name="MetadataResults">
 	<State label="Normal"><MetadataResults query="sample" actions={choose} /></State>
+	<State label="Only artists">
+		<MetadataResults query="sample" type="artist" actions={choose} />
+	</State>
 	<State label="Empty"><MetadataResults query={emptyId} actions={choose} /></State>
 </Sample>
 
 <Sample {folder} name="MetadataSearch">
 	<MetadataSearch suggestion="Sample Album" actions={choose} />
+</Sample>
+
+<Sample {folder} name="MetadataTypeSelect">
+	<State label="With artists">
+		<MetadataTypeSelect artists bind:value={metadataType} onchange={nothing} />
+	</State>
+	<State label="Only releases">
+		<MetadataTypeSelect name="release_type" bind:value={metadataType} onchange={nothing} />
+	</State>
 </Sample>
 
 <Sample {folder} name="NewUserForm">
@@ -394,6 +410,17 @@
 
 <Sample {folder} name="RetryEscalated">
 	<RetryEscalated {sources} onretried={succeed} />
+</Sample>
+
+<Sample {folder} name="ReviewCard">
+	<States of={data.reviews}>
+		{#snippet show(review)}<ReviewCard {review} onremoved={nothing} />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="Reviews">
+	<State label="Normal"><Reviews /></State>
+	<State label="Nothing found"><Reviews query={emptyId} /></State>
 </Sample>
 
 <Sample {folder} name="ScrapeJobCard">

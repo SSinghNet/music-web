@@ -10,6 +10,7 @@
 	import { Latest } from './latest.svelte.ts';
 	import LookedUp from './LookedUp.svelte';
 	import MetadataSearch from './MetadataSearch.svelte';
+	import { pendingMetadataType } from './metadata-type.ts';
 	import { needsScore } from './pending.ts';
 	import { busyMessage, emptyReference, lookupWaiting, referenceFields } from './reference.ts';
 	import ReferenceFields from './ReferenceFields.svelte';
@@ -92,7 +93,7 @@
 			</LookedUp>
 		</Section>
 		<Section title="Search MusicBrainz">
-			<MetadataSearch {suggestion} {actions} />
+			<MetadataSearch {suggestion} startType={pendingMetadataType(item)} {actions} />
 		</Section>
 	{/if}
 	<Section title="Resolve">

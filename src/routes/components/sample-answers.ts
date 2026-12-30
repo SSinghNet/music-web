@@ -119,10 +119,13 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 			3
 		),
 	'/v1/admin/scrape-jobs': (asked) => paged('jobs', Object.values(data.scrapeJobs), asked),
+	'/v1/admin/reviews': (asked) =>
+		paged('reviews', asked.query.get('q') === emptyId ? [] : Object.values(data.reviews), asked, 3),
 	'/v1/admin/metadata/search': ({ query }) => {
 		const empty = query.get('q') === emptyId;
+		const artists = query.get('type') === 'METADATA_SEARCH_TYPE_ARTIST';
 		return {
-			releases: empty ? [] : Object.values(data.candidates),
+			releases: empty || artists ? [] : Object.values(data.candidates),
 			artists: empty ? [] : data.foundArtists,
 			next_page_token: ''
 		};

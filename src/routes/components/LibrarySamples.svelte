@@ -32,6 +32,7 @@
 	import { nothing, pagerOf, succeed } from './fakes.ts';
 	import { emptyId, failingId, markedId, savedId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
+	import ReviewExcerpt from '#lib/components/library/ReviewExcerpt.svelte';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
 	import States from './States.svelte';
@@ -198,6 +199,12 @@
 	</Collection>
 	<States of={data.reviews}>
 		{#snippet show(review)}<ReviewEntry {review} full />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="ReviewExcerpt">
+	<States of={data.reviews}>
+		{#snippet show(review)}<ReviewExcerpt {review} />{/snippet}
 	</States>
 </Sample>
 
