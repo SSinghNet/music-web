@@ -24,6 +24,7 @@
 		PendingEditor,
 		PendingItems,
 		PendingQueue,
+		QueueFailures,
 		RecordLabelEditor,
 		ReleaseEditor,
 		RemoveReview,
@@ -42,6 +43,7 @@
 	import NewUserForm from '#lib/components/admin/NewUserForm.svelte';
 	import PendingCard from '#lib/components/admin/PendingCard.svelte';
 	import PendingFilterForm from '#lib/components/admin/PendingFilterForm.svelte';
+	import QueueFailureCard from '#lib/components/admin/QueueFailureCard.svelte';
 	import { emptyReference } from '#lib/components/admin/reference.ts';
 	import ReferenceFields from '#lib/components/admin/ReferenceFields.svelte';
 	import ReleaseArtistsForm from '#lib/components/admin/ReleaseArtistsForm.svelte';
@@ -288,6 +290,17 @@
 
 <Sample {folder} name="PendingQueue">
 	<PendingQueue choices={noChoices} />
+</Sample>
+
+<Sample {folder} name="QueueFailureCard">
+	<States of={data.queueFailures}>
+		{#snippet show(failure)}<QueueFailureCard {failure} onretry={succeed} />{/snippet}
+	</States>
+</Sample>
+
+<Sample {folder} name="QueueFailures">
+	<State label="With failures"><QueueFailures kind="BACKGROUND_QUEUE_KIND_SMALL_COVERS" /></State>
+	<State label="Empty"><QueueFailures kind="BACKGROUND_QUEUE_KIND_COVERS" /></State>
 </Sample>
 
 <Sample {folder} name="RecordLabelEditor">

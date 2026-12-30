@@ -109,6 +109,15 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 	},
 
 	'/v1/admin/ingest': () => data.ingestStatus,
+	'/v1/admin/queue-failures': (asked) =>
+		paged(
+			'failures',
+			asked.query.get('kind') === 'BACKGROUND_QUEUE_KIND_COVERS'
+				? []
+				: Object.values(data.queueFailures),
+			asked,
+			3
+		),
 	'/v1/admin/scrape-jobs': (asked) => paged('jobs', Object.values(data.scrapeJobs), asked),
 	'/v1/admin/metadata/search': ({ query }) => {
 		const empty = query.get('q') === emptyId;

@@ -196,9 +196,26 @@ export function answersWith(text: string, image = '') {
 					done: 5,
 					waiting: 1,
 					retrying: 1,
+					failed: 2,
 					next_retry_at: at
 				}
 			]
+		},
+		'/v1/admin/queue-failures': {
+			failures: [
+				{
+					id: 'failure-1',
+					name: text,
+					release_id: 'release-1',
+					artist_id: '',
+					record_label_id: '',
+					pending_item_id: '',
+					error: text,
+					failed_at: at
+				}
+			],
+			next_page_token: '',
+			total_size: 1
 		},
 		'/v1/admin/scrape-jobs': { jobs: [], next_page_token: '', total_size: 0 },
 		'/v1/admin/pending': { items: [pending], next_page_token: '', total_size: 1 },

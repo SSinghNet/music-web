@@ -271,6 +271,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/queue-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminService_ListQueueFailures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/queue-failures/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminService_RetryQueueFailures"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/record-labels/{id}": {
         parameters: {
             query?: never;
@@ -1572,12 +1604,14 @@ export interface components {
             retrying: number;
             /** Format: date-time */
             next_retry_at?: string;
+            /** Format: int32 */
+            failed: number;
         };
         /**
          * @default BACKGROUND_QUEUE_KIND_UNSPECIFIED
          * @enum {string}
          */
-        BackgroundQueueKind: "BACKGROUND_QUEUE_KIND_UNSPECIFIED" | "BACKGROUND_QUEUE_KIND_ARTIST_DETAILS" | "BACKGROUND_QUEUE_KIND_RELEASE_LABELS" | "BACKGROUND_QUEUE_KIND_LABEL_DETAILS" | "BACKGROUND_QUEUE_KIND_COVERS" | "BACKGROUND_QUEUE_KIND_SMALL_COVERS" | "BACKGROUND_QUEUE_KIND_ARTIST_PHOTOS";
+        BackgroundQueueKind: "BACKGROUND_QUEUE_KIND_UNSPECIFIED" | "BACKGROUND_QUEUE_KIND_ARTIST_DETAILS" | "BACKGROUND_QUEUE_KIND_RELEASE_LABELS" | "BACKGROUND_QUEUE_KIND_LABEL_DETAILS" | "BACKGROUND_QUEUE_KIND_COVERS" | "BACKGROUND_QUEUE_KIND_SMALL_COVERS" | "BACKGROUND_QUEUE_KIND_ARTIST_PHOTOS" | "BACKGROUND_QUEUE_KIND_RELEASE_DETAILS";
         ChangePasswordRequest: {
             current_password?: string;
             new_password?: string;
@@ -1912,6 +1946,12 @@ export interface components {
             /** Format: int32 */
             total_size: number;
         };
+        ListQueueFailuresResponse: {
+            failures: components["schemas"]["QueueFailure"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
         ListRecordLabelReleasesResponse: {
             releases: components["schemas"]["ReleaseSummary"][];
             next_page_token: string;
@@ -2190,6 +2230,17 @@ export interface components {
         PutReviewResponse: {
             review?: components["schemas"]["Review"];
         };
+        QueueFailure: {
+            id: string;
+            name: string;
+            release_id: string;
+            artist_id: string;
+            record_label_id: string;
+            pending_item_id: string;
+            error: string;
+            /** Format: date-time */
+            failed_at?: string;
+        };
         RecordLabel: {
             id: string;
             name: string;
@@ -2346,6 +2397,15 @@ export interface components {
             sources?: string[];
         };
         RetryPendingItemsResponse: {
+            /** Format: int32 */
+            retried_count: number;
+        };
+        RetryQueueFailuresRequest: {
+            kind?: components["schemas"]["BackgroundQueueKind"];
+            ids?: string[];
+            all?: boolean;
+        };
+        RetryQueueFailuresResponse: {
             /** Format: int32 */
             retried_count: number;
         };
@@ -3263,6 +3323,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RetryPendingItemResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_ListQueueFailures: {
+        parameters: {
+            query?: {
+                kind?: "BACKGROUND_QUEUE_KIND_UNSPECIFIED" | "BACKGROUND_QUEUE_KIND_ARTIST_DETAILS" | "BACKGROUND_QUEUE_KIND_RELEASE_LABELS" | "BACKGROUND_QUEUE_KIND_LABEL_DETAILS" | "BACKGROUND_QUEUE_KIND_COVERS" | "BACKGROUND_QUEUE_KIND_SMALL_COVERS" | "BACKGROUND_QUEUE_KIND_ARTIST_PHOTOS" | "BACKGROUND_QUEUE_KIND_RELEASE_DETAILS";
+                page_size?: number;
+                page_token?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListQueueFailuresResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    AdminService_RetryQueueFailures: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryQueueFailuresRequest"];
+            };
+        };
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetryQueueFailuresResponse"];
                 };
             };
             /** @description An unexpected error response. */
