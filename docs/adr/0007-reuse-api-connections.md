@@ -25,6 +25,7 @@ Apache reuses connections, with two limits in `apache/httpd.conf`:
 - With a stub in place of the API and 20 calls at a time, about 26,000 calls opened about 40 connections instead of one each.
 - When the container of the API was replaced and got another address while calls ran, calls failed for about 4 to 5 seconds, as before. No call failed when it was replaced between calls.
 - No `GET` or `POST` failed after 60 or 120 seconds without calls. The failure that `ttl` prevents did not show up without it either, so it is a precaution.
+- With 300 `POST` calls at a time, 1.5 to 5.9% failed, against 2.3 to 6.0% before. Apache had closed the client's connection before it read them, so none reached the API and none was sent twice. This is a limit of Apache between the client and itself: it closes kept connections when it is short of workers. With all its workers started at once, 0.1 to 0.3% failed, with or without this change, and it used almost twice the memory. With up to 100 at a time, at most 0.04% failed. The worker settings stay as they are.
 - Streaming, uploads of 20 MB and the timeout of 120 seconds work as before.
 - Apache closes connections that are too old only when it needs one. Until then, some that the API has closed stay in its memory, at most one for each request it can handle at once.
 - `addressttl` needs Apache 2.4.60 or later, because earlier versions closed connections before that time was over. It was tested with 2.4.72.
