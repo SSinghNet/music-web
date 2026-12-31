@@ -2,7 +2,7 @@
 	import { siteName } from '#lib/site.ts';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -39,6 +39,14 @@
 	}
 
 	let sectionsWidth = $state(0);
+	let more = $state({ before: false, after: false });
+
+	function noteMore() {
+		const element = header?.querySelector<HTMLElement>('.sections');
+		if (!element) return;
+		const { scrollLeft, scrollWidth, clientWidth } = element;
+		more = { before: scrollLeft > 1, after: scrollWidth - clientWidth - scrollLeft > 1 };
+	}
 
 	function showCurrentSection() {
 		const sections = header?.querySelector<HTMLElement>('.sections');
@@ -47,11 +55,14 @@
 			const room = sections.clientWidth - current.offsetWidth;
 			sections.scrollLeft = current.offsetLeft - room / 2;
 		}
+		noteMore();
 	}
 
 	$effect(() => {
-		if (sectionsWidth > 0) showCurrentSection();
+		if (sectionsWidth > 0 && sections.length > 0) showCurrentSection();
 	});
+
+	onMount(() => void document.fonts?.ready.then(noteMore));
 
 	afterNavigate(() => {
 		searching = false;
@@ -64,7 +75,11 @@
 <header bind:this={header} class="site-header">
 	<div class={['inner', { searching }]}>
 		<a class="name" href={resolve('/')}>{siteName}</a>
-		<div class="sections" bind:clientWidth={sectionsWidth}>
+		<div
+			class={['sections', { 'more-before': more.before, 'more-after': more.after }]}
+			bind:clientWidth={sectionsWidth}
+			onscroll={noteMore}
+		>
 			<NavLinks
 				label="Main"
 				links={sections.map((section) => ({
@@ -173,6 +188,29 @@
 		min-inline-size: 0;
 		overflow: auto hidden;
 		scrollbar-width: none;
+		scroll-padding-inline: var(--site-sections-fade);
+	}
+
+	.more-before,
+	.more-after {
+		--fade-before: 0rem;
+		--fade-after: 0rem;
+
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black var(--fade-before),
+			black calc(100% - var(--fade-after)),
+			transparent
+		);
+	}
+
+	.more-before {
+		--fade-before: var(--site-sections-fade);
+	}
+
+	.more-after {
+		--fade-after: var(--site-sections-fade);
 	}
 
 	.sections :global(.cluster) {
@@ -295,7 +333,7 @@
 		}
 	}
 
-	@container site (inline-size < 27rem) or (44rem <= inline-size < 50rem) {
+	@container site (inline-size < 27rem) or (44rem <= inline-size < 66rem) {
 		.sections :global(.cluster) {
 			gap: 0 var(--site-sections-gap-tight);
 		}
