@@ -8,11 +8,16 @@
 		Select,
 		Stack
 	} from '#lib/components/ui/index.ts';
-	import { withChosen } from '#lib/filters.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import ChartEntries from './ChartEntries.svelte';
-	import { chartKind, chartKinds, type ChartChoices, type ChartSource } from './charts.ts';
+	import {
+		chartKind,
+		chartKinds,
+		yearOptions,
+		type ChartChoices,
+		type ChartSource
+	} from './charts.ts';
 
 	let { source, choices }: { source: ChartSource; choices: ChartChoices } = $props();
 
@@ -23,7 +28,9 @@
 			() => new Resource(() => source.years(chartKind(kind)))
 		)
 	);
-	const shown = $derived(choices.year || String(years.value?.[0] ?? ''));
+	const opening = $derived(String(source.openingYear?.() ?? years.value?.[0] ?? ''));
+	const shown = $derived(choices.year || opening);
+	const offered = $derived(yearOptions(years.value ?? [], [opening, shown]));
 
 	let year = $derived(shown);
 </script>
@@ -46,7 +53,7 @@
 						label="Year"
 						name="year"
 						inline
-						options={withChosen((years.value ?? []).map(String), [shown])}
+						options={offered}
 						bind:value={year}
 						onchange={apply}
 					/>
@@ -54,7 +61,7 @@
 			</FilterForm>
 		{/if}
 	</div>
-	<Loaded resource={years}>
+	<Loaded resource={years} meanwhile={shown ? [] : undefined}>
 		{#snippet waiting()}
 			<Stack><BlankText /><BlankItems /></Stack>
 		{/snippet}

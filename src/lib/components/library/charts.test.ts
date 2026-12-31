@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import { client } from '#lib/api/client.ts';
 import ChartEntries from './ChartEntries.svelte';
-import { chartChoices, siteCharts, userCharts } from './charts.ts';
+import { chartChoices, siteCharts, userCharts, yearOptions } from './charts.ts';
 
 const release = { id: 'release-1', title: 'Winter', artist_credits: [], average_score: 72.5 };
 const asked: unknown[] = [];
@@ -22,7 +22,10 @@ function answer(entry: object) {
 
 const facts = () => screen.getAllByRole('term').map((term) => term.parentElement?.textContent);
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+	vi.useRealTimers();
+	vi.restoreAllMocks();
+});
 
 it('shows the average and the number of scores in the charts of everyone', async () => {
 	answer({ average_score: 72.5, review_count: 1234 });
@@ -66,4 +69,20 @@ it('ignores choices that are not valid', () => {
 	for (const query of ['', 'kind=toString&year=0', 'kind=ep&year=20267', 'year=-1']) {
 		expect(chartChoices(new URLSearchParams(query))).toEqual({ kind: 'album', year: '' });
 	}
+});
+
+it('gives only the charts of everyone an opening year, the current local one', () => {
+	vi.useFakeTimers({ now: new Date(2026, 11, 31, 23, 59, 59) });
+	expect(siteCharts.openingYear?.()).toBe(2026);
+	vi.setSystemTime(new Date(2027, 0, 1));
+	expect(siteCharts.openingYear?.()).toBe(2027);
+	expect(userCharts('user-1').openingYear).toBeUndefined();
+});
+
+it('offers the years from newest to oldest, with the chosen ones in their place', () => {
+	const values = (years: number[], chosen: string[]) =>
+		yearOptions(years, chosen).map(({ value }) => value);
+	expect(values([2026, 1997], ['2027', '2027'])).toEqual(['2027', '2026', '1997']);
+	expect(values([2026, 1997], ['2027', '2020'])).toEqual(['2027', '2026', '2020', '1997']);
+	expect(values([], ['', '1950'])).toEqual(['1950']);
 });
