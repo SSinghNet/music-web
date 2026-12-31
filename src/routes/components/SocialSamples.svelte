@@ -1,8 +1,6 @@
 <script lang="ts">
 	import {
-		ActivityCard,
 		BlankStatistics,
-		Feed,
 		FollowButton,
 		ProfileFollows,
 		ProfileHeader,
@@ -29,16 +27,6 @@
 </script>
 
 <Sample {folder} name="BlankStatistics"><BlankStatistics /></Sample>
-
-<Sample {folder} name="ActivityCard">
-	<States of={data.activities}>
-		{#snippet show(activity)}<ActivityCard {activity} />{/snippet}
-	</States>
-</Sample>
-
-<Sample {folder} name="Feed">
-	<Feed />
-</Sample>
 
 <Sample {folder} name="FollowButton">
 	<State label="Following, and follows you">

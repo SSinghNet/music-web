@@ -10,7 +10,7 @@
 	<SignedIn>
 		{#snippet waiting()}
 			<Stack>
-				<BlankTabs count={7} />
+				<BlankTabs count={6} />
 				<BlankItems />
 			</Stack>
 		{/snippet}

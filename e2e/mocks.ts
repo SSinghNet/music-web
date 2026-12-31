@@ -156,13 +156,6 @@ export function answersWith(text: string, image = '') {
 			}
 		},
 		'/v1/me': { profile: everything.profile, admin: true, listened_count: 1 },
-		'/v1/me/feed': {
-			activities: [
-				{ id: 'activity-1', happened_at: at, review },
-				{ id: 'activity-2', happened_at: at, list }
-			],
-			next_page_token: ''
-		},
 		'/v1/me/listened': {
 			releases: [{ release, listened_at: at, reviewed: true }],
 			next_page_token: '',

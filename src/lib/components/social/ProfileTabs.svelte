@@ -16,7 +16,6 @@
 	const links = $derived([
 		...(own
 			? [
-					{ href: resolve('/feed'), name: 'Feed' },
 					{ href: resolve('/to-listen'), name: 'To listen' },
 					{ href: resolve('/listened'), name: 'Listened' }
 				]

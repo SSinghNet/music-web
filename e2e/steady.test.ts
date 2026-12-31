@@ -58,7 +58,6 @@ test('your own pages share one row of tabs', async ({ page }) => {
 	await page.goto('/to-listen');
 	const tabs = page.getByRole('navigation', { name: 'Your pages' });
 	for (const [name, path] of [
-		['Feed', '/feed'],
 		['Listened', '/listened'],
 		['Statistics', '/users/ann/statistics'],
 		['Reviews', '/users/ann'],
@@ -67,7 +66,7 @@ test('your own pages share one row of tabs', async ({ page }) => {
 		await tabs.getByRole('link', { name, exact: true }).click();
 		await expect(page).toHaveURL(path);
 		await expect(tabs.locator('[aria-current="page"]')).toHaveText(name);
-		await expect(tabs.getByRole('link')).toHaveCount(7);
+		await expect(tabs.getByRole('link')).toHaveCount(6);
 	}
 });
 
