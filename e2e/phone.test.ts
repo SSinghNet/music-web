@@ -311,9 +311,13 @@ for (const width of [360, 402, 844]) {
 		async ({ page }) => {
 			await page.setViewportSize({ width, height: 700 });
 			await open(page, '/releases', { signedIn: true, text: 'A long display name' });
+			await expect(
+				page.getByRole('banner').getByRole('button', { name: 'A long display name' })
+			).toBeVisible();
 			const sections = page.locator('.site-header .sections');
 			const scrollTo = (left: number) =>
 				sections.evaluate((element, x) => (element.scrollLeft = x), left);
+			await expect(sections).toHaveClass(/more-/);
 			await scrollTo(0);
 			await expect(sections).toHaveClass(/more-after/);
 			await expect(sections).not.toHaveClass(/more-before/);
@@ -331,6 +335,8 @@ test('an admin sees the whole menu in a small window', async ({ page }) => {
 	await open(page, '/releases', { signedIn: true, text: 'Sample Person' });
 	await expect(page.getByRole('button', { name: 'Admin options' })).toBeVisible();
 	const menu = page.getByRole('navigation', { name: 'Main' });
-	await expect(menu.getByRole('link', { name: 'Library' })).toBeInViewport({ ratio: 1 });
+	for (const link of await menu.getByRole('link').all()) {
+		await expect(link).toBeInViewport({ ratio: 1 });
+	}
 	await expect(page.locator('.site-header .sections')).not.toHaveClass(/more-/);
 });

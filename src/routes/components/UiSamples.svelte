@@ -409,6 +409,15 @@
 			]}
 		/>
 	</State>
+	<State label="Divided">
+		<NavLinks
+			label="Divided sample links"
+			links={[
+				{ href: resolve('/reviews'), name: 'Reviews', current: true },
+				{ href: resolve('/labels'), name: 'Labels', current: false, divided: true }
+			]}
+		/>
+	</State>
 	<State label="Many items">
 		<NavLinks
 			label="Many sample links"

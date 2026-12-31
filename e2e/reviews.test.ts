@@ -121,9 +121,9 @@ test.describe('on touch screens', () => {
 			}
 			await expect(menu(page).getByRole('link')).toHaveText([
 				'New music',
-				'Releases',
-				'Reviews',
 				'Charts',
+				'Reviews',
+				'Releases',
 				'Artists',
 				'Labels',
 				'Tags'

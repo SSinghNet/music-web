@@ -7,9 +7,9 @@
 
 <nav class="nav" aria-label={label}>
 	<Cluster>
-		{#each links as { href, name, current } (href)}
+		{#each links as { href, name, current, divided } (href)}
 			<a
-				class="nav-link"
+				class={['nav-link', { divided }]}
 				{href}
 				aria-current={current === 'section' ? 'true' : current ? 'page' : undefined}
 			>
@@ -25,7 +25,7 @@
 	}
 
 	.nav > :global(.cluster) {
-		gap: 0 var(--tab-gap);
+		gap: 0 var(--nav-gap, var(--tab-gap));
 	}
 
 	.nav-link {
@@ -36,6 +36,20 @@
 		font-weight: var(--button-font-weight);
 		text-decoration: none;
 		white-space: nowrap;
+	}
+
+	.divided {
+		position: relative;
+		margin-inline-start: var(--nav-gap, var(--tab-gap));
+	}
+
+	.divided::before {
+		position: absolute;
+		inset-block: var(--tab-padding) calc(var(--tab-padding) - var(--site-current-width));
+		inset-inline-start: calc(-1 * var(--nav-gap, var(--tab-gap)));
+		border-inline-start: var(--site-border);
+		content: '';
+		pointer-events: none;
 	}
 
 	.nav-link:any-link {
