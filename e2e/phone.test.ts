@@ -303,3 +303,34 @@ test(
 		expect(duration).toBeLessThan(0.001);
 	}
 );
+
+for (const width of [360, 402, 844]) {
+	test(
+		`the menu fades out where it has more at ${width} px`,
+		{ tag: '@safari' },
+		async ({ page }) => {
+			await page.setViewportSize({ width, height: 700 });
+			await open(page, '/releases', { signedIn: true, text: 'A long display name' });
+			const sections = page.locator('.site-header .sections');
+			const scrollTo = (left: number) =>
+				sections.evaluate((element, x) => (element.scrollLeft = x), left);
+			await scrollTo(0);
+			await expect(sections).toHaveClass(/more-after/);
+			await expect(sections).not.toHaveClass(/more-before/);
+			await scrollTo(1000);
+			await expect(sections).toHaveClass(/more-before/);
+			await expect(sections).not.toHaveClass(/more-after/);
+			await page.setViewportSize({ width: 1280, height: 700 });
+			await expect(sections).not.toHaveClass(/more-/);
+		}
+	);
+}
+
+test('an admin sees the whole menu in a small window', async ({ page }) => {
+	await page.setViewportSize({ width: 960, height: 700 });
+	await open(page, '/releases', { signedIn: true, text: 'Sample Person' });
+	await expect(page.getByRole('button', { name: 'Admin options' })).toBeVisible();
+	const menu = page.getByRole('navigation', { name: 'Main' });
+	await expect(menu.getByRole('link', { name: 'Library' })).toBeInViewport({ ratio: 1 });
+	await expect(page.locator('.site-header .sections')).not.toHaveClass(/more-/);
+});
