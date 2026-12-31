@@ -72,6 +72,7 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 			asked,
 			6
 		),
+	'/v1/reviews': (asked) => paged('reviews', Object.values(data.reviews), asked),
 	'/v1/lists/{list_id}/items': (asked) => paged('items', data.listItems('sample-item'), asked),
 	'/v1/releases/{release_id}/reviews': (asked) =>
 		paged('reviews', Object.values(data.reviews), asked),

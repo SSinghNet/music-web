@@ -10,10 +10,10 @@
 	import { IconButton, NavLinks, placeIn, TextField } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 
-	const releases = resolve('/releases');
 	const sections = [
 		{ href: resolve('/new-music'), name: 'New music' },
-		{ href: releases, name: 'Releases' },
+		{ href: resolve('/releases'), name: 'Releases' },
+		{ href: resolve('/reviews'), name: 'Reviews' },
 		{ href: resolve('/artists'), name: 'Artists' },
 		{ href: resolve('/labels'), name: 'Labels' },
 		{ href: resolve('/tags'), name: 'Tags' }
@@ -38,10 +38,12 @@
 		searching = false;
 		const sections = header?.querySelector<HTMLElement>('.sections');
 		const current = sections?.querySelector<HTMLElement>('[aria-current]');
-		if (sections && current) sections.scrollLeft = current.offsetLeft - sections.offsetLeft;
+		if (sections && current) {
+			const room = sections.clientWidth - current.offsetWidth;
+			sections.scrollLeft = current.offsetLeft - sections.offsetLeft - room / 2;
+		}
 	});
 
-	const onReview = $derived(page.route.id === '/reviews/[id]');
 	const at = (href: string) => page.url.pathname === href;
 </script>
 
@@ -53,9 +55,7 @@
 				label="Main"
 				links={sections.map((section) => ({
 					...section,
-					current:
-						placeIn(page.url.pathname, section.href) ||
-						(onReview && section.href === releases ? 'section' : false)
+					current: placeIn(page.url.pathname, section.href)
 				}))}
 			/>
 		</div>
@@ -226,16 +226,6 @@
 		display: none;
 	}
 
-	@container site (inline-size < 24rem) {
-		.sections :global(.cluster) {
-			gap: 0 var(--site-sections-gap-tight);
-		}
-
-		.sections :global(.nav-link) {
-			font-size: var(--site-sections-font-size-tight);
-		}
-	}
-
 	@container site (inline-size >= 44rem) {
 		.site-header {
 			inset-block-start: 0;
@@ -273,6 +263,16 @@
 
 		.open-search {
 			margin-inline-end: 0;
+		}
+	}
+
+	@container site (inline-size < 27rem) or (44rem <= inline-size < 50rem) {
+		.sections :global(.cluster) {
+			gap: 0 var(--site-sections-gap-tight);
+		}
+
+		.sections :global(.nav-link) {
+			font-size: var(--site-sections-font-size-tight);
 		}
 	}
 

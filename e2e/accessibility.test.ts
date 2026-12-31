@@ -18,6 +18,7 @@ const publicPaths = [
 	'/new-music',
 	'/releases',
 	'/releases/release-1',
+	'/reviews',
 	'/reviews/review-1',
 	'/artists/artist-1',
 	'/labels',
