@@ -1,53 +1,28 @@
 <script lang="ts">
 	import {
 		BlankStatistics,
-		FollowButton,
-		ProfileFollows,
 		ProfileHeader,
 		ProfileTabs,
 		RankedReviews,
 		StatisticsTable,
-		UserCard,
-		UserFollows,
 		UserStatistics
 	} from '#lib/components/social/index.ts';
-	import { succeed } from './fakes.ts';
 	import { emptyId, failingId, waitingId } from './sample-answers.ts';
 	import * as data from './sample-data.ts';
 	import Sample from './Sample.svelte';
 	import State from './State.svelte';
-	import States from './States.svelte';
 
 	const folder = 'social';
-	const users = {
-		Normal: data.user,
-		'No picture, no display name': { ...data.user, display_name: '', picture_url: '' },
-		'Long text': data.longUser
-	};
 </script>
 
 <Sample {folder} name="BlankStatistics"><BlankStatistics /></Sample>
 
-<Sample {folder} name="FollowButton">
-	<State label="Following, and follows you">
-		<FollowButton userId="sample-user" onchange={succeed} />
-	</State>
-	<State label="Not following"><FollowButton userId="sample-stranger" onchange={succeed} /></State>
-	<State label="Loading"><FollowButton userId={waitingId} onchange={succeed} /></State>
-	<State label="Error"><FollowButton userId={failingId} onchange={succeed} /></State>
-</Sample>
-
-<Sample {folder} name="ProfileFollows">
-	<State label="Normal"><ProfileFollows profile={data.profile} /></State>
-	<State label="No followers"><ProfileFollows profile={data.bareProfile} /></State>
-</Sample>
-
 <Sample {folder} name="ProfileHeader">
-	<State label="Sign in to see the button too">
-		<ProfileHeader profile={data.profile} onchange={succeed} />
+	<State label="Normal">
+		<ProfileHeader profile={data.profile} />
 	</State>
 	<State label="No picture and no text">
-		<ProfileHeader profile={data.bareProfile} onchange={succeed} />
+		<ProfileHeader profile={data.bareProfile} />
 	</State>
 </Sample>
 
@@ -75,20 +50,6 @@
 			{#snippet name({ lowest_score, highest_score })}{lowest_score} to {highest_score}{/snippet}
 		</StatisticsTable>
 	</State>
-</Sample>
-
-<Sample {folder} name="UserCard">
-	<States of={users}>
-		{#snippet show(user)}<UserCard {user} />{/snippet}
-	</States>
-</Sample>
-
-<Sample {folder} name="UserFollows">
-	<State label="Followers"><UserFollows userId="sample-user" direction="followers" /></State>
-	<State label="Following"><UserFollows userId="sample-user" direction="following" /></State>
-	<State label="Empty"><UserFollows userId={emptyId} direction="followers" /></State>
-	<State label="Loading"><UserFollows userId={waitingId} direction="followers" /></State>
-	<State label="Error"><UserFollows userId={failingId} direction="followers" /></State>
 </Sample>
 
 <Sample {folder} name="UserStatistics">

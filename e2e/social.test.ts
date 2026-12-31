@@ -7,9 +7,7 @@ const person = (name: string) => ({
 	display_name: name,
 	picture_url: ''
 });
-const ann = person('Ann');
 const bob = person('Bob');
-const cat = person('Cat');
 
 const summary = (n: number) => ({
 	id: `release-${n}`,
@@ -87,7 +85,6 @@ const nothing = {
 
 class Api {
 	calls: string[] = [];
-	following = false;
 
 	answer = async (route: Route) => {
 		const request = route.request();
@@ -100,122 +97,33 @@ class Api {
 
 	#find(call: string, query: URLSearchParams): object | undefined {
 		switch (call) {
-			case 'POST /v1/auth/refresh':
+			case 'GET /v1/usernames/bob':
 				return {
-					tokens: {
-						access_token: 'token',
-						access_token_expires_at: '2099-01-01T00:00:00Z',
-						refresh_token: ''
+					profile: {
+						...bob,
+						bio: '',
+						review_count: 0,
+						list_count: 0,
+						follower_count: 0,
+						following_count: 0
 					}
 				};
-			case 'GET /v1/me':
-				return { profile: this.#profile(ann), admin: false };
-			case 'GET /v1/usernames/ann':
-				return { profile: this.#profile(ann) };
-			case 'GET /v1/usernames/bob':
-				return { profile: this.#profile(bob) };
-			case 'GET /v1/users/user-ann/reviews':
 			case 'GET /v1/users/user-bob/reviews':
 				return { reviews: [], next_page_token: '', total_size: 0 };
-			case 'GET /v1/me/following/user-bob':
-				return { following: this.following, followed_by: true };
-			case 'PUT /v1/me/following/user-bob':
-				this.following = true;
-				return {};
-			case 'DELETE /v1/me/following/user-bob':
-				this.following = false;
-				return {};
-			case 'GET /v1/users/user-bob/followers': {
-				const users = this.following ? [ann, cat] : [cat];
-				return { users, next_page_token: '', total_size: users.length };
-			}
-			case 'GET /v1/users/user-bob/following':
-				return query.get('page') === '2'
-					? { users: [cat], next_page_token: '', total_size: 2 }
-					: { users: [ann], next_page_token: 'more', total_size: 2 };
-			case 'GET /v1/me/sessions':
-				return { sessions: [], next_page_token: '', total_size: 0 };
 			case 'GET /v1/users/user-bob/statistics': {
 				const year = Number(query.get('year') ?? 0);
 				return year === 2019 ? nothing : statistics(year);
 			}
 		}
 	}
-
-	#profile(user: typeof ann) {
-		return {
-			...user,
-			bio: '',
-			review_count: 0,
-			list_count: 0,
-			follower_count: this.following ? 2 : 1,
-			following_count: 2
-		};
-	}
 }
 
-async function open(page: Page, path: string, { signedIn = false } = {}) {
+async function open(page: Page, path: string) {
 	const api = new Api();
 	await page.route('**/v1/**', api.answer);
-	if (signedIn) {
-		await page.addInitScript(() => localStorage.setItem('signed-in-user', 'user-ann'));
-	}
 	await page.goto(path);
 	return api;
 }
-
-const main = (page: Page) => page.getByRole('main');
-
-test('someone signed in follows and unfollows from a profile', async ({ page }) => {
-	const api = await open(page, '/users/bob/followers', { signedIn: true });
-	const followers = page.getByRole('list', { name: 'Followers' });
-	await expect(page.getByText('Follows you')).toBeVisible();
-	await expect(page.getByRole('link', { name: '1 follower', exact: true })).toBeVisible();
-	await expect(followers.getByRole('article')).toHaveCount(1);
-
-	await page.getByRole('button', { name: 'Follow', exact: true }).click();
-	await expect(page.getByRole('link', { name: '2 followers' })).toBeVisible();
-	await expect(followers.getByRole('link', { name: 'Ann' })).toBeVisible();
-
-	await page.getByRole('button', { name: 'Unfollow' }).click();
-	await expect(page.getByRole('link', { name: '1 follower', exact: true })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Follow', exact: true })).toBeVisible();
-	expect(api.calls.filter((call) => /^(PUT|DELETE)/.test(call))).toEqual([
-		'PUT /v1/me/following/user-bob',
-		'DELETE /v1/me/following/user-bob'
-	]);
-});
-
-test('a failed follow says so and changes nothing', async ({ page }) => {
-	await open(page, '/users/bob', { signedIn: true });
-	await page.route('**/v1/me/following/user-bob', (route) =>
-		route.request().method() === 'PUT'
-			? route.fulfill({ status: 503, body: 'busy' })
-			: route.fallback()
-	);
-	await page.getByRole('button', { name: 'Follow', exact: true }).click();
-	await expect(main(page).getByRole('alert')).toContainText('could not answer');
-	await expect(page.getByRole('button', { name: 'Follow', exact: true })).toBeVisible();
-});
-
-test('nobody follows themselves', async ({ page }) => {
-	const api = await open(page, '/users/ann', { signedIn: true });
-	await expect(page.getByRole('link', { name: '2 following' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Ann' })).toBeVisible();
-	await expect(page.getByRole('button', { name: 'Follow', exact: true })).toHaveCount(0);
-	expect(api.calls.filter((call) => call.includes('/v1/me/following'))).toEqual([]);
-});
-
-test('follows are public and paged', async ({ page }) => {
-	const api = await open(page, '/users/bob');
-	await page.getByRole('link', { name: '2 following' }).click();
-	await expect(page).toHaveURL('/users/bob/following');
-	await expect(page.getByText('Showing 1 to 1 of 2')).toBeVisible();
-	await page.getByRole('button', { name: 'Next page' }).click();
-	await page.getByRole('list', { name: 'Following' }).getByRole('link', { name: 'Cat' }).waitFor();
-	await expect(page.getByRole('button', { name: 'Follow', exact: true })).toHaveCount(0);
-	expect(api.calls.filter((call) => call.includes('/v1/me'))).toEqual([]);
-});
 
 test('statistics cover all time or one year', async ({ page }) => {
 	const api = await open(page, '/users/bob');

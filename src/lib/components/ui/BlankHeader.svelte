@@ -8,7 +8,7 @@
 	{#if kind !== 'plain' && kind !== 'title'}<div class="picture"></div>{/if}
 	<div class="about">
 		<div class="title"><BlankText size="long" /></div>
-		{#if kind !== 'title'}<div class="facts"><BlankText /></div>{/if}
+		{#if kind !== 'title' && kind !== 'profile'}<div class="facts"><BlankText /></div>{/if}
 	</div>
 </div>
 
@@ -92,10 +92,5 @@
 
 	.facts {
 		padding-block-start: calc(var(--space-small) / 2);
-	}
-
-	.profile .facts {
-		font-size: var(--font-size-small);
-		padding-block: calc(var(--space-small) / 2);
 	}
 </style>

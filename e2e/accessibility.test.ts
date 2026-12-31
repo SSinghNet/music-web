@@ -30,8 +30,6 @@ const publicPaths = [
 	'/users/ann',
 	'/users/ann/charts',
 	'/users/ann/lists',
-	'/users/ann/followers',
-	'/users/ann/following',
 	'/users/ann/statistics',
 	'/search?q=a',
 	'/sign-in',

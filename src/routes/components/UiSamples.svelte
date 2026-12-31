@@ -125,8 +125,7 @@
 			Card: 'card',
 			'Labelled card': 'labelled-card',
 			Line: 'line',
-			Review: 'review',
-			User: 'user'
+			Review: 'review'
 		} as const}
 	>
 		{#snippet show(kind)}<BlankItem {kind} />{/snippet}

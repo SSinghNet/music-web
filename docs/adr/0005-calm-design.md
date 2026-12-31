@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted, 2026-12-28. The parts about phones and touch screens were added on 2026-12-29, after an audit of the site on small screens. The parts about loading, tabs and search links were added the same day. The feed was removed on 2026-12-30, because the owner asked for it.
+Accepted, 2026-12-28. The parts about phones and touch screens were added on 2026-12-29, after an audit of the site on small screens. The parts about loading, tabs and search links were added the same day. The feed was removed on 2026-12-30 and following users on 2026-12-31, because the owner asked for it.
 
 ## Context
 

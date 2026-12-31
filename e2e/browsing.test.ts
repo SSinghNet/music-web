@@ -430,8 +430,10 @@ test('a failed request can be tried again', async ({ page }) => {
 test('missing things and pages say so', async ({ page }) => {
 	await page.goto('/releases/nothing');
 	await expect(page.getByRole('alert')).toHaveText('Not found.');
-	await page.goto('/nowhere');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+	for (const path of ['/nowhere', '/users/ann/followers', '/users/ann/following']) {
+		await page.goto(path);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+	}
 });
 
 test('a closed select changes by typing', async ({ page }) => {

@@ -44,10 +44,6 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 			states: [{ release_id, listened_at: review?.created_at, review, marked, to_listen_at }]
 		};
 	},
-	'/v1/me/following/{user_id}': ({ id }) => ({
-		following: id === data.user.id,
-		followed_by: id === data.user.id
-	}),
 	'/v1/me/sessions': (asked) => paged('sessions', data.sessions, asked),
 	'/v1/me/spotify': () => ({ available: true, linked: true, linked_at: data.review.created_at }),
 	'/v1/me/spotify/plays': () => ({
@@ -57,8 +53,6 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 
 	'/v1/users/{user_id}/reviews': (asked) => paged('reviews', Object.values(data.reviews), asked),
 	'/v1/users/{user_id}/lists': (asked) => paged('lists', Object.values(data.lists), asked, 2),
-	'/v1/users/{user_id}/followers': (asked) => paged('users', data.follows, asked, 6),
-	'/v1/users/{user_id}/following': (asked) => paged('users', data.follows.slice(0, 2), asked),
 	'/v1/users/{user_id}/statistics': ({ empty, query }) => {
 		if (empty || query.get('year') === '1999') return data.emptyStatistics;
 		return query.has('year') ? { ...data.statistics, review_count: 123 } : data.statistics;

@@ -54,7 +54,6 @@ class Api {
 	calls: string[] = [];
 	listened = false;
 	toListen = false;
-	following = false;
 	reviews: object[] = [];
 	#held = new Map<string, Promise<void>>();
 	#failing = new Map<string, number>();
@@ -145,18 +144,6 @@ class Api {
 				);
 			case 'GET /v1/new-music/filters':
 				return { sources: ['NPR'], special_labels: [] };
-			case 'GET /v1/usernames/bob':
-				return { profile: { ...bob, bio: '', follower_count: this.following ? 1 : 0 } };
-			case 'GET /v1/users/user-2/reviews':
-				return paged('reviews', []);
-			case 'GET /v1/me/following/user-2':
-				return { following: this.following, followed_by: false };
-			case 'PUT /v1/me/following/user-2':
-				this.following = true;
-				return {};
-			case 'DELETE /v1/me/following/user-2':
-				this.following = false;
-				return {};
 		}
 	}
 }
@@ -361,22 +348,6 @@ test('a card shows a mark that is still being saved, and its failure', async ({ 
 	await expect(check).toBeVisible();
 	answer();
 	await expect(check).toHaveCount(0);
-});
-
-test('following changes at once, and only the last press counts', async ({ page }) => {
-	const api = await open(page, '/users/bob', { signedIn: true });
-	const follow = 'PUT /v1/me/following/user-2';
-	const answer = api.hold(follow);
-	await button(page, 'Follow').press('Enter');
-	await expect(button(page, 'Unfollow')).toBeFocused();
-	await page.keyboard.press('Enter');
-	await expect(button(page, 'Follow')).toBeFocused();
-	await page.keyboard.press('Enter');
-	await expect(button(page, 'Unfollow')).toBeVisible();
-	answer();
-	await expect(page.getByRole('link', { name: '1 follower', exact: true })).toBeVisible();
-	await expect(button(page, 'Unfollow')).toBeVisible();
-	expect(writes(api)).toEqual([follow]);
 });
 
 test('new music groups never move one that is already shown', async ({ page }) => {
