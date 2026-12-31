@@ -14,12 +14,6 @@
 		own ? name : `${name} (${formatNumber(count)})`;
 
 	const links = $derived([
-		...(own
-			? [
-					{ href: resolve('/to-listen'), name: 'To listen' },
-					{ href: resolve('/listened'), name: 'Listened' }
-				]
-			: []),
 		{ href: resolve('/users/[username]', user), name: counted('Reviews', profile.review_count) },
 		{ href: resolve('/users/[username]/lists', user), name: counted('Lists', profile.list_count) },
 		{ href: resolve('/users/[username]/charts', user), name: 'Charts' },
@@ -28,6 +22,6 @@
 </script>
 
 <NavLinks
-	label={own ? 'Your pages' : 'Profile'}
+	label="Profile"
 	links={links.map((link) => ({ ...link, current: page.url.pathname === link.href }))}
 />

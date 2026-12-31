@@ -615,7 +615,7 @@ test('list items move and leave, also across loaded pages', async ({ page }) => 
 test('listened releases go straight to the last page and to a page number', async ({ page }) => {
 	const api = new Api();
 	for (let number = 1; number <= 60; number++) api.listened.push(`release-${number}`);
-	await open(page, '/listened', { api });
+	await open(page, '/library/listened', { api });
 	const releases = page.getByRole('list', { name: 'Listened releases' }).getByRole('article');
 	const number = page.getByLabel('Page, 1 to 3');
 	await expect(releases).toHaveCount(25);
@@ -682,7 +682,7 @@ test('the owner edits and deletes a list', async ({ page }) => {
 	await edit.click();
 	await page.getByRole('button', { name: 'Delete list' }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete list' }).click();
-	await expect(page).toHaveURL('/users/ann/lists');
+	await expect(page).toHaveURL('/library/lists');
 	await expect(page.getByText('No lists yet.')).toBeVisible();
 });
 
@@ -717,15 +717,8 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 	await expect(details).toHaveCount(0);
 	await expect(card.getByRole('button', { name: /^Reviewed/ })).toBeFocused();
 
-	const sections = page.getByRole('navigation', { name: 'Your pages' });
-	await expect(sections.getByRole('link')).toHaveText([
-		'To listen',
-		'Listened',
-		'Reviews',
-		'Lists',
-		'Charts',
-		'Statistics'
-	]);
+	const sections = page.getByRole('navigation', { name: 'Profile' });
+	await expect(sections.getByRole('link')).toHaveText(['Reviews', 'Lists', 'Charts', 'Statistics']);
 	await sections.getByRole('link', { name: 'Lists' }).click();
 	const form = page.getByRole('form', { name: 'New list' });
 	const create = page.getByRole('button', { name: 'New list' });
@@ -767,7 +760,7 @@ test('listened releases can be unmarked with the keyboard', async ({ page }) => 
 	const api = new Api();
 	api.listened = ['release-3', 'release-1', 'release-2'];
 	api.reviewed = ['release-1', 'release-4'];
-	await open(page, '/listened', { api });
+	await open(page, '/library/listened', { api });
 	const listed = page.getByRole('list', { name: 'Listened releases' }).getByRole('link');
 	const row = (n: number) =>
 		page.getByRole('listitem').filter({ has: page.getByRole('link', { name: `Release ${n}` }) });
@@ -809,7 +802,7 @@ test('listened releases can be unmarked with the keyboard', async ({ page }) => 
 });
 
 test('listened asks visitors to sign in', async ({ page }) => {
-	const api = await open(page, '/listened', { signedIn: false });
+	const api = await open(page, '/library/listened', { signedIn: false });
 	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
 	expect(api.calls).toEqual([]);
 });
@@ -842,7 +835,7 @@ test('a release is saved to listen to, and leaves the list when it is heard', as
 test('releases to listen to are listed and removed with the keyboard', async ({ page }) => {
 	const api = new Api();
 	api.toListen = ['release-3', 'release-1'];
-	await open(page, '/to-listen', { api });
+	await open(page, '/library/to-listen', { api });
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('To listen');
 	const listed = page.getByRole('list', { name: 'Releases to listen to' }).getByRole('link');
 	await expect(listed).toHaveText(['Release 3', 'Release 1']);
@@ -858,7 +851,7 @@ test('releases to listen to are listed and removed with the keyboard', async ({ 
 });
 
 test('to listen asks visitors to sign in', async ({ page }) => {
-	const api = await open(page, '/to-listen', { signedIn: false });
+	const api = await open(page, '/library/to-listen', { signedIn: false });
 	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
 	expect(api.calls).toEqual([]);
 });

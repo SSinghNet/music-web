@@ -189,14 +189,11 @@ test('sends nothing but the start of the session when the admin uses it', async 
 test('the account menu at the top works', async ({ page }) => {
 	await signInAsAdmin(page);
 	await page.route('**/v1/auth/logout', (route) => route.fulfill({ json: {} }));
-	await page.route('**/v1/me/listened?*', (route) =>
-		route.fulfill({ json: { releases: [], next_page_token: '', total_size: 0 } })
-	);
 	await open(page);
 	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();
-	await page.getByRole('menuitem', { name: 'Listened' }).click();
-	await expect(page).toHaveURL(/\/listened$/);
-	await expect(page.getByText('Nothing here yet.')).toBeVisible();
+	await page.getByRole('menuitem', { name: 'Settings' }).click();
+	await expect(page).toHaveURL(/\/settings$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
 
 	await open(page);
 	await page.getByRole('banner').getByRole('button', { name: 'Root' }).click();

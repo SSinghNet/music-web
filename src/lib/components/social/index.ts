@@ -8,3 +8,4 @@ export { default as StatisticsTable } from './StatisticsTable.svelte';
 export { default as UserCard } from './UserCard.svelte';
 export { default as UserFollows } from './UserFollows.svelte';
 export { default as UserStatistics } from './UserStatistics.svelte';
+export { statisticsYear } from './statistics.ts';

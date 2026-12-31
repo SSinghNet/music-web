@@ -12,15 +12,16 @@
 	import { session } from '#lib/state/session.svelte.ts';
 	import AdminToggle from './AdminToggle.svelte';
 
-	const sections = [
+	const sections = $derived([
 		{ href: resolve('/new-music'), name: 'New music' },
 		{ href: resolve('/releases'), name: 'Releases' },
 		{ href: resolve('/reviews'), name: 'Reviews' },
 		{ href: resolve('/charts'), name: 'Charts' },
 		{ href: resolve('/artists'), name: 'Artists' },
 		{ href: resolve('/labels'), name: 'Labels' },
-		{ href: resolve('/tags'), name: 'Tags' }
-	];
+		{ href: resolve('/tags'), name: 'Tags' },
+		...(session.user ? [{ href: resolve('/library'), name: 'Library' }] : [])
+	]);
 
 	let query = $derived(
 		page.url.pathname === resolve('/search') ? (page.url.searchParams.get('q') ?? '') : ''

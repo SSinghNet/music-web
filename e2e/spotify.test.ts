@@ -110,7 +110,7 @@ test.describe('signed in', () => {
 		const calls = await mock(page, {
 			'GET /v1/me/spotify': () => ({ json: { available: false, linked: false } })
 		});
-		await page.goto('/spotify');
+		await page.goto('/library/spotify');
 		await expect(page.getByText('Spotify is not set up on this server.')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Link Spotify' })).toBeHidden();
 		expect(calls('GET /v1/me/spotify/plays')).toHaveLength(0);
@@ -125,10 +125,10 @@ test.describe('signed in', () => {
 		await page.route('https://accounts.spotify.com/**', (route) =>
 			route.fulfill({ contentType: 'text/html', body: 'Spotify asks' })
 		);
-		await page.goto('/spotify');
+		await page.goto('/library/spotify');
 		await page.getByRole('button', { name: 'Link Spotify' }).click();
 		await expect(page.getByRole('alert')).toContainText('not Spotify’s');
-		await expect(page).toHaveURL('/spotify');
+		await expect(page).toHaveURL('/library/spotify');
 		address = 'https://accounts.spotify.com/authorize?state=a';
 		await page.getByRole('button', { name: 'Link Spotify' }).click();
 		await expect(page).toHaveURL(address);
@@ -136,7 +136,7 @@ test.describe('signed in', () => {
 
 	test('shows at most 20 plays at a time, with links and whole covers', async ({ page }) => {
 		const calls = await mock(page, {});
-		await page.goto('/spotify');
+		await page.goto('/library/spotify');
 		await expect(page.getByText('Spotify is linked since December 1, 2026.')).toBeVisible();
 		await expect(page.getByText('Playing at 1:02 of 4:15')).toBeVisible();
 		const recent = page.getByRole('list', { name: 'Recent plays' });
@@ -183,7 +183,7 @@ test.describe('signed in', () => {
 				return answer;
 			}
 		});
-		await page.goto('/spotify');
+		await page.goto('/library/spotify');
 		await page.getByRole('button', { name: 'Add album Record 1', exact: true }).click();
 		await expect(page.getByText('Looking it up in MusicBrainz.')).toBeVisible();
 		finish();
@@ -204,7 +204,7 @@ test.describe('signed in', () => {
 
 	test('says when a track has no match', async ({ page }) => {
 		const calls = await mock(page, { [add]: () => failure(404) });
-		await page.goto('/spotify');
+		await page.goto('/library/spotify');
 		await page.getByRole('button', { name: 'Add track Song 1', exact: true }).click();
 		await expect(page.getByRole('alert')).toHaveText(
 			'MusicBrainz has no clear match for this yet.'
@@ -218,7 +218,7 @@ test.describe('signed in', () => {
 
 	test('unlinking asks first and removes the plays', async ({ page }) => {
 		const calls = await mock(page, { 'DELETE /v1/me/spotify': () => ({ json: {} }) });
-		await page.goto('/spotify');
+		await page.goto('/library/spotify');
 		await expect(page.getByRole('list', { name: 'Recent plays' })).toBeVisible();
 		const question = page.getByRole('alertdialog', { name: 'Unlink Spotify?' });
 		await page.getByRole('button', { name: 'Unlink Spotify' }).click();
@@ -233,7 +233,7 @@ test.describe('signed in', () => {
 
 	test('offers to link again when the link has ended', async ({ page }) => {
 		await mock(page, { 'GET /v1/me/spotify/plays': () => failure(400) });
-		await page.goto('/spotify');
+		await page.goto('/library/spotify');
 		await expect(page.getByRole('alert')).toContainText('the link has ended');
 		await expect(page.getByRole('button', { name: 'Link Spotify', exact: true })).toBeVisible();
 	});
@@ -248,7 +248,7 @@ test.describe('signed in', () => {
 		});
 		await page.goto('/releases/release-1');
 		await page.goto('/callback?code=secret-code&state=secret-state');
-		await expect(page).toHaveURL('/spotify');
+		await expect(page).toHaveURL('/library/spotify');
 		await expect(page.getByText('Spotify is linked')).toBeVisible();
 		expect(calls(complete)).toEqual([
 			{ call: complete, body: { code: 'secret-code', state: 'secret-state' } }
@@ -269,7 +269,7 @@ test.describe('signed in', () => {
 		await expect(page.getByRole('alert')).toHaveText('There is no link to complete here.');
 		expect(calls(complete)).toHaveLength(1);
 		await page.getByRole('link', { name: 'Go back to the Spotify page' }).click();
-		await expect(page).toHaveURL('/spotify');
+		await expect(page).toHaveURL('/library/spotify');
 	});
 
 	test('the callback says when the user refused', async ({ page }) => {
@@ -291,20 +291,20 @@ test.describe('signed in', () => {
 		expect(calls(complete)).toHaveLength(0);
 		down = false;
 		await page.getByRole('button', { name: 'Try again' }).click();
-		await expect(page).toHaveURL('/spotify');
+		await expect(page).toHaveURL('/library/spotify');
 		expect(calls(complete)).toHaveLength(1);
 	});
 });
 
 test('both pages ask a signed-out visitor to sign in and send nothing', async ({ page }) => {
 	const calls = await mock(page, {});
-	await page.goto('/spotify');
+	await page.goto('/library/spotify');
 	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toBeVisible();
 	await page.goto('/callback?code=a&state=b');
 	await expect(page.getByRole('alert')).toContainText('You are not signed in');
 	await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toHaveAttribute(
 		'href',
-		'/sign-in?next=%2Fspotify'
+		'/sign-in?next=%2Flibrary%2Fspotify'
 	);
 	await expect(page).toHaveURL('/callback');
 	expect(calls(complete)).toHaveLength(0);

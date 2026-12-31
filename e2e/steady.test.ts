@@ -54,23 +54,6 @@ for (const [name, viewport] of Object.entries({ phone, desktop })) {
 	});
 }
 
-test('your own pages share one row of tabs', async ({ page }) => {
-	await mock(page, { signedIn: true, text: 'Sample' });
-	await page.goto('/to-listen');
-	const tabs = page.getByRole('navigation', { name: 'Your pages' });
-	for (const [name, path] of [
-		['Listened', '/listened'],
-		['Statistics', '/users/ann/statistics'],
-		['Reviews', '/users/ann'],
-		['To listen', '/to-listen']
-	]) {
-		await tabs.getByRole('link', { name, exact: true }).click();
-		await expect(page).toHaveURL(path);
-		await expect(tabs.locator('[aria-current="page"]')).toHaveText(name);
-		await expect(tabs.getByRole('link')).toHaveCount(6);
-	}
-});
-
 test('visitors see only the public pages of a profile', async ({ page }) => {
 	await mock(page, { text: 'Sample' });
 	await page.goto('/users/ann');
