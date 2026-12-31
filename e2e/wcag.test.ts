@@ -157,10 +157,10 @@ for (const colorScheme of schemes) {
 for (const { path, links, text } of [
 	{ path: '/releases', links: '.release-card .names a', text: 'Pop' },
 	{ path: '/search?q=a', links: '.list-card .about a', text: 'Popular music' },
-	{ path: '/spotify', links: '.spotify-track .about a', text: 'Pop' }
+	{ path: '/library/spotify', links: '.spotify-track .about a', text: 'Pop' }
 ]) {
 	test(`short links on ${path} are far enough apart to press`, async ({ page }) => {
-		await open(page, path, { signedIn: path === '/spotify', text });
+		await open(page, path, { signedIn: path === '/library/spotify', text });
 		await expect(page.locator(links).first()).toBeVisible();
 		const boxes = await page.locator(links).evaluateAll((all) =>
 			all.map((link) => {

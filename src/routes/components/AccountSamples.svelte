@@ -22,7 +22,7 @@
 	partsOnly="Signs out for real, so only its parts are here. Sign in to see it at the top of every page."
 >
 	<Menu label="Sample User">
-		<MenuItem href={resolve('/listened')}>Listened</MenuItem>
+		<MenuItem href={resolve('/library')}>Library</MenuItem>
 		<MenuItem href={resolve('/settings')}>Settings</MenuItem>
 		<MenuSeparator />
 		<MenuItem onselect={() => {}}>Sign out</MenuItem>

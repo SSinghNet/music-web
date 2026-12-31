@@ -21,7 +21,8 @@ The app was built undesigned, with every visual value in one file. The owner the
 - On phones and touch screens the sections and the search button stay at the top while scrolling, and controls are 44 pixels high.
 - While something loads, a placeholder of its shape holds its place, because the owner found it confusing when elements move as content arrives. The parts of a page that are already known show at once. Only what has a certain place gets a placeholder.
 - While another page of a list loads, the old one stays, dimmed.
-- Your own pages, from the listen lists to the statistics, share one row of tabs. The tabs have no counts, because those on the listen lists would be out of date.
+- What belongs to the signed-in person is in the Library, in the main menu: to listen, listened, reviews, lists, stats and Spotify, as one row of tabs without counts. The owner asked for this on 2026-12-30, and asked that these pages leave the account menu. Before that, your own pages shared a row of tabs with your profile.
+- Your own profile has the same tabs as visitors see, without counts.
 - An admin can hide the admin options with a button in the header, because the owner does not always want to see them. The browser remembers it. It changes only what is shown: the pages under `/admin` still open by their address.
 - Search results have a row of links to each kind of result.
 - Lists have pages. The owner does not like "Load more".

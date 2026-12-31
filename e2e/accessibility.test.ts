@@ -39,10 +39,13 @@ const publicPaths = [
 ];
 
 const signedInPaths = [
-	'/listened',
-	'/to-listen',
+	'/library/to-listen',
+	'/library/listened',
+	'/library/reviews',
+	'/library/lists',
+	'/library/stats',
+	'/library/spotify',
 	'/settings',
-	'/spotify',
 	'/releases/release-1',
 	'/reviews/review-1',
 	'/lists/list-1',

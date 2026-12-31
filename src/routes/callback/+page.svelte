@@ -12,7 +12,7 @@
 	import { readAnswer } from './answer.ts';
 
 	const answer = readAnswer(page.url.searchParams);
-	const signInAddress = `${resolve('/sign-in')}?next=${encodeURIComponent(resolve('/spotify'))}`;
+	const signInAddress = `${resolve('/sign-in')}?next=${encodeURIComponent(resolve('/library/spotify'))}`;
 
 	let addressIsClean = $state(false);
 	let sent = false;
@@ -21,7 +21,7 @@
 	const completing = new Action(async () => {
 		if ('problem' in answer) return;
 		await completeLink(answer.code, answer.state);
-		if (!left) await goto(resolve('/spotify'), { replaceState: true });
+		if (!left) await goto(resolve('/library/spotify'), { replaceState: true });
 	});
 
 	onMount(() => {
@@ -36,7 +36,9 @@
 	});
 </script>
 
-{#snippet back()}<p><a href={resolve('/spotify')}>Go back to the Spotify page</a></p>{/snippet}
+{#snippet back()}<p>
+		<a href={resolve('/library/spotify')}>Go back to the Spotify page</a>
+	</p>{/snippet}
 
 <NarrowPage>
 	<PageTitle title="Linking Spotify" />

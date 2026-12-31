@@ -313,14 +313,7 @@ test('the account menu works with a keyboard on a small screen', async ({ page }
 	const trigger = page.getByRole('navigation', { name: 'Account' }).getByRole('button');
 	const menu = page.getByRole('menu');
 	await trigger.press('Enter');
-	await expect(page.getByRole('menuitem')).toHaveText([
-		'Profile',
-		'To listen',
-		'Listened',
-		'Spotify',
-		'Settings',
-		'Sign out'
-	]);
+	await expect(page.getByRole('menuitem')).toHaveText(['Profile', 'Settings', 'Sign out']);
 	await expect(page.getByRole('menuitem', { name: 'Settings' })).toHaveAttribute(
 		'aria-current',
 		'page'
@@ -335,8 +328,10 @@ test('the account menu works with a keyboard on a small screen', async ({ page }
 	await page.keyboard.press('ArrowDown');
 	await expect(page.getByRole('menuitem', { name: 'Profile' })).toBeFocused();
 	await page.keyboard.press('ArrowDown');
+	await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
+	await page.keyboard.press('ArrowUp');
 	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL('/to-listen');
+	await expect(page).toHaveURL('/users/sam');
 	await expect(menu).toBeHidden();
 
 	await trigger.click();

@@ -25,8 +25,18 @@
 			{const { username, display_name } = $derived(list.user)}
 			<Breadcrumbs
 				trail={[
-					{ name: display_name || username, href: resolve('/users/[username]', { username }) },
-					{ name: 'Lists', href: resolve('/users/[username]/lists', { username }) },
+					...(session.user === list.user.id
+						? [
+								{ name: 'Library', href: resolve('/library') },
+								{ name: 'Lists', href: resolve('/library/lists') }
+							]
+						: [
+								{
+									name: display_name || username,
+									href: resolve('/users/[username]', { username })
+								},
+								{ name: 'Lists', href: resolve('/users/[username]/lists', { username }) }
+							]),
 					{ name: list.name }
 				]}
 			/>
@@ -39,10 +49,7 @@
 							{list}
 							bind:message
 							onsave={(updated) => (data.list.value = updated)}
-							ondelete={() =>
-								goto(resolve('/users/[username]/lists', { username: owner.username }), {
-									replaceState: true
-								})}
+							ondelete={() => goto(resolve('/library/lists'), { replaceState: true })}
 						/>
 					{/key}
 				{/if}
