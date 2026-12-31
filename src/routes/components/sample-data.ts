@@ -756,18 +756,6 @@ export const bareArtist: Artist = {
 	links: []
 };
 
-export const follows: UserSummary[] = [
-	user,
-	{ ...longUser, picture_url: '' },
-	...Array.from({ length: 10 }, (_, index) => ({
-		...user,
-		id: `sample-follow-${index + 1}`,
-		username: `sample-${index + 1}`,
-		display_name: `Sample User ${index + 1}`,
-		picture_url: index % 2 === 0 ? '' : squareImage
-	}))
-];
-
 const rankedReviews = (name: string, score: number): Review[] =>
 	manyReleases.slice(0, 3).map((entry, index) => ({
 		...review,

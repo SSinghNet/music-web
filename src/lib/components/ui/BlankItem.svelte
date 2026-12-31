@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	export type BlankKind = 'card' | 'labelled-card' | 'line' | 'review' | 'user';
+	export type BlankKind = 'card' | 'labelled-card' | 'line' | 'review';
 </script>
 
 <script lang="ts">
@@ -10,8 +10,6 @@
 
 {#if kind === 'line'}
 	<div class="line"><BlankText /><BlankText size="short" /></div>
-{:else if kind === 'user'}
-	<div class="user"><span class="picture"></span><BlankText /></div>
 {:else if kind === 'review'}
 	<div class="review">
 		<div class="score"><BlankText size="short" /></div>
@@ -37,13 +35,9 @@
 		overflow: hidden;
 	}
 
-	.cover,
-	.picture {
-		background: var(--blank-background);
-	}
-
 	.cover {
 		aspect-ratio: 1;
+		background: var(--blank-background);
 	}
 
 	.about {
@@ -76,19 +70,6 @@
 		gap: var(--space-medium);
 		border-block-end: var(--row-border);
 		padding-block: var(--row-link-padding);
-	}
-
-	.user {
-		display: flex;
-		align-items: center;
-		gap: var(--card-padding);
-	}
-
-	.picture {
-		flex: none;
-		inline-size: var(--user-avatar-size);
-		block-size: var(--user-avatar-size);
-		border-radius: 50%;
 	}
 
 	.review {

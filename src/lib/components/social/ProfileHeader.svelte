@@ -3,27 +3,17 @@
 	import { PlainText } from '#lib/components/library/index.ts';
 	import { PageTitle } from '#lib/components/shared/index.ts';
 	import { Avatar } from '#lib/components/ui/index.ts';
-	import { session } from '#lib/state/session.svelte.ts';
-	import FollowButton from './FollowButton.svelte';
-	import ProfileFollows from './ProfileFollows.svelte';
 
-	let { profile, onchange }: { profile: Profile; onchange: () => Promise<unknown> } = $props();
+	let { profile }: { profile: Profile } = $props();
 
 	const name = $derived(profile.display_name || profile.username);
-	const me = $derived(session.profile?.id);
 </script>
 
 <header class="profile-header">
 	<Avatar src={profile.picture_url} alt="Picture of {name}" {name} />
 	<div class="about">
 		<PageTitle title={name} />
-		<ProfileFollows {profile} />
 	</div>
-	{#if me && me !== profile.id}
-		<div class="follow">
-			{#key `${me} ${profile.id}`}<FollowButton userId={profile.id} {onchange} />{/key}
-		</div>
-	{/if}
 	{#if profile.bio}<div class="bio"><PlainText text={profile.bio} /></div>{/if}
 </header>
 

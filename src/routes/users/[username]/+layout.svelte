@@ -16,7 +16,7 @@
 	{/snippet}
 	{#snippet children(profile)}
 		<Stack>
-			<ProfileHeader {profile} onchange={data.profile.load} />
+			<ProfileHeader {profile} />
 			<ProfileTabs {profile} />
 			{@render content()}
 		</Stack>

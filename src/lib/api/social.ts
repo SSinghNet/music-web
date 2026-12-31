@@ -1,38 +1,6 @@
-import type { Page } from './catalog.ts';
 import { client, read, type Schemas } from './client.ts';
-import type { UserSummary } from './library.ts';
 
-export type FollowState = Schemas['GetFollowStateResponse'];
 export type Statistics = Schemas['GetUserStatisticsResponse'];
-export type FollowDirection = 'followers' | 'following';
-
-export function getFollowState(userId: string): Promise<FollowState> {
-	return read(client.GET('/v1/me/following/{user_id}', { params: { path: { user_id: userId } } }));
-}
-
-export async function follow(userId: string): Promise<void> {
-	await read(client.PUT('/v1/me/following/{user_id}', { params: { path: { user_id: userId } } }));
-}
-
-export async function unfollow(userId: string): Promise<void> {
-	await read(
-		client.DELETE('/v1/me/following/{user_id}', { params: { path: { user_id: userId } } })
-	);
-}
-
-export async function listFollows(
-	userId: string,
-	direction: FollowDirection,
-	page: number
-): Promise<Page<UserSummary>> {
-	const params = { path: { user_id: userId }, query: { page } };
-	const found = await read(
-		direction === 'followers'
-			? client.GET('/v1/users/{user_id}/followers', { params })
-			: client.GET('/v1/users/{user_id}/following', { params })
-	);
-	return { items: found.users, next: found.next_page_token, total: found.total_size };
-}
 
 export function getStatistics(userId: string, year: number | undefined): Promise<Statistics> {
 	return read(
