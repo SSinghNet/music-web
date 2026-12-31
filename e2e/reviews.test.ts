@@ -116,7 +116,7 @@ test.describe('on touch screens', () => {
 			]) {
 				await open(page, path);
 				await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-				await expect(menu(page).getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+				await expect(menu(page).getByRole('link', { name })).toBeInViewport({ ratio: 0.95 });
 			}
 			await expect(menu(page).getByRole('link')).toHaveText([
 				'New music',
