@@ -7,16 +7,19 @@ import {
 	type ChartEntry,
 	type ChartKind
 } from '#lib/api/library.ts';
+import { withChosen } from '#lib/filters.ts';
 
 export type ChartSource = {
 	key: string;
 	userId?: string;
+	openingYear?: () => number;
 	years: (kind: ChartKind) => Promise<number[]>;
 	entries: (kind: ChartKind, year: number, page: number) => Promise<Page<ChartEntry>>;
 };
 
 export const siteCharts: ChartSource = {
 	key: 'everyone',
+	openingYear: () => new Date().getFullYear(),
 	years: listChartYears,
 	entries: listChart
 };
@@ -39,6 +42,12 @@ export const chartKinds = Object.entries(kinds).map(([value, { label }]) => ({ v
 
 export function chartKind(kind: string): ChartKind {
 	return kinds[kind].api;
+}
+
+export function yearOptions(years: number[], chosen: string[]) {
+	return withChosen(years.map(String), chosen.filter(Boolean)).sort(
+		(a, b) => Number(b.value) - Number(a.value)
+	);
 }
 
 export function chartChoices(params: URLSearchParams): ChartChoices {
