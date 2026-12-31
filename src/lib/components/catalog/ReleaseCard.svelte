@@ -21,6 +21,7 @@
 		ribbon?: string;
 		review?: Review;
 		theirScore?: number;
+		scoreCount?: number;
 		listened?: boolean;
 		checkId?: string;
 		showEdition?: boolean;
@@ -34,6 +35,7 @@
 		ribbon,
 		review,
 		theirScore,
+		scoreCount,
 		listened = false,
 		checkId,
 		showEdition = false,
@@ -94,7 +96,9 @@
 	{#if release.tags?.length}<div class="tags"><CardTags tags={release.tags} /></div>{/if}
 	{#if children}<div class="more">{@render children()}</div>{/if}
 	{#if yours !== undefined || theirs !== undefined || release.average_score !== undefined}
-		<div class="scores"><Scores {yours} {theirs} average={release.average_score} /></div>
+		<div class="scores">
+			<Scores {yours} {theirs} average={release.average_score} count={scoreCount} />
+		</div>
 	{/if}
 </article>
 

@@ -1,20 +1,26 @@
 <script lang="ts">
-	import { listChartYears } from '#lib/api/library.ts';
 	import { FilterForm, Loaded } from '#lib/components/shared/index.ts';
-	import { BlankItems, Message, NavLinks, Select, Stack } from '#lib/components/ui/index.ts';
+	import {
+		BlankItems,
+		BlankText,
+		Message,
+		NavLinks,
+		Select,
+		Stack
+	} from '#lib/components/ui/index.ts';
 	import { withChosen } from '#lib/filters.ts';
 	import { keep } from '#lib/state/kept.ts';
 	import { Resource } from '#lib/state/resource.svelte.ts';
 	import ChartEntries from './ChartEntries.svelte';
-	import { chartKind, chartKinds, type ChartChoices } from './charts.ts';
+	import { chartKind, chartKinds, type ChartChoices, type ChartSource } from './charts.ts';
 
-	let { userId, choices }: { userId: string; choices: ChartChoices } = $props();
+	let { source, choices }: { source: ChartSource; choices: ChartChoices } = $props();
 
 	const kind = $derived(choices.kind);
 	const years = $derived(
 		keep(
-			`chart years ${userId} ${kind}`,
-			() => new Resource(() => listChartYears(userId, chartKind(kind)))
+			`chart years ${source.key} ${kind}`,
+			() => new Resource(() => source.years(chartKind(kind)))
 		)
 	);
 	const shown = $derived(choices.year || String(years.value?.[0] ?? ''));
@@ -49,11 +55,13 @@
 		{/if}
 	</div>
 	<Loaded resource={years}>
-		{#snippet waiting()}<BlankItems />{/snippet}
+		{#snippet waiting()}
+			<Stack><BlankText /><BlankItems /></Stack>
+		{/snippet}
 		{#snippet children()}
 			{#if shown}
 				{#key `${kind} ${shown}`}
-					<ChartEntries {userId} kind={chartKind(kind)} year={Number(shown)} />
+					<ChartEntries {source} kind={chartKind(kind)} year={Number(shown)} />
 				{/key}
 			{:else}
 				<Message>Nothing found.</Message>

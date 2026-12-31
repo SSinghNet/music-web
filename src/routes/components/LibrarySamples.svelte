@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ListItem, Review } from '#lib/api/library.ts';
 	import {
+		Charts,
 		EditReview,
 		ListCard,
 		ListCovers,
@@ -17,7 +18,8 @@
 		ReviewHeader,
 		ReviewText,
 		ToListen,
-		UserCharts,
+		siteCharts,
+		userCharts,
 		UserLink,
 		UserLists,
 		UserReviews
@@ -44,14 +46,34 @@
 
 <Sample {folder} name="ChartEntries">
 	<State label="Normal">
-		<ChartEntries userId="sample-user" kind="CHART_KIND_ALBUM" year={2026} />
+		<ChartEntries source={userCharts('sample-user')} kind="CHART_KIND_ALBUM" year={2026} />
 	</State>
-	<State label="Empty"><ChartEntries userId={emptyId} kind="CHART_KIND_ALBUM" year={2026} /></State>
+	<State label="Empty">
+		<ChartEntries source={userCharts(emptyId)} kind="CHART_KIND_ALBUM" year={2026} />
+	</State>
 	<State label="Loading">
-		<ChartEntries userId={waitingId} kind="CHART_KIND_ALBUM" year={2026} />
+		<ChartEntries source={userCharts(waitingId)} kind="CHART_KIND_ALBUM" year={2026} />
 	</State>
 	<State label="Error">
-		<ChartEntries userId={failingId} kind="CHART_KIND_ALBUM" year={2026} />
+		<ChartEntries source={userCharts(failingId)} kind="CHART_KIND_ALBUM" year={2026} />
+	</State>
+</Sample>
+
+<Sample {folder} name="Charts">
+	<State label="Of a user">
+		<Charts source={userCharts('sample-user')} choices={{ kind: 'album', year: '' }} />
+	</State>
+	<State label="Of everyone">
+		<Charts source={siteCharts} choices={{ kind: 'album', year: '' }} />
+	</State>
+	<State label="Empty">
+		<Charts source={userCharts(emptyId)} choices={{ kind: 'album', year: '' }} />
+	</State>
+	<State label="Loading">
+		<Charts source={userCharts(waitingId)} choices={{ kind: 'album', year: '' }} />
+	</State>
+	<State label="Error">
+		<Charts source={userCharts(failingId)} choices={{ kind: 'album', year: '' }} />
 	</State>
 </Sample>
 
@@ -226,19 +248,6 @@
 
 <Sample {folder} name="ToListen">
 	<ToListen />
-</Sample>
-
-<Sample {folder} name="UserCharts">
-	<State label="Normal">
-		<UserCharts userId="sample-user" choices={{ kind: 'album', year: '' }} />
-	</State>
-	<State label="Empty"><UserCharts userId={emptyId} choices={{ kind: 'album', year: '' }} /></State>
-	<State label="Loading">
-		<UserCharts userId={waitingId} choices={{ kind: 'album', year: '' }} />
-	</State>
-	<State label="Error">
-		<UserCharts userId={failingId} choices={{ kind: 'album', year: '' }} />
-	</State>
 </Sample>
 
 <Sample {folder} name="UserLink">
