@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ListItem } from '#lib/api/library.ts';
+	import type { ListItem, Review } from '#lib/api/library.ts';
 	import {
 		EditReview,
 		ListCard,
@@ -10,6 +10,7 @@
 		Listened,
 		MyRelease,
 		PlainText,
+		RecentReviews,
 		ReleaseActivity,
 		ReleaseDetails,
 		ReviewEntry,
@@ -159,6 +160,11 @@
 
 <Sample {folder} name="PlainText">
 	<PlainText text={'First line.\nSecond line.\n\nA line after an empty one.'} />
+</Sample>
+
+<Sample {folder} name="RecentReviews">
+	<State label="Normal"><RecentReviews pager={pagerOf(Object.values(data.reviews), 3)} /></State>
+	<State label="Empty"><RecentReviews pager={pagerOf<Review>([])} /></State>
 </Sample>
 
 <Sample {folder} name="ReleaseLists">

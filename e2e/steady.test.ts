@@ -27,6 +27,7 @@ for (const [name, viewport] of Object.entries({ phone, desktop })) {
 			['/releases', '.card', '.release-card .panel'],
 			['/new-music', '.card', '.release-card .panel'],
 			['/search?q=a', '.card', '.release-card .panel'],
+			['/reviews', '.card', '.release-card .panel'],
 			['/artists', '.card', '.artist-card'],
 			['/labels', '.line', '.counted-item'],
 			['/tags', '.line', '.counted-item'],
@@ -93,11 +94,15 @@ test('search links jump to each kind of result', async ({ page }) => {
 	await expect(page.getByRole('heading', { name: 'Releases' })).not.toBeInViewport();
 });
 
-test('a review belongs to the releases', async ({ page }) => {
+test('a review belongs to the reviews', async ({ page }) => {
 	await mock(page, { text: 'Sample' });
 	await page.goto('/reviews/review-1');
 	const sections = page.getByRole('navigation', { name: 'Main' });
-	await expect(sections.locator('[aria-current]')).toHaveText('Releases');
+	await expect(sections.locator('[aria-current]')).toHaveText('Reviews');
+	const trail = page.getByRole('navigation', { name: 'Breadcrumb' });
+	await trail.getByRole('link', { name: 'Reviews', exact: true }).click();
+	await expect(page).toHaveURL('/reviews');
+	await expect(sections.locator('[aria-current=page]')).toHaveText('Reviews');
 });
 
 test('a label is described like an artist', async ({ page }) => {

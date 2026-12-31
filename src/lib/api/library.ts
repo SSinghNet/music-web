@@ -34,6 +34,11 @@ export async function listReleaseReviews(releaseId: string, page: number): Promi
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
 }
 
+export async function listRecentReviews(page: number): Promise<Page<Review>> {
+	const found = await read(client.GET('/v1/reviews', { params: { query: { page } } }));
+	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
+}
+
 export async function getReview(id: string): Promise<Review> {
 	return present((await read(client.GET('/v1/reviews/{id}', { params: { path: { id } } }))).review);
 }

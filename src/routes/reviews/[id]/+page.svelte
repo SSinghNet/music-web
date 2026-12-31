@@ -14,7 +14,7 @@
 	let message = $state('');
 
 	const trail = ({ release, user }: Review) => [
-		{ name: 'Releases', href: resolve('/releases') },
+		{ name: 'Reviews', href: resolve('/reviews') },
 		...(release
 			? [{ name: release.title, href: resolve('/releases/[id]', { id: release.id }) }]
 			: []),
@@ -30,7 +30,7 @@
 <ReadingPage>
 	<Loaded resource={data.review} title="Review">
 		{#snippet waiting()}
-			<Breadcrumbs trail={[{ name: 'Releases', href: resolve('/releases') }, { name: '' }]} />
+			<Breadcrumbs trail={[{ name: 'Reviews', href: resolve('/reviews') }, { name: '' }]} />
 			<BlankHeader kind="review" />
 		{/snippet}
 		{#snippet children(review)}

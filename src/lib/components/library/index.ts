@@ -7,6 +7,7 @@ export { default as ListHeader } from './ListHeader.svelte';
 export { default as ListItems } from './ListItems.svelte';
 export { default as MyRelease } from './MyRelease.svelte';
 export { default as PlainText } from './PlainText.svelte';
+export { default as RecentReviews } from './RecentReviews.svelte';
 export { default as ReleaseLists } from './ReleaseLists.svelte';
 export { default as ReleaseActivity } from './ReleaseActivity.svelte';
 export { default as ReleaseDetails } from './ReleaseDetails.svelte';
