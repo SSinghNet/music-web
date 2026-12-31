@@ -317,6 +317,7 @@ for (const width of [360, 402, 844]) {
 			const sections = page.locator('.site-header .sections');
 			const scrollTo = (left: number) =>
 				sections.evaluate((element, x) => (element.scrollLeft = x), left);
+			await expect(sections).toHaveClass(/more-/);
 			await scrollTo(0);
 			await expect(sections).toHaveClass(/more-after/);
 			await expect(sections).not.toHaveClass(/more-before/);
