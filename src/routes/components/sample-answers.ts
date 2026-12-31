@@ -72,6 +72,18 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 			6
 		),
 	'/v1/reviews': (asked) => paged('reviews', Object.values(data.reviews), asked),
+	'/v1/chart-years': () => ({ years: [2026, 2025, 1999] }),
+	'/v1/charts': (asked) =>
+		paged(
+			'entries',
+			data.manyReleases.slice(0, 3).map((release, index) => ({
+				rank: index + 1,
+				release: { ...release, average_score: 90 - index },
+				average_score: 90 - index,
+				review_count: 12 - index
+			})),
+			asked
+		),
 	'/v1/lists/{list_id}/items': (asked) => paged('items', data.listItems('sample-item'), asked),
 	'/v1/releases/{release_id}/reviews': (asked) =>
 		paged('reviews', Object.values(data.reviews), asked),

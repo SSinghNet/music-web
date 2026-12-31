@@ -16,6 +16,7 @@
 		{ href: resolve('/new-music'), name: 'New music' },
 		{ href: resolve('/releases'), name: 'Releases' },
 		{ href: resolve('/reviews'), name: 'Reviews' },
+		{ href: resolve('/charts'), name: 'Charts' },
 		{ href: resolve('/artists'), name: 'Artists' },
 		{ href: resolve('/labels'), name: 'Labels' },
 		{ href: resolve('/tags'), name: 'Tags' }
@@ -42,7 +43,7 @@
 		const current = sections?.querySelector<HTMLElement>('[aria-current]');
 		if (sections && current) {
 			const room = sections.clientWidth - current.offsetWidth;
-			sections.scrollLeft = current.offsetLeft - sections.offsetLeft - room / 2;
+			sections.scrollLeft = current.offsetLeft - room / 2;
 		}
 	});
 

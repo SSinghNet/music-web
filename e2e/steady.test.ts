@@ -28,6 +28,7 @@ for (const [name, viewport] of Object.entries({ phone, desktop })) {
 			['/new-music', '.card', '.release-card .panel'],
 			['/search?q=a', '.card', '.release-card .panel'],
 			['/reviews', '.card', '.release-card .panel'],
+			['/charts', '.card', '.release-card .panel'],
 			['/artists', '.card', '.artist-card'],
 			['/labels', '.line', '.counted-item'],
 			['/tags', '.line', '.counted-item'],

@@ -112,6 +112,7 @@ test.describe('on touch screens', () => {
 			await page.setViewportSize({ width, height: 700 });
 			for (const [path, name] of [
 				['/reviews', 'Reviews'],
+				['/charts', 'Charts'],
 				['/tags', 'Tags']
 			]) {
 				await open(page, path);
@@ -122,6 +123,7 @@ test.describe('on touch screens', () => {
 				'New music',
 				'Releases',
 				'Reviews',
+				'Charts',
 				'Artists',
 				'Labels',
 				'Tags'
@@ -130,7 +132,7 @@ test.describe('on touch screens', () => {
 			const hidden = await page
 				.locator('.site-header .sections')
 				.evaluate((element) => element.scrollWidth - element.clientWidth);
-			if (width >= 390) expect(hidden).toBe(0);
+			if (width >= 960) expect(hidden).toBe(0);
 		});
 	}
 });

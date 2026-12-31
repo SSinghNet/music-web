@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { UserCharts } from '#lib/components/library/index.ts';
+	import { Charts, userCharts } from '#lib/components/library/index.ts';
 	import { Loaded } from '#lib/components/shared/index.ts';
 	import type { PageProps } from './$types';
 
@@ -9,7 +9,7 @@
 <Loaded resource={data.profile}>
 	{#snippet children(profile)}
 		<section aria-label="Charts">
-			{#key profile.id}<UserCharts userId={profile.id} choices={data.choices} />{/key}
+			{#key profile.id}<Charts source={userCharts(profile.id)} choices={data.choices} />{/key}
 		</section>
 	{/snippet}
 </Loaded>

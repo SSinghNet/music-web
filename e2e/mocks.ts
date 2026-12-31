@@ -107,7 +107,7 @@ export function answersWith(text: string, image = '') {
 		review,
 		reviews: [review],
 		items: [{ id: 'item-1', release, position: 1, source: text, link: 'https://example.com' }],
-		entries: [{ release, rank: 1, score: 90 }],
+		entries: [{ release, rank: 1, score: 90, average_score: 72.5, review_count: 1234 }],
 		years: [2026],
 		users: [user],
 		sources: [text],

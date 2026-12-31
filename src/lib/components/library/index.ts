@@ -1,3 +1,4 @@
+export { default as Charts } from './Charts.svelte';
 export { default as EditReview } from './EditReview.svelte';
 export { default as ListCard } from './ListCard.svelte';
 export { default as ListCovers } from './ListCovers.svelte';
@@ -15,8 +16,7 @@ export { default as ReviewEntry } from './ReviewEntry.svelte';
 export { default as ReviewHeader } from './ReviewHeader.svelte';
 export { default as ReviewText } from './ReviewText.svelte';
 export { default as ToListen } from './ToListen.svelte';
-export { default as UserCharts } from './UserCharts.svelte';
 export { default as UserLink } from './UserLink.svelte';
 export { default as UserLists } from './UserLists.svelte';
 export { default as UserReviews } from './UserReviews.svelte';
-export { chartChoices } from './charts.ts';
+export { chartChoices, siteCharts, userCharts } from './charts.ts';

@@ -1,15 +1,22 @@
 <script lang="ts">
 	import { formatNumber } from '#lib/format.ts';
 
-	type Props = { yours?: number; theirs?: number; average?: number; plain?: boolean };
+	type Props = {
+		yours?: number;
+		theirs?: number;
+		average?: number;
+		count?: number;
+		plain?: boolean;
+	};
 
-	let { yours, theirs, average, plain = false }: Props = $props();
+	let { yours, theirs, average, count, plain = false }: Props = $props();
 
 	const shown = $derived(
 		[
 			{ name: 'You', score: yours },
 			{ name: 'Theirs', score: theirs },
-			{ name: 'Average', score: average }
+			{ name: 'Average', score: average },
+			{ name: 'Scores', score: count }
 		].flatMap(({ score, ...rest }) => (score === undefined ? [] : [{ ...rest, score }]))
 	);
 </script>

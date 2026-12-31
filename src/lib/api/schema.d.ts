@@ -735,6 +735,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/chart-years": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LibraryService_ListChartYears"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["LibraryService_ListCharts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/lists": {
         parameters: {
             query?: never;
@@ -1626,6 +1658,15 @@ export interface components {
          * @enum {string}
          */
         ArtistType: "ARTIST_TYPE_UNSPECIFIED" | "ARTIST_TYPE_PERSON" | "ARTIST_TYPE_GROUP" | "ARTIST_TYPE_ORCHESTRA" | "ARTIST_TYPE_CHOIR" | "ARTIST_TYPE_CHARACTER" | "ARTIST_TYPE_OTHER";
+        AverageChartEntry: {
+            /** Format: int32 */
+            rank: number;
+            release?: components["schemas"]["ReleaseSummary"];
+            /** Format: double */
+            average_score: number;
+            /** Format: int32 */
+            review_count: number;
+        };
         BackgroundQueue: {
             kind: components["schemas"]["BackgroundQueueKind"];
             /** Format: int32 */
@@ -1913,6 +1954,15 @@ export interface components {
         };
         ListArtistsResponse: {
             artists: components["schemas"]["ArtistSummary"][];
+            next_page_token: string;
+            /** Format: int32 */
+            total_size: number;
+        };
+        ListChartYearsResponse: {
+            years: number[];
+        };
+        ListChartsResponse: {
+            entries: components["schemas"]["AverageChartEntry"][];
             next_page_token: string;
             /** Format: int32 */
             total_size: number;
@@ -4505,6 +4555,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RefreshTokenResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    LibraryService_ListChartYears: {
+        parameters: {
+            query?: {
+                kind?: "CHART_KIND_UNSPECIFIED" | "CHART_KIND_ALBUM" | "CHART_KIND_TRACK";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListChartYearsResponse"];
+                };
+            };
+            /** @description An unexpected error response. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Status"];
+                };
+            };
+        };
+    };
+    LibraryService_ListCharts: {
+        parameters: {
+            query?: {
+                year?: number;
+                kind?: "CHART_KIND_UNSPECIFIED" | "CHART_KIND_ALBUM" | "CHART_KIND_TRACK";
+                page_size?: number;
+                page_token?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A successful response. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListChartsResponse"];
                 };
             };
             /** @description An unexpected error response. */

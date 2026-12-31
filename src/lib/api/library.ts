@@ -10,7 +10,13 @@ export type ReleaseState = Schemas['ReleaseState'];
 export type Profile = Schemas['Profile'];
 export type UserSummary = Schemas['UserSummary'];
 export type ChartKind = Exclude<Schemas['ChartKind'], 'CHART_KIND_UNSPECIFIED'>;
-export type ChartEntry = Schemas['ChartEntry'] & { id: string };
+export type ChartEntry = {
+	id: string;
+	rank: number;
+	release: ReleaseSummary;
+	score?: number;
+	review_count?: number;
+};
 export type ListenedRelease = {
 	id: string;
 	release: ReleaseSummary;
@@ -158,7 +164,7 @@ export async function listUserReviews(userId: string, page: number): Promise<Pag
 	return { items: found.reviews, next: found.next_page_token, total: found.total_size };
 }
 
-export async function listChartYears(userId: string, kind: ChartKind): Promise<number[]> {
+export async function listUserChartYears(userId: string, kind: ChartKind): Promise<number[]> {
 	const found = await read(
 		client.GET('/v1/users/{user_id}/chart-years', {
 			params: { path: { user_id: userId }, query: { kind } }
@@ -167,7 +173,7 @@ export async function listChartYears(userId: string, kind: ChartKind): Promise<n
 	return found.years;
 }
 
-export async function listChart(
+export async function listUserChart(
 	userId: string,
 	kind: ChartKind,
 	year: number,
@@ -178,9 +184,29 @@ export async function listChart(
 			params: { path: { user_id: userId }, query: { kind, year, page } }
 		})
 	);
+	return chartPage(found);
+}
+
+export async function listChartYears(kind: ChartKind): Promise<number[]> {
+	return (await read(client.GET('/v1/chart-years', { params: { query: { kind } } }))).years;
+}
+
+export async function listChart(
+	kind: ChartKind,
+	year: number,
+	page: number
+): Promise<Page<ChartEntry>> {
+	return chartPage(
+		await read(client.GET('/v1/charts', { params: { query: { kind, year, page } } }))
+	);
+}
+
+function chartPage(
+	found: Schemas['ListUserChartsResponse'] | Schemas['ListChartsResponse']
+): Page<ChartEntry> {
 	return {
-		items: found.entries.flatMap((entry) =>
-			entry.release ? [{ ...entry, id: entry.release.id }] : []
+		items: found.entries.flatMap(({ release, ...entry }) =>
+			release ? [{ ...entry, id: release.id, release }] : []
 		),
 		next: found.next_page_token,
 		total: found.total_size

@@ -1,4 +1,32 @@
-import type { ChartKind } from '#lib/api/library.ts';
+import type { Page } from '#lib/api/catalog.ts';
+import {
+	listChart,
+	listChartYears,
+	listUserChart,
+	listUserChartYears,
+	type ChartEntry,
+	type ChartKind
+} from '#lib/api/library.ts';
+
+export type ChartSource = {
+	key: string;
+	userId?: string;
+	years: (kind: ChartKind) => Promise<number[]>;
+	entries: (kind: ChartKind, year: number, page: number) => Promise<Page<ChartEntry>>;
+};
+
+export const siteCharts: ChartSource = {
+	key: 'everyone',
+	years: listChartYears,
+	entries: listChart
+};
+
+export const userCharts = (userId: string): ChartSource => ({
+	key: userId,
+	userId,
+	years: (kind) => listUserChartYears(userId, kind),
+	entries: (kind, year, page) => listUserChart(userId, kind, year, page)
+});
 
 const kinds: Record<string, { api: ChartKind; label: string }> = {
 	album: { api: 'CHART_KIND_ALBUM', label: 'Albums' },
