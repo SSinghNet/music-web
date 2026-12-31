@@ -14,13 +14,13 @@
 
 	const sections = $derived([
 		{ href: resolve('/new-music'), name: 'New music' },
-		{ href: resolve('/releases'), name: 'Releases' },
-		{ href: resolve('/reviews'), name: 'Reviews' },
 		{ href: resolve('/charts'), name: 'Charts' },
+		{ href: resolve('/reviews'), name: 'Reviews' },
+		...(session.user ? [{ href: resolve('/library'), name: 'Library' }] : []),
+		{ href: resolve('/releases'), name: 'Releases', divided: true },
 		{ href: resolve('/artists'), name: 'Artists' },
 		{ href: resolve('/labels'), name: 'Labels' },
-		{ href: resolve('/tags'), name: 'Tags' },
-		...(session.user ? [{ href: resolve('/library'), name: 'Library' }] : [])
+		{ href: resolve('/tags'), name: 'Tags' }
 	]);
 
 	let query = $derived(
@@ -183,6 +183,8 @@
 	}
 
 	.sections {
+		--nav-gap: var(--site-sections-gap);
+
 		grid-area: sections;
 		position: relative;
 		min-inline-size: 0;
@@ -215,7 +217,6 @@
 
 	.sections :global(.cluster) {
 		flex-wrap: nowrap;
-		gap: 0 var(--site-sections-gap);
 	}
 
 	.site-header :global(.nav) {
@@ -324,8 +325,8 @@
 			margin-inline-start: var(--space-medium);
 		}
 
-		.sections :global(.cluster) {
-			gap: 0 var(--tab-gap);
+		.sections {
+			--nav-gap: var(--tab-gap);
 		}
 
 		.open-search {
@@ -334,8 +335,8 @@
 	}
 
 	@container site (inline-size < 27rem) or (44rem <= inline-size < 66rem) {
-		.sections :global(.cluster) {
-			gap: 0 var(--site-sections-gap-tight);
+		.sections {
+			--nav-gap: var(--site-sections-gap-tight);
 		}
 
 		.sections :global(.nav-link) {

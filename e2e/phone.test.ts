@@ -331,6 +331,8 @@ test('an admin sees the whole menu in a small window', async ({ page }) => {
 	await open(page, '/releases', { signedIn: true, text: 'Sample Person' });
 	await expect(page.getByRole('button', { name: 'Admin options' })).toBeVisible();
 	const menu = page.getByRole('navigation', { name: 'Main' });
-	await expect(menu.getByRole('link', { name: 'Library' })).toBeInViewport({ ratio: 1 });
+	for (const link of await menu.getByRole('link').all()) {
+		await expect(link).toBeInViewport({ ratio: 1 });
+	}
 	await expect(page.locator('.site-header .sections')).not.toHaveClass(/more-/);
 });
