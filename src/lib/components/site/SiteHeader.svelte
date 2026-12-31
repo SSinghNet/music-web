@@ -38,14 +38,24 @@
 			?.focus();
 	}
 
-	afterNavigate(() => {
-		searching = false;
+	let sectionsWidth = $state(0);
+
+	function showCurrentSection() {
 		const sections = header?.querySelector<HTMLElement>('.sections');
 		const current = sections?.querySelector<HTMLElement>('[aria-current]');
 		if (sections && current) {
 			const room = sections.clientWidth - current.offsetWidth;
 			sections.scrollLeft = current.offsetLeft - room / 2;
 		}
+	}
+
+	$effect(() => {
+		if (sectionsWidth > 0) showCurrentSection();
+	});
+
+	afterNavigate(() => {
+		searching = false;
+		showCurrentSection();
 	});
 
 	const at = (href: string) => page.url.pathname === href;
@@ -54,7 +64,7 @@
 <header bind:this={header} class="site-header">
 	<div class={['inner', { searching }]}>
 		<a class="name" href={resolve('/')}>{siteName}</a>
-		<div class="sections">
+		<div class="sections" bind:clientWidth={sectionsWidth}>
 			<NavLinks
 				label="Main"
 				links={sections.map((section) => ({
@@ -295,7 +305,7 @@
 		}
 	}
 
-	@container site (inline-size >= 60rem) {
+	@container site (inline-size >= 66rem) {
 		.inner {
 			grid-template-columns:
 				auto minmax(max-content, 1fr) minmax(var(--site-search-min-width), var(--site-search-width))

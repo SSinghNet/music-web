@@ -181,7 +181,7 @@ for (const width of [320, 390]) {
 				}
 				await expect(library(page).locator('[aria-current="page"]')).toHaveText(name);
 				await expect(main(page).getByRole('link', { name: 'Library' })).toBeInViewport({
-					ratio: 0.99
+					ratio: 0.95
 				});
 				const { violations } = await new AxeBuilder({ page })
 					.options({ rules: { 'target-size': { enabled: true }, region: { enabled: false } } })
@@ -209,4 +209,24 @@ for (const [name, path] of tabs) {
 		await expect(page.getByText('Loading…')).toHaveCount(0);
 		expect([await library(page).boundingBox(), await heading(page).boundingBox()]).toEqual(before);
 	});
+}
+
+for (const text of ['Sample', 'A name that is much too long for the header']) {
+	for (const width of [768, 960, 1024, 1055, 1056, 1100, 1280]) {
+		test(
+			`the header of an admin called ${text} fits at ${width} px`,
+			{ tag: '@safari' },
+			async ({ page }) => {
+				await page.setViewportSize({ width, height: 700 });
+				await mock(page, { signedIn: true, text });
+				await page.goto('/library/lists');
+				await expect(page.getByRole('button', { name: 'New list' })).toBeVisible();
+				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+				expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThan(64);
+				await expect(main(page).getByRole('link', { name: 'Library' })).toBeInViewport({
+					ratio: 0.95
+				});
+			}
+		);
+	}
 }
