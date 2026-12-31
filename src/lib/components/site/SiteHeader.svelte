@@ -8,7 +8,9 @@
 	import { page } from '$app/state';
 	import AccountMenu from '#lib/components/account/AccountMenu.svelte';
 	import { IconButton, NavLinks, placeIn, TextField } from '#lib/components/ui/index.ts';
+	import { adminOptions } from '#lib/state/admin-options.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
+	import AdminToggle from './AdminToggle.svelte';
 
 	const sections = [
 		{ href: resolve('/new-music'), name: 'New music' },
@@ -94,6 +96,7 @@
 		</form>
 		<div class="account">
 			{#if session.profile}
+				{#if session.admin}<AdminToggle bind:on={adminOptions.on} />{/if}
 				<AccountMenu profile={session.profile} />
 			{:else if !session.starting}
 				<NavLinks
@@ -218,12 +221,25 @@
 
 	.account {
 		grid-area: account;
+		display: flex;
+		align-items: center;
+		gap: var(--space-small);
 		justify-self: end;
 		max-inline-size: var(--site-account-max-width);
 	}
 
+	.account > :global(*) {
+		min-inline-size: 0;
+	}
+
 	.account:empty {
 		display: none;
+	}
+
+	@container site (inline-size < 24rem) {
+		.account {
+			max-inline-size: var(--site-account-max-width-tight);
+		}
 	}
 
 	@container site (inline-size >= 44rem) {
@@ -245,11 +261,12 @@
 		.account:empty {
 			display: flex;
 			justify-content: end;
+			max-inline-size: none;
 			min-inline-size: var(--site-account-min-width);
 		}
 
-		.account > :global(*) {
-			min-inline-size: 0;
+		.account > :global(.nav) {
+			max-inline-size: var(--site-account-max-width);
 		}
 
 		.sections,

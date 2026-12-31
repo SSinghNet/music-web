@@ -22,6 +22,7 @@ The app was built undesigned, with every visual value in one file. The owner the
 - While something loads, a placeholder of its shape holds its place, because the owner found it confusing when elements move as content arrives. The parts of a page that are already known show at once. Only what has a certain place gets a placeholder.
 - While another page of a list loads, the old one stays, dimmed.
 - Your own pages, from the feed to the statistics, share one row of tabs. The tabs have no counts, because those on the feed and the listen lists would be out of date.
+- An admin can hide the admin options with a button in the header, because the owner does not always want to see them. The browser remembers it. It changes only what is shown: the pages under `/admin` still open by their address.
 - Search results have a row of links to each kind of result.
 - Lists have pages. The owner does not like "Load more".
 - The owner chose these too, without a recorded reason: colors only from the old site, Instrument Sans as the font, tables instead of charts in statistics, and no year filter on artist and tag pages.

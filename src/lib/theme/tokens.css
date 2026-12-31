@@ -217,6 +217,7 @@
 	--site-search-width: 18rem;
 	--site-account-min-width: 5rem;
 	--site-account-max-width: 10rem;
+	--site-account-max-width-tight: 9rem;
 	--site-current-width: 2px;
 	--site-current-color: var(--color-link);
 	--collection-item-size: clamp(10rem, 22vw, 17rem);

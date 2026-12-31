@@ -7,6 +7,7 @@
 	import { SiteFooter, SiteHeader } from '#lib/components/site/index.ts';
 	import { focusClickedButton } from '#lib/state/clicked-button.ts';
 	import { expectReturn } from '#lib/state/kept.ts';
+	import { adminOptions } from '#lib/state/admin-options.svelte.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -18,7 +19,16 @@
 	afterNavigate(() => expectReturn(false));
 </script>
 
-<svelte:window onstorage={session.followOtherTabs} onpageshow={session.followAfterReturn} />
+<svelte:window
+	onstorage={(event) => {
+		adminOptions.followOtherTabs(event);
+		session.followOtherTabs(event);
+	}}
+	onpageshow={(event) => {
+		adminOptions.followAfterReturn(event);
+		session.followAfterReturn(event);
+	}}
+/>
 <svelte:document onclickcapture={focusClickedButton} />
 
 <Tooltip.Provider delayDuration={300}>

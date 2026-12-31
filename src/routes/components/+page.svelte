@@ -70,6 +70,7 @@
 		requests.used(inSample);
 		if (!inSample) return;
 		const link = target.closest('a');
+		if (target.closest('.site-header .admin-toggle')) event.stopPropagation();
 		if (event.type === 'submit' || (link && !link.getAttribute('href')?.startsWith('#'))) {
 			event.preventDefault();
 		}

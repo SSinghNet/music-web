@@ -4,6 +4,7 @@
 	import { ActionError } from '#lib/components/shared/index.ts';
 	import { Menu, MenuItem, MenuSeparator } from '#lib/components/ui/index.ts';
 	import { Action } from '#lib/state/action.svelte.ts';
+	import { adminOptions } from '#lib/state/admin-options.svelte.ts';
 	import { session, type Profile } from '#lib/state/session.svelte.ts';
 
 	let { profile }: { profile: Profile } = $props();
@@ -17,7 +18,7 @@
 		{ href: resolve('/listened'), name: 'Listened' },
 		{ href: resolve('/spotify'), name: 'Spotify' },
 		{ href: resolve('/settings'), name: 'Settings' },
-		...(session.admin ? [{ href: resolve('/admin'), name: 'Admin' }] : [])
+		...(adminOptions.shown ? [{ href: resolve('/admin'), name: 'Admin' }] : [])
 	]);
 </script>
 
