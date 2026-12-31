@@ -311,6 +311,9 @@ for (const width of [360, 402, 844]) {
 		async ({ page }) => {
 			await page.setViewportSize({ width, height: 700 });
 			await open(page, '/releases', { signedIn: true, text: 'A long display name' });
+			await expect(
+				page.getByRole('banner').getByRole('button', { name: 'A long display name' })
+			).toBeVisible();
 			const sections = page.locator('.site-header .sections');
 			const scrollTo = (left: number) =>
 				sections.evaluate((element, x) => (element.scrollLeft = x), left);

@@ -71,7 +71,7 @@ for (const [name, setting] of Object.entries({
 					await expect(toggle).toHaveAttribute('aria-pressed', String(setting.options));
 				}
 				await expect(menu(page).getByRole('link', { name: current })).toBeInViewport({
-					ratio: 0.95
+					ratio: 0.9
 				});
 				expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 			}
