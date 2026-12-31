@@ -315,7 +315,6 @@ test('the account menu works with a keyboard on a small screen', async ({ page }
 	await trigger.press('Enter');
 	await expect(page.getByRole('menuitem')).toHaveText([
 		'Profile',
-		'Feed',
 		'To listen',
 		'Listened',
 		'Spotify',
@@ -337,7 +336,7 @@ test('the account menu works with a keyboard on a small screen', async ({ page }
 	await expect(page.getByRole('menuitem', { name: 'Profile' })).toBeFocused();
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL('/feed');
+	await expect(page).toHaveURL('/to-listen');
 	await expect(menu).toBeHidden();
 
 	await trigger.click();

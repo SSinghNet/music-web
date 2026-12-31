@@ -38,7 +38,6 @@ const publicPaths = [
 ];
 
 const signedInPaths = [
-	'/feed',
 	'/listened',
 	'/to-listen',
 	'/settings',

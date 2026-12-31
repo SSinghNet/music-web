@@ -2,7 +2,6 @@ import type { Page } from './catalog.ts';
 import { client, read, type Schemas } from './client.ts';
 import type { UserSummary } from './library.ts';
 
-export type Activity = Schemas['Activity'];
 export type FollowState = Schemas['GetFollowStateResponse'];
 export type Statistics = Schemas['GetUserStatisticsResponse'];
 export type FollowDirection = 'followers' | 'following';
@@ -33,11 +32,6 @@ export async function listFollows(
 			: client.GET('/v1/users/{user_id}/following', { params })
 	);
 	return { items: found.users, next: found.next_page_token, total: found.total_size };
-}
-
-export async function listFeed(token: string): Promise<Page<Activity>> {
-	const found = await read(client.GET('/v1/me/feed', { params: { query: { page_token: token } } }));
-	return { items: found.activities, next: found.next_page_token, total: 0 };
 }
 
 export function getStatistics(userId: string, year: number | undefined): Promise<Statistics> {

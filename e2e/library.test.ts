@@ -719,7 +719,6 @@ test('a profile shows reviews, lists and charts', async ({ page }) => {
 
 	const sections = page.getByRole('navigation', { name: 'Your pages' });
 	await expect(sections.getByRole('link')).toHaveText([
-		'Feed',
 		'To listen',
 		'Listened',
 		'Reviews',

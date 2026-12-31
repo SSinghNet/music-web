@@ -44,7 +44,6 @@ const answers: { [P in keyof Reads]?: (asked: Asked) => Answer<Reads[P]> } = {
 			states: [{ release_id, listened_at: review?.created_at, review, marked, to_listen_at }]
 		};
 	},
-	'/v1/me/feed': (asked) => paged('activities', Object.values(data.activities), asked, 2),
 	'/v1/me/following/{user_id}': ({ id }) => ({
 		following: id === data.user.id,
 		followed_by: id === data.user.id

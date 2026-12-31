@@ -24,7 +24,7 @@ import type {
 } from '#lib/api/catalog.ts';
 import type { List, ListItem, Profile, Review, UserSummary } from '#lib/api/library.ts';
 import type { Schemas } from '#lib/api/client.ts';
-import type { Activity, Statistics } from '#lib/api/social.ts';
+import type { Statistics } from '#lib/api/social.ts';
 import type { SpotifyTrack } from '#lib/api/spotify.ts';
 
 type Session = Schemas['Session'];
@@ -767,19 +767,6 @@ export const follows: UserSummary[] = [
 		picture_url: index % 2 === 0 ? '' : squareImage
 	}))
 ];
-
-export const activities: Record<string, Activity> = {
-	'A review': { id: 'sample-activity-1', happened_at: day, review },
-	'A review, long text': {
-		id: 'sample-activity-2',
-		happened_at: day,
-		review: {
-			...reviews['All of Markdown, long name'],
-			release: releases['Long text, many artists']
-		}
-	},
-	'A list': { id: 'sample-activity-3', happened_at: laterDay, list }
-};
 
 const rankedReviews = (name: string, score: number): Review[] =>
 	manyReleases.slice(0, 3).map((entry, index) => ({
