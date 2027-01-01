@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import type { ReleaseSummary } from '#lib/api/catalog.ts';
 	import { resolve } from '$app/paths';
-	import { getReleaseState, type Review } from '#lib/api/library.ts';
+	import { getReleaseState, getReview, type Review } from '#lib/api/library.ts';
 	import { Loaded } from '#lib/components/shared/index.ts';
 	import { Fact, FactList, Stack } from '#lib/components/ui/index.ts';
 	import { formatLocalDay, formatNumber } from '#lib/format.ts';
@@ -26,12 +26,20 @@
 		const own = me !== undefined && (!review?.user || review.user.id === me);
 		return own ? new Resource(() => getReleaseState(release.id)) : undefined;
 	});
+	const whole = untrack(() =>
+		!mine && review?.text_cut ? new Resource(() => getReview(review.id)) : undefined
+	);
 </script>
 
 {#snippet average()}
 	{#if release.average_score !== undefined}
 		<Fact term="Average score">{formatNumber(release.average_score)}</Fact>
 	{/if}
+{/snippet}
+
+{#snippet entry(review: Review)}
+	<ReviewEntry {review} full />
+	{@render more(review)}
 {/snippet}
 
 {#snippet more({ id }: Review)}
@@ -68,9 +76,10 @@
 				{/snippet}
 			</Loaded>
 		{:else}
-			{#if review}
-				<ReviewEntry {review} full />
-				{@render more(review)}
+			{#if whole}
+				<Loaded resource={whole} children={entry} />
+			{:else if review}
+				{@render entry(review)}
 			{/if}
 			<FactList>{@render average()}</FactList>
 		{/if}
