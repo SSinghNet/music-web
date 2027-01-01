@@ -139,3 +139,13 @@ Set `WEB_ORIGIN` of `music-central` to the app's address, such as `https://music
 ```sh
 ./check-server.sh https://music.example.com
 ```
+
+Then check that visitors on plain HTTP are sent to HTTPS:
+
+```sh
+curl -sI http://music.example.com/
+```
+
+The answer should be 301 or 308 with a `Location` that starts with `https://`. If it is not, turn on the HTTPS redirect in the settings of the web host. `.htaccess` has no redirect, because behind a proxy that ends HTTPS it could send visitors around in a loop.
+
+`.htaccess` also sends `Strict-Transport-Security`, which tells browsers to use only HTTPS for this address. They remember it for one day (`max-age=86400`). After a few weeks in which HTTPS worked and the certificate has renewed itself, raise it to one year (`max-age=31536000`). Until the time is over, a browser that has seen the header refuses the site if HTTPS breaks.
