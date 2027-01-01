@@ -43,8 +43,13 @@ function messageFor(status: number, detail = '', code?: number): string {
 		case 501:
 			return 'This is not set up on the server.';
 		default:
-			return 'The server could not answer. Try again in a moment.';
+			return `The server could not answer. Try again in a moment.${errorID(detail)}`;
 	}
+}
+
+function errorID(detail: string): string {
+	const id = /^internal error ([A-Z2-7]{8})$/.exec(detail)?.[1];
+	return id ? ` (${id})` : '';
 }
 
 function sentence(text: string): string {

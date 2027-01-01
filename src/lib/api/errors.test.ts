@@ -9,6 +9,21 @@ it.each([
 		500,
 		{ code: 13, message: 'secret detail' },
 		'The server could not answer. Try again in a moment.'
+	],
+	[
+		500,
+		{ code: 13, message: 'internal error JQSRRKE4' },
+		'The server could not answer. Try again in a moment. (JQSRRKE4)'
+	],
+	[
+		500,
+		{ code: 13, message: 'internal error' },
+		'The server could not answer. Try again in a moment.'
+	],
+	[
+		503,
+		{ code: 14, message: 'music-metadata is not available, try again later' },
+		'The server could not answer. Try again in a moment.'
 	]
 ])('explains status %s with %j', (status, body, message) => {
 	expect(errorFor(status, body).message).toBe(message);
