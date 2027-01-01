@@ -39,7 +39,7 @@ function messageFor(status: number, detail = '', code?: number): string {
 		case 409:
 			return detail ? sentence(detail) : 'This already exists.';
 		case 429:
-			return 'Too many attempts. Try again later.';
+			return detail ? sentence(detail) : 'Too many attempts. Try again later.';
 		case 501:
 			return 'This is not set up on the server.';
 		default:

@@ -4,6 +4,12 @@ import { errorFor } from './errors.ts';
 it.each([
 	[400, { code: 9, message: 'nothing was moved' }, 'Nothing was moved.'],
 	[400, { code: 3, message: 'bad page_token' }, 'This address or filter is not valid.'],
+	[
+		429,
+		{ code: 8, message: 'too many requests at once, try again in a moment' },
+		'Too many requests at once, try again in a moment.'
+	],
+	[429, undefined, 'Too many attempts. Try again later.'],
 	[409, { code: 6, message: 'this name is taken' }, 'This name is taken.'],
 	[
 		500,
