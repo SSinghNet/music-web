@@ -6,10 +6,12 @@
 	let { markdown }: { markdown: string } = $props();
 
 	const { code, failed } = $derived(load(markdown !== ''));
+	const html = $derived(code?.safeHtml(markdown) ?? '');
+	const longWord = $derived(code?.hasLongWord(html));
 </script>
 
 {#if !markdown}{:else if code}
-	<div class="review-text">{@html code.safeHtml(markdown)}</div>
+	<div class={['review-text', { 'long-word': longWord }]}>{@html html}</div>
 {:else if failed}
 	<div class="review-text"><PlainText text={markdown} /></div>
 {:else}
@@ -20,6 +22,10 @@
 	.review-text {
 		line-height: var(--reading-line-height-full);
 		overflow-wrap: anywhere;
+	}
+
+	.long-word {
+		font-kerning: none;
 	}
 
 	.review-text :global(:is(p, ul, ol, blockquote, pre)) {
