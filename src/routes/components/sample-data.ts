@@ -361,6 +361,7 @@ export const review: Review = {
 	release,
 	score: 84,
 	text_markdown: 'A **sample** review.',
+	text_cut: false,
 	created_at: day,
 	updated_at: day
 };

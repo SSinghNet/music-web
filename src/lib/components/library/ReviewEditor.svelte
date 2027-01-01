@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { deleteReview, putReview, type Review } from '#lib/api/library.ts';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { ActionButton, ActionForm } from '#lib/components/shared/index.ts';
-	import { TextField } from '#lib/components/ui/index.ts';
+	import { Message, Stack, TextField } from '#lib/components/ui/index.ts';
 	import { session } from '#lib/state/session.svelte.ts';
 	import MarkdownEditor from './MarkdownEditor.svelte';
 	import { keepReviewDraft, reviewDraft } from './review-drafts.ts';
@@ -52,33 +53,42 @@
 	}
 </script>
 
-<ActionForm
-	label="Your review"
-	submitLabel="Save review"
-	doneMessage="Review saved."
-	action={save}
-	fields={{ score: 'Score', text_markdown: 'Review' }}
->
-	<TextField
-		label="Score, 0 to 100"
-		name="score"
-		type="number"
-		min={0}
-		max={100}
-		step={1}
-		required
-		bind:value={score}
-	/>
-	<MarkdownEditor label="Review (optional)" name="text_markdown" bind:value={text} />
-	{#snippet actions()}
-		{#if review}
-			<ActionButton
-				icon={Trash2}
-				label="Delete review"
-				kind="quiet"
-				action={remove}
-				question="Delete your review?"
-			/>
-		{/if}
-	{/snippet}
-</ActionForm>
+{#if review?.text_cut}
+	<Stack>
+		<Message kind="error">
+			Only the start of your review was loaded, so it cannot be edited here.
+		</Message>
+		<div><a href={resolve('/reviews/[id]', { id: review.id })}>Open review</a></div>
+	</Stack>
+{:else}
+	<ActionForm
+		label="Your review"
+		submitLabel="Save review"
+		doneMessage="Review saved."
+		action={save}
+		fields={{ score: 'Score', text_markdown: 'Review' }}
+	>
+		<TextField
+			label="Score, 0 to 100"
+			name="score"
+			type="number"
+			min={0}
+			max={100}
+			step={1}
+			required
+			bind:value={score}
+		/>
+		<MarkdownEditor label="Review (optional)" name="text_markdown" bind:value={text} />
+		{#snippet actions()}
+			{#if review}
+				<ActionButton
+					icon={Trash2}
+					label="Delete review"
+					kind="quiet"
+					action={remove}
+					question="Delete your review?"
+				/>
+			{/if}
+		{/snippet}
+	</ActionForm>
+{/if}

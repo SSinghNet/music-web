@@ -2519,6 +2519,7 @@ export interface components {
             created_at?: string;
             /** Format: date-time */
             updated_at?: string;
+            text_cut: boolean;
         };
         SaveToListenResponse: Record<string, never>;
         ScoreCount: {
