@@ -20,6 +20,7 @@ expect_app() {
 	expect "$1" 200 'content-encoding: gzip'
 	expect "$1" 200 'x-content-type-options: nosniff'
 	expect "$1" 200 "content-security-policy: frame-ancestors 'none'"
+	expect "$1" 200 'strict-transport-security: max-age=[1-9]'
 	if ! curl -sS "$base$1" | grep -q '/_app/immutable/entry/start'; then
 		echo "$1: expected the app"
 		failed=1
