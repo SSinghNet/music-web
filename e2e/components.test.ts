@@ -3,6 +3,21 @@ import { expect, test, type Page } from '@playwright/test';
 const refusal = 'This is a sample. Nothing was sent.';
 const isOurs = (url: string) => /^(data|blob):/.test(url) || /\/(_app\/|components$)/.test(url);
 
+const folders = [
+	{ id: 'text-and-links', atLeast: 4, refuses: false },
+	{ id: 'ui', atLeast: 140, refuses: false },
+	{ id: 'site', atLeast: 12, refuses: false },
+	{ id: 'shared', atLeast: 210, refuses: false },
+	{ id: 'catalog', atLeast: 340, refuses: false },
+	{ id: 'library', atLeast: 640, refuses: true },
+	{ id: 'social', atLeast: 85, refuses: false },
+	{ id: 'account', atLeast: 10, refuses: true },
+	{ id: 'spotify', atLeast: 640, refuses: true },
+	{ id: 'admin', atLeast: 480, refuses: true }
+];
+
+test.describe.configure({ mode: 'parallel' });
+
 function recordRequests(page: Page): string[] {
 	const requests: string[] = [];
 	page.on('request', (request) => {
@@ -44,11 +59,16 @@ async function signInAsAdmin(page: Page) {
 	);
 }
 
-async function useEveryControl(page: Page): Promise<number> {
-	return page.evaluate(async () => {
+async function useEveryControl(page: Page, folder: string): Promise<number> {
+	return page.evaluate(async (folder) => {
+		const longerThanTypingPause = 600;
 		const pause = (time: number) => new Promise((done) => setTimeout(done, time));
-		const samples = document.querySelector('[data-samples]')!;
+		const samples = document.getElementById(folder)!.closest('section')!;
 		const site = samples.closest('body > *')!;
+		const sections = [...document.querySelectorAll<HTMLElement>('section')];
+		for (const other of sections.filter((section) => !samples.contains(section))) {
+			other.style.display = 'none';
+		}
 		const answers: Record<string, string> = { number: '1', url: 'https://example.com' };
 		const used = new Set<Element>();
 		const controls =
@@ -79,11 +99,21 @@ async function useEveryControl(page: Page): Promise<number> {
 				[...root.querySelectorAll(controls)].filter(
 					(control) => !used.has(control) && !comesBack(control)
 				);
-			const inPopup = unused(document).filter((control) => !site.contains(control));
+			const popups = [...document.body.children].filter((element) => element !== site);
+			const inPopup = popups.flatMap(unused);
 			return inPopup.at(-1) ?? unused(samples)[0];
 		}
 
-		for (let control = next(); control; control = next()) {
+		async function nextOrLate() {
+			const control = next();
+			if (control) return control;
+			await pause(longerThanTypingPause);
+			return next();
+		}
+
+		fill();
+		await pause(longerThanTypingPause);
+		for (let control = await nextOrLate(); control; control = await nextOrLate()) {
 			if (used.size > 4000) throw new Error('The controls never end.');
 			used.add(control);
 			if (control.matches('[type="submit"]')) fill();
@@ -102,7 +132,7 @@ async function useEveryControl(page: Page): Promise<number> {
 		}
 		await pause(1000);
 		return used.size;
-	});
+	}, folder);
 }
 
 test('shows the page without a request', async ({ page }) => {
@@ -158,33 +188,43 @@ test('every link in the contents leads to a sample', async ({ page }) => {
 	await expect(page.locator('#library-ReviewEntry')).toBeInViewport();
 });
 
-test('sends nothing when every control is used', async ({ page }) => {
-	test.setTimeout(240_000);
-	const requests = recordRequests(page);
+test('every folder of samples is in the tests below', async ({ page }) => {
 	await open(page);
-
-	expect(await useEveryControl(page)).toBeGreaterThan(100);
-
-	expect(requests).toEqual([]);
-	await expect(page).toHaveURL(/\/components$/);
-	await expect(page.getByText(refusal).first()).toBeAttached();
+	const found = await page
+		.locator('[data-samples] > * > section')
+		.evaluateAll((sections) => sections.map((section) => section.querySelector('[id]')!.id));
+	expect(found).toEqual(folders.map(({ id }) => id));
 });
 
-test('sends nothing but the start of the session when the admin uses it', async ({ page }) => {
-	test.setTimeout(240_000);
-	await signInAsAdmin(page);
-	const requests = recordRequests(page);
-	await open(page);
-	await expect(page.getByText('You are signed in as the admin.')).toBeVisible();
+for (const { id, atLeast, refuses } of folders) {
+	test(`sends nothing when every control in ${id} is used`, async ({ page }) => {
+		test.setTimeout(120_000);
+		const requests = recordRequests(page);
+		await open(page);
 
-	expect(await useEveryControl(page)).toBeGreaterThan(100);
+		expect(await useEveryControl(page, id)).toBeGreaterThanOrEqual(atLeast);
 
-	expect(requests.map((request) => request.replace(/http:\/\/[^/]+/, ''))).toEqual([
-		'POST /v1/auth/refresh',
-		'GET /v1/me'
-	]);
-	await expect(page.getByRole('banner').getByRole('button', { name: 'Root' })).toBeVisible();
-});
+		expect(requests).toEqual([]);
+		await expect(page).toHaveURL(/\/components$/);
+		if (refuses) await expect(page.getByText(refusal).first()).toBeAttached();
+	});
+
+	test(`sends nothing but the start of the session when the admin uses ${id}`, async ({ page }) => {
+		test.setTimeout(120_000);
+		await signInAsAdmin(page);
+		const requests = recordRequests(page);
+		await open(page);
+		await expect(page.getByText('You are signed in as the admin.')).toBeVisible();
+
+		expect(await useEveryControl(page, id)).toBeGreaterThanOrEqual(atLeast);
+
+		expect(requests.map((request) => request.replace(/http:\/\/[^/]+/, ''))).toEqual([
+			'POST /v1/auth/refresh',
+			'GET /v1/me'
+		]);
+		await expect(page.getByRole('banner').getByRole('button', { name: 'Root' })).toBeVisible();
+	});
+}
 
 test('the account menu at the top works', async ({ page }) => {
 	await signInAsAdmin(page);
