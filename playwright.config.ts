@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const url = 'http://localhost:4173';
+const ownPort = process.env.E2E_PORT;
+const port = ownPort || '4173';
+const url = `http://localhost:${port}`;
 
 export default defineConfig({
 	testDir: 'e2e',
@@ -12,9 +14,9 @@ export default defineConfig({
 		{ name: 'webkit', use: devices['iPhone 15'], grep: /@safari/ }
 	],
 	webServer: {
-		command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+		command: `npm run build && npm run preview -- --port ${port} --strictPort`,
 		url,
-		reuseExistingServer: !process.env.CI,
+		reuseExistingServer: !process.env.CI && !ownPort,
 		timeout: 120_000
 	}
 });

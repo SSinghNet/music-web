@@ -72,6 +72,8 @@ npm run test:safari
 
 `npm run test:e2e` builds the app and tests it in Chromium. `npm run test:safari` runs only the tests tagged `@safari`, in WebKit, the engine of Safari, as an iPhone. It cannot replace a check on a real iPhone.
 
+Both serve the build on port 4173 and reuse a server that already runs there. To test two checkouts at the same time, give one another port, such as `E2E_PORT=4174 npm run test:e2e`. It then always builds and serves its own code, and stops if the port is taken.
+
 ## API types
 
 `src/lib/api/schema.d.ts` is generated from the contract. The version of the contract is `contractsRef` in `tools/package.json`. After changing it, run:
