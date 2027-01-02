@@ -6,9 +6,8 @@
 	let { review, children }: { review: Review; children?: Snippet } = $props();
 
 	const { code, failed } = $derived(markdown(review.text_markdown !== ''));
-	const text = $derived(
-		code?.plainText(review.text_markdown) ?? (failed ? review.text_markdown : '')
-	);
+	const start = $derived(review.text_markdown.slice(0, 5_000));
+	const text = $derived((code?.plainText(start) ?? (failed ? start : '')).slice(0, 1_000));
 	const waiting = $derived(review.text_markdown !== '' && !code && !failed);
 </script>
 

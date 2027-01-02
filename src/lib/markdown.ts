@@ -16,11 +16,43 @@ sanitizer.addHook('afterSanitizeAttributes', (node) => {
 	node.setAttribute('rel', 'nofollow noopener noreferrer');
 });
 
+const mostMarkers = 1_000;
+const mostCells = 3_000;
+const mostListMarks = 3_000;
+const mostElements = 30_000;
+const deepNesting = /(?:(?:[-+*>]|\d{1,9}[.)])[ \t]+){50}/;
+
+const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
+
+function cellsIn(block: string): number {
+	const lines = block.split('\n');
+	return lines.length * Math.max(...lines.map((line) => count(line, /\|/g)));
+}
+
+function isSlowToShow(markdown: string): boolean {
+	const text = markdown.replace(/\r\n?/g, '\n');
+	const cells = text.split(/\n *\n/).reduce((sum, block) => sum + cellsIn(block), 0);
+	const tags = count(text, /<[a-z/]/gi);
+	return (
+		count(text, /[*_~]/g) > mostMarkers ||
+		cells > mostCells ||
+		count(text, /(?:[-+*]|\d[.)])\s/g) > mostListMarks ||
+		tags * (tags + count(text, /\n/g)) > mostElements ||
+		deepNesting.test(text)
+	);
+}
+
+function asWritten(markdown: string): string {
+	const text = markdown.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+	return `<p>${text.replace(/\r\n|\r|\n/g, '<br>$&')}</p>`;
+}
+
 function parsed(markdown: string): string {
+	if (isSlowToShow(markdown)) return asWritten(markdown);
 	try {
 		return parser.parse(markdown, { async: false });
 	} catch {
-		return `<p>${markdown.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</p>`;
+		return asWritten(markdown);
 	}
 }
 
@@ -41,4 +73,9 @@ export function plainText(markdown: string): string {
 	const spaced = safeHtml(markdown).replace(/<(br|hr|\/(p|li|blockquote|pre))\b[^>]*>/g, '$& ');
 	const { body } = new DOMParser().parseFromString(spaced, 'text/html');
 	return (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
+export function hasLongWord(html: string): boolean {
+	const words = html.replace(/<[^>]*>/g, '').split(/[ \t\r\n\u2e80-\uffff]/);
+	return words.some((word) => word.length > 1_000);
 }
