@@ -47,7 +47,7 @@
 		<p>These are not tried again by themselves.</p>
 		{#if failures.items.length > 0}
 			<div>
-				<ActionButton action={retryAll}>Retry all ({formatNumber(failures.total)})</ActionButton>
+				<ActionButton action={retryAll}>Retry all</ActionButton>
 			</div>
 		{/if}
 		<Message>

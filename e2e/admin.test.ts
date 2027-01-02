@@ -260,7 +260,7 @@ test('failed jobs link to what failed and are retried one by one or all at once'
 	await expect(page.getByText('Jobs to be tried again: 1')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Retry Spring' })).toBeFocused();
 
-	await page.getByRole('button', { name: 'Retry all (3)' }).click();
+	await page.getByRole('button', { name: 'Retry all', exact: true }).click();
 	await expect(page.getByText('Jobs to be tried again: 3')).toBeVisible();
 	await expect(page.getByText('Nothing has failed in this queue.')).toBeVisible();
 	const kind = 'BACKGROUND_QUEUE_KIND_SMALL_COVERS';
